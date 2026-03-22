@@ -42,31 +42,41 @@ const Utils = {
   },
   getCleanFilename: () => {
     try {
-      let result = "Scribd_Document";
-      if (AppState.cachedName) result = AppState.cachedName;
-      else {
-        const specificTitle = document.querySelector('[data-e2e="doc_page_title"]');
-        if (specificTitle && specificTitle.innerText.trim()) result = specificTitle.innerText;
-        else {
-          const embedTitle = document.querySelector('.title');
-          if (embedTitle && embedTitle.innerText.trim()) result = embedTitle.innerText;
-          else {
-            let docTitle = document.title || "";
-            result = docTitle.replace(/\| Scribd/gi, '').replace(/Lea en línea/gi, '').replace(/Scribd/gi, '');
-          }
+      if (AppState.cachedName) return AppState.cachedName;
+
+      // Priority: Specific e2e tag -> CSS Class -> Doc title attribute -> window.title
+      const selectors = ['[data-e2e="doc_page_title"]', '.document_title', '[data-document-title]', '.title', 'h1'];
+      let foundName = "";
+
+      for (const sel of selectors) {
+        const el = document.querySelector(sel);
+        if (el) {
+          foundName = el.innerText || el.getAttribute('data-document-title') || el.content || "";
+          if (foundName.trim() && foundName.trim() !== "Scribd") break;
         }
       }
-      result = Utils.sanitize(result);
-      if (!result) return `Scribd_Document_${Date.now()}`;
-      return result.substring(0, 120).trim();
-    } catch (e) { return `Scribd_Document_${Date.now()}`; }
+
+      if (!foundName || foundName.trim() === "Scribd") {
+        foundName = document.title.replace(/\| Scribd/gi, "").replace(/ - Scribd/gi, "").replace(/Scribd/gi, "").trim();
+      }
+
+      if (!foundName || foundName === "Scribd") {
+        return "Scribd_Document_" + Date.now();
+      }
+
+      return Utils.sanitize(foundName);
+    } catch (e) {
+      return "Scribd_Document_" + Date.now();
+    }
   },
+
   sanitize: (name) => {
     return name.replace(/[\r\n]+/g, ' ')
-      .replace(/[^a-zA-Z0-9\s-_.\u00C0-\u00FF\[\]\(\)]/g, '')
-      .replace(/\s+/g, '_')
-      .trim();
+      .replace(/[^a-zA-Z0-9\s\-_\u00C0-\u00FF]/g, '')
+      .trim()
+      .replace(/\s+/g, '_'); // Use underscore (_) as requested
   },
+
   loadDocData: (id) => {
     return new Promise(resolve => {
       chrome.storage.local.get([`doc_${id}`, `url_${id}`], (result) => {
@@ -95,9 +105,10 @@ const PDFHandler = {
   }
 };
 
-async function executeHQScan() {
+async function executeHQScan(mode = 'native') {
   if (AppState.isProcessing) return;
   AppState.isProcessing = true;
+  AppState.activeMode = mode;
   
   const T_STATES = window.I18n[AppState.language]?.overlay?.states;
   const overlay = document.getElementById('sdl-overlay');
@@ -147,6 +158,7 @@ async function executeHQScan() {
   if (!finalFilename.toLowerCase().endsWith('.pdf')) finalFilename += ".pdf";
   
   try {
+    Interface.updateState('loading', T_STATES.loading);
     for (let i = 0; i < pages.length; i++) {
         const total = pages.length;
         const page = pages[i];
@@ -164,25 +176,31 @@ async function executeHQScan() {
         const zoomRatio = Math.min(1.0, (vh * 0.95) / pageH);
         const needsZoom = zoomRatio < 1.0;
         
-        if (overlay) overlay.style.display = 'none';
+        if (overlay && mode !== 'native') overlay.style.display = 'none';
         await ensureVisible();
 
         let dataUrl = null;
-        // Try native extraction if possible
-        const imgEls = Array.from(page.querySelectorAll('img.absimg, img[src*="html.scribdassets"], img.orig_image'))
-            .filter(img => img.getBoundingClientRect().width > 50 && img.getBoundingClientRect().height > 50);
+        let currentMode = mode;
 
-        if (imgEls.length === 1 && imgEls[0].src && imgEls[0].src.startsWith('http')) {
-            const req = await Utils.sendMessageAsync({ action: 'fetch_image', url: imgEls[0].src });
-            if (req.success && req.data) {
-                dataUrl = req.data;
-                const tmpImg = new Image();
-                await new Promise(r => { tmpImg.onload = r; tmpImg.onerror = r; tmpImg.src = dataUrl; });
-                if (tmpImg.width > 0) { pageW = tmpImg.width; pageH = tmpImg.height; }
+        if (currentMode === 'native') {
+            const imgEls = Array.from(page.querySelectorAll('img.absimg, img[src*="html.scribdassets"], img.orig_image'))
+                .filter(img => img.getBoundingClientRect().width > 50 && img.getBoundingClientRect().height > 50);
+
+            if (imgEls.length === 1 && imgEls[0].src && imgEls[0].src.startsWith('http')) {
+                const req = await Utils.sendMessageAsync({ action: 'fetch_image', url: imgEls[0].src });
+                if (req.success && req.data) {
+                    dataUrl = req.data;
+                    const tmpImg = new Image();
+                    await new Promise(r => { tmpImg.onload = r; tmpImg.onerror = r; tmpImg.src = dataUrl; });
+                    if (tmpImg.width > 0) { pageW = tmpImg.width; pageH = tmpImg.height; }
+                }
+            } else if (imgEls.length > 1) {
+                // Multi-part image detected, fallback to fit/screenshot for this page
+                currentMode = 'fit';
             }
         }
 
-        if (!dataUrl) {
+        if (!dataUrl || currentMode === 'fit') {
             if (needsZoom) {
                 applyZoom(zoomRatio);
                 await new Promise(r => setTimeout(r, 400));
@@ -195,11 +213,11 @@ async function executeHQScan() {
                 const canvas = document.createElement('canvas');
                 canvas.width = Math.round(freshRect.width * dpr); canvas.height = Math.round(freshRect.height * dpr);
                 const ctx = canvas.getContext('2d');
-                await new Promise(r => {
+                await new Promise(resolve => {
                     const img = new Image();
                     img.onload = () => {
                         ctx.drawImage(img, Math.round(freshRect.left * dpr), Math.round(Math.max(0, freshRect.top) * dpr), Math.round(freshRect.width * dpr), Math.round(freshRect.height * dpr), 0, 0, canvas.width, canvas.height);
-                        r();
+                        resolve();
                     };
                     img.src = res.image;
                 });
@@ -306,10 +324,17 @@ const Interface = {
             </div>
             <div class="sdl-progress-track"><div id="sdl-progress-fill"></div></div>
             <div class="sdl-actions">
-                <button id="sdl-hq-fit-btn" class="sdl-btn sdl-btn-primary sdl-btn-twoline" style="margin-bottom:12px;">
+                <!-- Extract from Server (Native) -->
+                <button id="sdl-hq-native-btn" class="sdl-btn sdl-btn-primary sdl-btn-twoline" style="margin-bottom:8px; background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);">
+                    <div class="sdl-btn-body"><span class="sdl-btn-title">${T.hq_native_btn}</span><span class="sdl-btn-sub">${T.hq_native_sub}</span></div>
+                    <span class="sdl-badge safe" style="background:rgba(255,255,255,0.2);">${T.hq_native_badge}</span>
+                </button>
+                <!-- Standard Scan (Fit) -->
+                <button id="sdl-hq-fit-btn" class="sdl-btn sdl-btn-fit sdl-btn-twoline" style="margin-bottom:12px;">
                     <div class="sdl-btn-body"><span class="sdl-btn-title">${T.hq_fit_btn}</span><span class="sdl-btn-sub">${T.hq_fit_sub}</span></div>
                     <span class="sdl-badge safe">${T.hq_fit_badge}</span>
                 </button>
+                <div style="height:1px; background:rgba(255,255,255,0.1); margin:8px 0;"></div>
                 <button id="bridge-direct-btn" class="sdl-btn sdl-btn-vector">
                   <span>${T.vec_btn}</span>
                   <span class="sdl-badge beta">${T.vec_badge}</span>
@@ -323,7 +348,16 @@ const Interface = {
 
     document.body.appendChild(overlay);
     overlay.querySelector('.sdl-close').onclick = () => overlay.remove();
-    document.getElementById('sdl-hq-fit-btn').onclick = () => { document.getElementById('sdl-hq-fit-btn').classList.add('sdl-scanning'); executeHQScan(); };
+    
+    document.getElementById('sdl-hq-native-btn').onclick = () => { 
+        document.getElementById('sdl-hq-native-btn').classList.add('sdl-scanning'); 
+        executeHQScan('native'); 
+    };
+    document.getElementById('sdl-hq-fit-btn').onclick = () => { 
+        document.getElementById('sdl-hq-fit-btn').classList.add('sdl-scanning'); 
+        executeHQScan('fit'); 
+    };
+    
     document.getElementById('bridge-direct-btn').onclick = () => {
         const inputVal = document.getElementById('sdl-final-name').value;
         let targetUrl = docUrl;
@@ -337,11 +371,12 @@ const Interface = {
   },
 
   updateState: (state, text) => {
-    const btn = document.querySelector('#sdl-overlay .sdl-scanning') || document.getElementById('sdl-hq-fit-btn');
+    const btn = document.querySelector('#sdl-overlay .sdl-scanning') || document.getElementById('sdl-hq-native-btn');
     if (!btn) return;
     const titleEl = btn.querySelector('.sdl-btn-title');
     if (titleEl) titleEl.innerText = text;
   },
+
   updateProgress: (pct, text) => {
     const fill = document.getElementById('sdl-progress-fill');
     if (fill) fill.style.width = pct + '%';

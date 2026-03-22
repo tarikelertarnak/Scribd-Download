@@ -1,4 +1,4 @@
-# Scribd Download ⚡ v1.1.0
+# Scribd Download ⚡ v1.0
 
 Scribd belgelerini yüksek kalitede, orijinal formatında ve kolayca indirmenizi sağlayan profesyonel bir tarayıcı eklentisidir.
 
@@ -6,7 +6,7 @@ Geliştiren: **Tarık Eler** (https://github.com/TARIKTR1099).
 
 ## ✨ Özellikler
 - **Yüksek Kaliteli PDF**: Belgeleri sayfa sayfa veya sunucudaki orijinal görüntüler üzerinden profesyonel mantıkla yakalar.
-- **Akıllı İsimlendirme**: Belge başlığını otomatik olarak bulur ve dosyayı o isimle temiz bir şekilde kaydeder.
+- **Akıllı İsimlendirme**: Belge başlığını otomatik olarak bulur ve boşlukları `_` ile değiştirerek düzgün bir şekilde kaydeder (Örn: `Scribd_Document_Ismi.pdf`).
 - **Çoklu Dil Desteği**: Tarayıcı dilini (Türkçe & İngilizce) otomatik algılayarak arayüzü ayarlar.
 - **Modern Tasarım**: Web sayfasına müdahale etmeyen, Shadow DOM izolasyonlu ve şık bir kontrol paneli.
 - **Hızlı Erişim**: Scribd sayfalarında orijinal butonun yanına eklenen mavi "İndir" butonu ile tek tıkla panele ulaşım.
