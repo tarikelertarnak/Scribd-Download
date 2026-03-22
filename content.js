@@ -105,10 +105,9 @@ const PDFHandler = {
   }
 };
 
-async function executeHQScan(mode = 'native') {
+async function executeHQScan() {
   if (AppState.isProcessing) return;
   AppState.isProcessing = true;
-  AppState.activeMode = mode;
   
   const T_STATES = window.I18n[AppState.language]?.overlay?.states;
   const overlay = document.getElementById('sdl-overlay');
@@ -165,7 +164,7 @@ async function executeHQScan(mode = 'native') {
         
         resetZoom();
         page.scrollIntoView({ behavior: 'instant', block: 'start' });
-        await new Promise(r => setTimeout(r, 900));
+        await new Promise(r => setTimeout(r, 1000)); // Increased wait for reflow
 
         const vh = window.innerHeight;
         const dpr = window.devicePixelRatio || 1;
@@ -176,55 +175,35 @@ async function executeHQScan(mode = 'native') {
         const zoomRatio = Math.min(1.0, (vh * 0.95) / pageH);
         const needsZoom = zoomRatio < 1.0;
         
-        if (overlay && mode !== 'native') overlay.style.display = 'none';
+        if (overlay) overlay.style.display = 'none';
         await ensureVisible();
 
         let dataUrl = null;
-        let currentMode = mode;
 
-        if (currentMode === 'native') {
-            const imgEls = Array.from(page.querySelectorAll('img.absimg, img[src*="html.scribdassets"], img.orig_image'))
-                .filter(img => img.getBoundingClientRect().width > 50 && img.getBoundingClientRect().height > 50);
-
-            if (imgEls.length === 1 && imgEls[0].src && imgEls[0].src.startsWith('http')) {
-                const req = await Utils.sendMessageAsync({ action: 'fetch_image', url: imgEls[0].src });
-                if (req.success && req.data) {
-                    dataUrl = req.data;
-                    const tmpImg = new Image();
-                    await new Promise(r => { tmpImg.onload = r; tmpImg.onerror = r; tmpImg.src = dataUrl; });
-                    if (tmpImg.width > 0) { pageW = tmpImg.width; pageH = tmpImg.height; }
-                }
-            } else if (imgEls.length > 1) {
-                // Multi-part image detected, fallback to fit/screenshot for this page
-                currentMode = 'fit';
-            }
+        if (needsZoom) {
+            applyZoom(zoomRatio);
+            await new Promise(r => setTimeout(r, 500));
+            page.scrollIntoView({ behavior: 'instant', block: 'start' });
+            await new Promise(r => setTimeout(r, 300));
         }
 
-        if (!dataUrl || currentMode === 'fit') {
-            if (needsZoom) {
-                applyZoom(zoomRatio);
-                await new Promise(r => setTimeout(r, 400));
-                page.scrollIntoView({ behavior: 'instant', block: 'start' });
-                await new Promise(r => setTimeout(r, 200));
-            }
-            const res = await Utils.sendMessageAsync({ action: 'capture_tab' });
-            if (res.success && res.image) {
-                const freshRect = page.getBoundingClientRect();
-                const canvas = document.createElement('canvas');
-                canvas.width = Math.round(freshRect.width * dpr); canvas.height = Math.round(freshRect.height * dpr);
-                const ctx = canvas.getContext('2d');
-                await new Promise(resolve => {
-                    const img = new Image();
-                    img.onload = () => {
-                        ctx.drawImage(img, Math.round(freshRect.left * dpr), Math.round(Math.max(0, freshRect.top) * dpr), Math.round(freshRect.width * dpr), Math.round(freshRect.height * dpr), 0, 0, canvas.width, canvas.height);
-                        resolve();
-                    };
-                    img.src = res.image;
-                });
-                dataUrl = canvas.toDataURL('image/png');
-            }
-            if (needsZoom) resetZoom();
+        const res = await Utils.sendMessageAsync({ action: 'capture_tab' });
+        if (res.success && res.image) {
+            const freshRect = page.getBoundingClientRect();
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(freshRect.width * dpr); canvas.height = Math.round(freshRect.height * dpr);
+            const ctx = canvas.getContext('2d');
+            await new Promise(resolve => {
+                const img = new Image();
+                img.onload = () => {
+                    ctx.drawImage(img, Math.round(freshRect.left * dpr), Math.round(Math.max(0, freshRect.top) * dpr), Math.round(freshRect.width * dpr), Math.round(freshRect.height * dpr), 0, 0, canvas.width, canvas.height);
+                    resolve();
+                };
+                img.src = res.image;
+            });
+            dataUrl = canvas.toDataURL('image/png');
         }
+        if (needsZoom) resetZoom();
 
         if (overlay) overlay.style.display = 'flex';
         
@@ -286,7 +265,7 @@ const Interface = {
         const docUrl = window.location.href;
         const data = {};
         data[`doc_${docId}`] = docName;
-        data[`url_${docId}`] = docUrl; // Consistent with loadDocData
+        data[`url_${docId}`] = docUrl; 
         data[`return_url`] = docUrl;
         chrome.storage.local.set(data, () => {
             window.location.href = `https://www.scribd.com/embeds/${docId}/content?start_page=1&view_mode=scroll&access_key=key-1`;
@@ -324,14 +303,12 @@ const Interface = {
             </div>
             <div class="sdl-progress-track"><div id="sdl-progress-fill"></div></div>
             <div class="sdl-actions">
-                <!-- Extract from Server (Native) -->
-                <button id="sdl-hq-native-btn" class="sdl-btn sdl-btn-primary sdl-btn-twoline" style="margin-bottom:8px; background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);">
-                    <div class="sdl-btn-body"><span class="sdl-btn-title">${T.hq_native_btn}</span><span class="sdl-btn-sub">${T.hq_native_sub}</span></div>
-                    <span class="sdl-badge safe" style="background:rgba(255,255,255,0.2);">${T.hq_native_badge}</span>
-                </button>
-                <!-- Standard Scan (Fit) -->
-                <button id="sdl-hq-fit-btn" class="sdl-btn sdl-btn-fit sdl-btn-twoline" style="margin-bottom:12px;">
-                    <div class="sdl-btn-body"><span class="sdl-btn-title">${T.hq_fit_btn}</span><span class="sdl-btn-sub">${T.hq_fit_sub}</span></div>
+                <!-- Standard Scan (Standalone) -->
+                <button id="sdl-hq-fit-btn" class="sdl-btn sdl-btn-primary sdl-btn-twoline" style="margin-bottom:12px;">
+                    <div class="sdl-btn-body">
+                        <span class="sdl-btn-title">${T.hq_fit_btn}</span>
+                        <span class="sdl-btn-sub">${T.hq_fit_sub}</span>
+                    </div>
                     <span class="sdl-badge safe">${T.hq_fit_badge}</span>
                 </button>
                 <div style="height:1px; background:rgba(255,255,255,0.1); margin:8px 0;"></div>
@@ -349,13 +326,9 @@ const Interface = {
     document.body.appendChild(overlay);
     overlay.querySelector('.sdl-close').onclick = () => overlay.remove();
     
-    document.getElementById('sdl-hq-native-btn').onclick = () => { 
-        document.getElementById('sdl-hq-native-btn').classList.add('sdl-scanning'); 
-        executeHQScan('native'); 
-    };
     document.getElementById('sdl-hq-fit-btn').onclick = () => { 
         document.getElementById('sdl-hq-fit-btn').classList.add('sdl-scanning'); 
-        executeHQScan('fit'); 
+        executeHQScan(); 
     };
     
     document.getElementById('bridge-direct-btn').onclick = () => {
@@ -371,11 +344,12 @@ const Interface = {
   },
 
   updateState: (state, text) => {
-    const btn = document.querySelector('#sdl-overlay .sdl-scanning') || document.getElementById('sdl-hq-native-btn');
+    const btn = document.querySelector('#sdl-overlay .sdl-scanning') || document.getElementById('sdl-hq-fit-btn');
     if (!btn) return;
     const titleEl = btn.querySelector('.sdl-btn-title');
     if (titleEl) titleEl.innerText = text;
   },
+
 
   updateProgress: (pct, text) => {
     const fill = document.getElementById('sdl-progress-fill');
