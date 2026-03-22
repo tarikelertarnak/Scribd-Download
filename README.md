@@ -1,33 +1,31 @@
 # Scribd Download ⚡ v1.1.0
 
-Powerful and professional document downloader for Scribd. This extension is designed to provide high-quality PDF downloads using original professional logic.
+Scribd belgelerini yüksek kalitede, orijinal formatında ve kolayca indirmenizi sağlayan profesyonel bir tarayıcı eklentisidir.
 
-Developed by **Tarık Eler** (https://github.com/TARIKTR1099).
+Geliştiren: **Tarık Eler** (https://github.com/TARIKTR1099).
 
-## Features
-- **High-Quality PDF Extraction**: Uses original professional logic to capture documents page by page or extract original server images.
-- **Auto-Filename Detection**: Automatically finds and cleans document titles during download.
-- **Bilingual Support**: Automatically detects browser language (**Turkish** & **English**).
-- **Clean UI**: Professional design with Shadow DOM isolation to prevent website interference.
-- **Fast Mode**: Direct redirection to download panel from document pages via "İndir" button.
-- **Direct Link Extraction**: "Dışardan İndir" (External Download) option for original source quality.
-- **Keepalive Support**: Prevents browser from suspending during long document scans.
+## ✨ Özellikler
+- **Yüksek Kaliteli PDF**: Belgeleri sayfa sayfa veya sunucudaki orijinal görüntüler üzerinden profesyonel mantıkla yakalar.
+- **Akıllı İsimlendirme**: Belge başlığını otomatik olarak bulur ve dosyayı o isimle temiz bir şekilde kaydeder.
+- **Çoklu Dil Desteği**: Tarayıcı dilini (Türkçe & İngilizce) otomatik algılayarak arayüzü ayarlar.
+- **Modern Tasarım**: Web sayfasına müdahale etmeyen, Shadow DOM izolasyonlu ve şık bir kontrol paneli.
+- **Hızlı Erişim**: Scribd sayfalarında orijinal butonun yanına eklenen mavi "İndir" butonu ile tek tıkla panele ulaşım.
+- **Kesintisiz İşlem (Keepalive)**: Uzun belgeler taranırken tarayıcının işlemi durdurmasını önleyen özel mekanizma.
 
-## Installation
-1. Download or clone this repository.
-2. Open Chrome and navigate to `chrome://extensions/`.
-3. Enable **Developer Mode** (top right corner).
-4. Click **Load unpacked** and select the `ScribdIndirici` folder.
+## 📥 İndir (En Son Sürüm)
+En güncel sürümü sağ taraftaki **[Releases](https://github.com/TARIKTR1099/Scribd-Download/releases/latest)** kısmından paketlenmiş `.zip` dosyası olarak indirebilirsiniz.
 
-## How to use?
-1. Open any Scribd document you want to save.
-2. Click the blue **"İndir"** (or **"Download"**) button next to the original Scribd download button.
-3. In the panel, click **"Standart Tarama"** (Standard Scan) for a high-quality PDF or **"Dışardan İndir"** for a direct link.
-4. Wait for the process to finish and your PDF will be saved automatically!
+## 🛠️ Kurulum
+1. [Releases](https://github.com/TARIKTR1099/Scribd-Download/releases/latest) sayfasından en güncel `.zip` dosyasını indirin ve bir klasöre çıkartın.
+2. Google Chrome'u açın ve adres çubuğuna `chrome://extensions/` yazın.
+3. Sağ üst köşedeki **Geliştirici Modu**'nu aktif hale getirin.
+4. **Paketlenmemiş öğe yükle** butonuna basın ve dosyaları çıkardığınız klasörü seçin.
 
-## Contact
-- GitHub: [TARIKTR1099](https://github.com/TARIKTR1099)
-- Developer: Tarık Eler
+## 📖 Nasıl Kullanılır?
+1. İndirmek istediğiniz Scribd belgesini açın.
+2. Belge başlığının yanındaki mavi **"İndir"** butonuna tıklayın.
+3. Açılan şık panelde **"Standart Tarama"** veya **"En İyi Kalite"** seçeneklerinden birini seçin.
+4. Tarama tamamlandığında PDF dosyanız otomatik olarak bilgisayarınıza inecektir.
 
 ---
-*Disclaimer: This tool is for educational purposes only.*
+*Yasal Uyarı: Bu araç sadece eğitim amaçlı geliştirilmiştir. Telif haklarına saygı duyunuz.*
