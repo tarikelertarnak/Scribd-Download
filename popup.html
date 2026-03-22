@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Scribd Download</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; width: 300px; padding: 0; margin: 0; background: #0f172a; color: white; }
+        .header { background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); padding: 20px; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+        .header h1 { margin: 0; font-size: 24px; font-weight: 800; }
+        .header p { margin: 5px 0 0; font-size: 12px; opacity: 0.8; }
+        .content { padding: 20px; }
+        .status { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.05); padding: 10px; border-radius: 8px; margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.1); }
+        .dot { width: 10px; height: 10px; background: #22c55e; border-radius: 50%; box-shadow: 0 0 8px #22c55e; }
+        .section-title { font-size: 14px; font-weight: 700; color: #60a5fa; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .steps { margin: 0; padding: 0; list-style: none; }
+        .step { margin-bottom: 12px; font-size: 13px; line-height: 1.5; display: flex; gap: 10px; }
+        .step-num { color: #3b82f6; font-weight: 800; }
+        .footer { padding: 15px; text-align: center; border-top: 1px solid rgba(255,255,255,0.1); font-size: 11px; opacity: 0.5; }
+        .footer a { color: white; text-decoration: none; font-weight: 600; }
+        .footer a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1 id="title">Scribd Download</h1>
+        <p id="subtitle">Premium Downloader</p>
+    </div>
+    <div class="content">
+        <div class="status">
+            <div class="dot"></div>
+            <span id="status-text">System Active</span>
+        </div>
+        <div class="section-title" id="how-to">How to use?</div>
+        <ul class="steps">
+            <li class="step"><span class="step-num">1</span> <span id="step-1">Open any Scribd document.</span></li>
+            <li class="step"><span class="step-num">2</span> <span id="step-2">Click the blue 'Download' button.</span></li>
+            <li class="step"><span class="step-num">3</span> <span id="step-3">Start the scan and save it.</span></li>
+        </ul>
+    </div>
+    <div class="footer">
+        <span id="footer-text">Developed by Tarık Eler</span><br>
+        <a href="https://github.com/TARIKTR1099" target="_blank">github.com/TARIKTR1099</a>
+    </div>
+    <script src="libs/i18n.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const browserLang = navigator.language.slice(0, 2);
+            const lang = (browserLang === 'tr') ? 'tr' : 'en';
+            const T = I18n[lang].popup;
+            
+            document.title = T.title;
+            document.getElementById('title').innerText = T.title;
+            document.getElementById('subtitle').innerText = T.subtitle;
+            document.getElementById('status-text').innerText = T.status;
+            document.getElementById('how-to').innerText = T.how_to;
+            document.getElementById('step-1').innerText = T.step1;
+            document.getElementById('step-2').innerText = T.step2;
+            document.getElementById('step-3').innerText = T.step3;
+            document.getElementById('footer-text').innerText = T.footer;
+        });
+    </script>
+</body>
+</html>

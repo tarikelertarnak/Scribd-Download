@@ -1,0 +1,71 @@
+{
+  "manifest_version": 3,
+  "name": "Scribd Download",
+  "version": "1.1.0",
+  "description": "Premium Scribd document downloader. Developed by Tarık Eler.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "tabs",
+    "downloads",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://*.scribd.com/*",
+    "https://*.scribdassets.com/*",
+    "https://scribd.vdownloaders.com/*",
+    "https://www.google.com/recaptcha/*",
+    "https://*.gstatic.com/*",
+    "https://*.ilide.info/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.scribd.com/*",
+        "*://*.studocu.com/*",
+        "*://*.studeersnel.nl/*"
+      ],
+      "all_frames": false,
+      "js": [
+        "libs/shim.js",
+        "libs/html2canvas.min.js",
+        "libs/jspdf.umd.min.js",
+        "libs/i18n.js",
+        "content.js"
+      ],
+      "css": [
+        "overlay.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "icons/*.png",
+        "libs/*.js"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ]
+}

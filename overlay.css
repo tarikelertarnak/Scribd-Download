@@ -1,0 +1,181 @@
+/* overlay.css — Scribd İndirici Premium */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+#sdl-overlay {
+    position: fixed !important;
+    bottom: 24px !important;
+    right: 24px !important;
+    z-index: 2147483647 !important;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif !important;
+}
+
+.sdl-glass {
+    background: rgba(16, 16, 20, 0.98) !important;
+    backdrop-filter: blur(20px) !important;
+    -webkit-backdrop-filter: blur(20px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    border-radius: 14px !important;
+    box-shadow: 0 24px 56px -8px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+    padding: 18px !important;
+    width: 330px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+    animation: sdl-entry 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes sdl-entry {
+    from { transform: translateY(15px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+.sdl-header {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    padding-bottom: 10px !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
+}
+
+.sdl-brand {
+    font-weight: 700 !important;
+    font-size: 14px !important;
+    color: #f4f4f5 !important;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.sdl-close {
+    background: transparent !important;
+    border: none !important;
+    color: rgba(255, 255, 255, 0.3) !important;
+    font-size: 20px !important;
+    cursor: pointer !important;
+    transition: color 0.2s !important;
+}
+
+.sdl-close:hover { color: #fff !important; }
+
+.sdl-info-grid {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    background: rgba(255, 255, 255, 0.04) !important;
+    padding: 12px !important;
+    border-radius: 9px !important;
+}
+
+.sdl-row {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    font-size: 12px !important;
+}
+
+.sdl-label {
+    color: rgba(255, 255, 255, 0.45) !important;
+    font-weight: 500 !important;
+}
+
+.sdl-value {
+    color: #d4d4d8 !important;
+    font-weight: 600 !important;
+}
+
+.sdl-input {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    color: #fff !important;
+    font-size: 11.5px !important;
+    padding: 4px 10px !important;
+    border-radius: 5px !important;
+    outline: none !important;
+    text-align: right !important;
+    width: 170px !important;
+    transition: border-color 0.2s !important;
+}
+
+.sdl-input:focus { border-color: #3b82f6 !important; }
+
+.sdl-progress-track {
+    background: rgba(255, 255, 255, 0.08) !important;
+    height: 3px !important;
+    border-radius: 2px !important;
+    overflow: hidden !important;
+}
+
+#sdl-progress-fill {
+    background: linear-gradient(90deg, #10b981, #059669) !important;
+    height: 100% !important;
+    width: 0%;
+    transition: width 0.4s ease !important;
+}
+
+.sdl-actions {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 9px !important;
+}
+
+.sdl-btn {
+    width: 100% !important;
+    border: none !important;
+    border-radius: 10px !important;
+    color: #fff !important;
+    font-family: inherit !important;
+    font-weight: 600 !important;
+    font-size: 13px !important;
+    padding: 12px 14px !important;
+    cursor: pointer !important;
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    transition: transform 0.1s, filter 0.2s !important;
+}
+
+.sdl-btn:hover:not(:disabled) {
+    filter: brightness(1.1);
+    transform: translateY(-1px);
+}
+
+.sdl-btn:active:not(:disabled) { transform: scale(0.98); }
+
+.sdl-btn-primary {
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3) !important;
+}
+
+.sdl-btn-twoline { padding: 10px 14px !important; }
+
+.sdl-btn-body { display: flex !important; flex-direction: column !important; gap: 2px !important; text-align: left !important; }
+
+.sdl-btn-title { font-size: 13.5px !important; font-weight: 700 !important; }
+
+.sdl-btn-sub { font-size: 11px !important; opacity: 0.6 !important; font-weight: 400 !important; }
+
+.sdl-btn-vector {
+    background: rgba(255, 255, 255, 0.07) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+.sdl-badge {
+    padding: 3px 7px !important;
+    border-radius: 5px !important;
+    font-size: 9.5px !important;
+    font-weight: 800 !important;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.sdl-badge.safe { background: rgba(52, 211, 153, 0.15) !important; color: #34d399 !important; }
+
+.sdl-badge.beta { background: rgba(219, 234, 254, 0.1) !important; color: #60a5fa !important; }
+
+.sdl-divider {
+    text-align: center !important;
+    color: rgba(255, 255, 255, 0.2) !important;
+    font-size: 10px !important;
+    letter-spacing: 1px !important;
+    text-transform: uppercase !important;
+}
