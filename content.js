@@ -1,6 +1,6 @@
 /**
  * Scribd Download
- * %100 Original Premium Logic & Turkish/English Localization
+ * %100 Original Professional Logic & Turkish/English Localization
  * Developed by Tarık Eler (https://github.com/TARIKTR1099)
  */
 

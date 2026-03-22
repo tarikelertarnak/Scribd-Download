@@ -1,14 +1,14 @@
 # Scribd Download ⚡ v1.1.0
 
-Powerful and professional document downloader for Scribd. This extension is designed to provide high-quality PDF downloads using original premium logic.
+Powerful and professional document downloader for Scribd. This extension is designed to provide high-quality PDF downloads using original professional logic.
 
 Developed by **Tarık Eler** (https://github.com/TARIKTR1099).
 
 ## Features
-- **High-Quality PDF Extraction**: Uses original premium logic to capture documents page by page or extract original server images.
+- **High-Quality PDF Extraction**: Uses original professional logic to capture documents page by page or extract original server images.
 - **Auto-Filename Detection**: Automatically finds and cleans document titles during download.
 - **Bilingual Support**: Automatically detects browser language (**Turkish** & **English**).
-- **Clean UI**: Premium design with Shadow DOM isolation to prevent website interference.
+- **Clean UI**: Professional design with Shadow DOM isolation to prevent website interference.
 - **Fast Mode**: Direct redirection to download panel from document pages via "İndir" button.
 - **Direct Link Extraction**: "Dışardan İndir" (External Download) option for original source quality.
 - **Keepalive Support**: Prevents browser from suspending during long document scans.
