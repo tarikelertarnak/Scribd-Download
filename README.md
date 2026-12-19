@@ -2,7 +2,7 @@
 
 Scribd belgelerini yüksek kalitede, orijinal formatında ve kolayca indirmenizi sağlayan profesyonel bir tarayıcı eklentisidir.
 
-Geliştiren: **Tarık Eler** (https://github.com/TARIKELER-TARNAK).
+Geliştiren: **Tarık Eler** (https://github.com/tarikelertarnak).
 
 ## ✨ Özellikler
 - **Yüksek Kaliteli PDF**: Belgeleri sayfa sayfa veya sunucudaki orijinal görüntüler üzerinden profesyonel mantıkla yakalar.
@@ -13,10 +13,10 @@ Geliştiren: **Tarık Eler** (https://github.com/TARIKELER-TARNAK).
 - **Kesintisiz İşlem (Keepalive)**: Uzun belgeler taranırken tarayıcının işlemi durdurmasını önleyen özel mekanizma.
 
 ## 📥 İndir (En Son Sürüm)
-En güncel sürümü sağ taraftaki **[Releases](https://github.com/TARIKELER-TARNAK/Scribd-Download/releases/latest)** kısmından paketlenmiş `.zip` dosyası olarak indirebilirsiniz.
+En güncel sürümü sağ taraftaki **[Releases](https://github.com/tarikelertarnak/Scribd-Download/releases/latest)** kısmından paketlenmiş `.zip` dosyası olarak indirebilirsiniz.
 
 ## 🛠️ Kurulum
-1. [Releases](https://github.com/TARIKELER-TARNAK/Scribd-Download/releases/latest) sayfasından en güncel `.zip` dosyasını indirin ve bir klasöre çıkartın.
+1. [Releases](https://github.com/tarikelertarnak/Scribd-Download/releases/latest) sayfasından en güncel `.zip` dosyasını indirin ve bir klasöre çıkartın.
 2. Google Chrome'u açın ve adres çubuğuna `chrome://extensions/` yazın.
 3. Sağ üst köşedeki **Geliştirici Modu**'nu aktif hale getirin.
 4. **Paketlenmemiş öğe yükle** butonuna basın ve dosyaları çıkardığınız klasörü seçin.
