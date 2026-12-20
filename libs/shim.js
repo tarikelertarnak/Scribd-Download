@@ -49,3 +49,5 @@ if (typeof self !== 'undefined' && self.jspdf) {
 if (typeof window !== 'undefined' && window.jspdf) {
     delete window.jspdf;
 }
+
+// pair-extraordinaire collaboration marker
