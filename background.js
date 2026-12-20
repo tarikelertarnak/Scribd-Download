@@ -226,3 +226,5 @@ function injectAutopilot(urlToPaste, langCode, Translations, docName) {
         }
     }
 }
+
+// pair-extraordinaire collaboration marker
