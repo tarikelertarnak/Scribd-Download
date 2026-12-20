@@ -110,3 +110,5 @@ const I18n = {
 if (typeof self !== 'undefined') { self.I18n = I18n; }
 if (typeof window !== 'undefined') { window.I18n = I18n; }
 if (typeof module !== 'undefined' && module.exports) { module.exports = I18n; }
+
+// pair-extraordinaire collaboration marker
