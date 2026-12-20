@@ -116,3 +116,5 @@ window.addEventListener('load', () => {
     if (Utils.isScribdHost() && !Utils.isEmbedView()) hijackDownloadButton();
     observer.observe(document.body, { childList: true, subtree: true });
 });
+
+// pair-extraordinaire collaboration marker
