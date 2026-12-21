@@ -118,15 +118,31 @@ const UpdateManager = {
     }
 };
 
-// ponytail: startup'ta API çağrısı YOK — ilk kontrolü alarma bırak (tarayıcı yavaşlatma uyarısını önler).
-// Kullanıcı popup'tan "Şimdi kontrol et" derse check() doğrudan çalışır.
+// ponytail: açılışta + periyodik olarak kendiliğinden kontrol et, "kontrol et"e gerek yok.
+// Varsa güncelleme ZIP'ini sessizce indir (tarayıcı düzeyinde kurulum API'si yok).
+const autoRun = async () => {
+    if (!(await UpdateManager.enabled())) return;
+    const s = await UpdateManager.check();
+    if (s && s.hasUpdate && s.assetUrl) await UpdateManager.download();
+};
 UpdateManager.schedule();
+autoRun();
+chrome.runtime.onInstalled.addListener(autoRun);
+chrome.runtime.onStartup && chrome.runtime.onStartup.addListener(autoRun);
 
 chrome.alarms.onAlarm.addListener((a) => {
-    if (a.name === ALARM) UpdateManager.enabled().then(on => { if (on) UpdateManager.check(); });
+    if (a.name === ALARM) autoRun();
 });
 
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+    if (request.action === 'close_tab') {
+        const id = sender.tab && sender.tab.id;
+        if (id != null) {
+            try { const p = chrome.tabs.remove(id); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+        }
+        sendResponse({ success: true });
+        return true;
+    }
     if (request.action === 'update_check') { UpdateManager.check().then(sendResponse); return true; }
     if (request.action === 'update_status') {
         chrome.storage.local.get(['updateState'], (r) => sendResponse(r.updateState || null));

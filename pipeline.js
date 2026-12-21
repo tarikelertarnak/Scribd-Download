@@ -26,6 +26,12 @@
   const state = { docUrl: '', docName: 'Scribd_Document', step: 0, url: '' };
   const FLOAT_ICON = '<svg width="22" height="22" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M7 7.586V1h2v6.586l2.293-2.293 1.414 1.414-4 4-.707.707-.707-.707-4-4 1.414-1.414L7 7.586ZM0 12v-2h2v2a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-2h2v2a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3Z" fill="currentColor"/></svg>';
 
+  // ponytail: window.close() kullanıcı açtığı sekmede çalışmaz — background'tan tabs.remove iste.
+  function closeTab() {
+    try { chrome.runtime.sendMessage({ action: 'close_tab' }, () => {}); } catch (e) {}
+    setTimeout(() => { try { window.close(); } catch (e) {} }, 400);
+  }
+
   // ---------- Sağ altta yuvarlak geri-dön ikonu ----------
   // ponytail: shadow DOM — site CSS'i butonu bozmasın. Tıklayınca ayarı kapatıp
   // sayfayı yeniler; pipeline baştan çalışır ve overlay geri gelir.
@@ -184,21 +190,25 @@
     closeIlideModal();
     [100, 300, 700].forEach(ms => setTimeout(closeIlideModal, ms));
     const cleanup = () => { document.removeEventListener('focusin', trap, true); };
-    card.querySelector('#sdl-go').onclick = () => { cleanup();
+    card.querySelector('#sdl-go').onclick = (ev) => { cleanup();
+      const go = ev.currentTarget;
+      if (go.disabled) return;
+      go.disabled = true; go.style.opacity = '.7'; go.style.cursor = 'default';
       const name = (input.value || '').trim().replace(/[\\/:*?"<>|]/g, '') || 'Scribd_Document';
       const filename = name.toLowerCase().endsWith('.pdf') ? name : name + '.pdf';
       chrome.runtime.sendMessage({ action: 'download_pdf', url: pdfUrl, filename: filename }, (r) => {
         const err = card.querySelector('#sdl-err');
         if (r && r.success) {
-          card.innerHTML = `<div class="sdl-logo">${C.icon} Scribd Download</div><div class="sdl-title" style="color:#86efac">${esc(t('done'))}</div><div class="sdl-sub">${esc(filename)}</div>`;
-          setTimeout(() => { try { window.close(); } catch (e) {} }, 2500);
+          card.innerHTML = `<div class="sdl-logo">${C.icon} Scribd Download</div><div class="sdl-title" style="color:#86efac">${esc(t('done'))}</div><div class="sdl-sub">${esc(filename)}</div><div class="sdl-note" style="margin-top:12px">${esc(t('closing'))}</div>`;
+          setTimeout(closeTab, 1200);
         } else {
+          go.disabled = false; go.style.opacity = ''; go.style.cursor = '';
           err.style.display = 'block';
           err.textContent = t('err_download') + ((r && r.error) || t('err_unknown'));
         }
       });
     };
-    card.querySelector('#sdl-cancel').onclick = () => { cleanup(); try { window.close(); } catch (e) {} };
+    card.querySelector('#sdl-cancel').onclick = () => { cleanup(); closeTab(); };
   }
 
   function step(n) {
@@ -284,15 +294,21 @@
         if (m) {
           let raw;
           try { raw = decodeURIComponent(m[1]).split('#')[0]; } catch (e) { raw = m[1].split('#')[0]; }
-          if (/docdownloadv2-/i.test(raw)) { pdfUrl = raw; return true; }
+          if (/docdownloadv2-/i.test(raw)) {
+            // ponytail: tam iframe URL'si indirilebilir PDF; file= yanında sadece dosya adı.
+            pdfUrl = /^https?:\/\//i.test(src) ? src.split('#')[0] : raw;
+            return true;
+          }
         }
       }
       return false;
     };
+    let triggered = false;
     const trigger = () => {
+      if (triggered) return;                 // ponytail: tekrar tıklama sayfayı yeniliyor
       const btn = Array.from(document.querySelectorAll('button,a.btn,input[type=submit]'))
         .find(b => /DOWNLOAD FILE/i.test((b.innerText || b.value || '')));
-      if (btn) { try { btn.click(); } catch (e) {} }
+      if (btn) { triggered = true; try { btn.click(); } catch (e) {} }
     };
     setTimeout(trigger, 250);
 

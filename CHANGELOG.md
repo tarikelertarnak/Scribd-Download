@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com/).
 
+## [2.1.3] - 2026-12-21
+
+### Fixed
+- İndirme başladıktan sonra sekme artık kendiliğinden kapanıyor (`chrome.tabs.remove` — `window.close()` kullanıcı açtığı sekmede çalışmıyordu); İptal butonu da aynı şekilde sekmeyi kapatıyor.
+- "3. İndirmeye hazır" aşamasında takılıp sayfayı yenileme döngüsü düzeltildi: ilide iframe'inden artık tam PDF URL'si alınıyor (yalnız dosya adı değil), `DOWNLOAD FILE` yalnızca bir kez tıklanıyor.
+- Otomatik güncelleme artık açılışta ve kurulumda kendiliğinden kontrol ediyor, yeni sürüm varsa ZIP'i sessizce indiriyor — "Kontrol et"e basmak gerekmiyor.
+
 ## [2.1.2] - 2026-12-21
 
 ### Added
