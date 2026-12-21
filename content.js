@@ -162,8 +162,11 @@ function hijackDownloadButton() {
 
 // Ayar sadece bir kez okunur; değişirse sadece ilgili butonun görünürlüğü güncellenir.
 try {
-  chrome.storage.local.get(['showPaid'], (r) => {
+  chrome.storage.local.get(['showPaid', 'language'], (r) => {
     AppState.showPaid = !!r.showPaid;
+    if (r.language && typeof I18n !== 'undefined' && I18n.supported.includes(r.language)) {
+      AppState.language = r.language;
+    }
     hijackDownloadButton();
   });
 } catch (e) { AppState.showPaid = false; }

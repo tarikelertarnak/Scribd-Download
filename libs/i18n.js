@@ -57,6 +57,18 @@ const I18n = {
         overlay: {
             title: '⚡ Scribd Download', direct_btn: 'Download', paid_btn: 'Paid Download'
         },
+        pipeline: {
+            preparing: 'Preparing PDF · please wait',
+            step1: 'Link received', step2: 'Preparing PDF', step3: 'Ready to download',
+            note: 'Original pages hidden · fully automatic',
+            dl_title: 'Download PDF', dl_sub: 'You can change the file name before downloading',
+            dl_action: 'Download PDF', cancel: 'Cancel', done: 'Download started',
+            err_link: 'Could not connect. Please try again.',
+            err_pdf: 'Could not get PDF link. Please try again.',
+            err_pdf2: 'PDF link not found. Please refresh and try again.',
+            err_download: 'Download failed: ', err_unknown: 'unknown error',
+            floating: 'Back to automatic download'
+        },
         update: {
             auto_update: "Auto-update",
             auto_desc: "Check GitHub for new versions",
@@ -104,6 +116,18 @@ const I18n = {
         },
         overlay: {
             title: '⚡ Scribd Download', direct_btn: 'İndir', paid_btn: 'Paralı İndir'
+        },
+        pipeline: {
+            preparing: 'PDF hazırlanıyor · lütfen bekleyin',
+            step1: 'Bağlantı alındı', step2: 'PDF hazırlanıyor', step3: 'İndirmeye hazır',
+            note: 'Orijinal sayfalar gösterilmiyor · işlem otomatik',
+            dl_title: 'PDF İndir', dl_sub: 'Dosya adını indirmeden önce değiştirebilirsiniz',
+            dl_action: 'PDF İndir', cancel: 'İptal', done: 'İndirme başladı',
+            err_link: 'Bağlantı kurulamadı. Lütfen tekrar deneyin.',
+            err_pdf: 'PDF bağlantısı alınamadı. Lütfen tekrar deneyin.',
+            err_pdf2: 'PDF bağlantısı bulunamadı. Lütfen sayfayı yenileyip tekrar deneyin.',
+            err_download: 'İndirme başlatılamadı: ', err_unknown: 'bilinmeyen hata',
+            floating: 'Otomatik indirmeye dön'
         },
         update: {
             auto_update: "Otomatik güncelleme",
@@ -153,6 +177,18 @@ const I18n = {
         overlay: {
             title: '⚡ Scribd Download', direct_btn: 'Direkt herunterladen', paid_btn: 'Kostenpflichtiger Download'
         },
+        pipeline: {
+            preparing: 'PDF wird vorbereitet · bitte warten',
+            step1: 'Link erhalten', step2: 'PDF wird vorbereitet', step3: 'Bereit zum Download',
+            note: 'Originalseiten verborgen · vollständig automatisch',
+            dl_title: 'PDF herunterladen', dl_sub: 'Sie können den Dateinamen vor dem Download ändern',
+            dl_action: 'PDF herunterladen', cancel: 'Abbrechen', done: 'Download gestartet',
+            err_link: 'Verbindung fehlgeschlagen. Bitte erneut versuchen.',
+            err_pdf: 'PDF-Link konnte nicht abgerufen werden. Bitte erneut versuchen.',
+            err_pdf2: 'PDF-Link nicht gefunden. Bitte Seite aktualisieren und erneut versuchen.',
+            err_download: 'Download fehlgeschlagen: ', err_unknown: 'unbekannter Fehler',
+            floating: 'Zurück zum automatischen Download'
+        },
         update: {
             auto_update: "Automatische Aktualisierung",
             auto_desc: "Neue Versionen auf GitHub prüfen",
@@ -200,6 +236,18 @@ const I18n = {
         },
         overlay: {
             title: '⚡ Scribd Download', direct_btn: 'Descarga directa', paid_btn: 'Descarga de pago'
+        },
+        pipeline: {
+            preparing: 'Preparando PDF · espere por favor',
+            step1: 'Enlace recibido', step2: 'Preparando PDF', step3: 'Listo para descargar',
+            note: 'Páginas originales ocultas · totalmente automático',
+            dl_title: 'Descargar PDF', dl_sub: 'Puedes cambiar el nombre del archivo antes de descargar',
+            dl_action: 'Descargar PDF', cancel: 'Cancelar', done: 'Descarga iniciada',
+            err_link: 'No se pudo conectar. Inténtalo de nuevo.',
+            err_pdf: 'No se pudo obtener el enlace del PDF. Inténtalo de nuevo.',
+            err_pdf2: 'No se encontró el enlace del PDF. Actualiza la página e inténtalo de nuevo.',
+            err_download: 'Descarga fallida: ', err_unknown: 'error desconocido',
+            floating: 'Volver a la descarga automática'
         },
         update: {
             auto_update: "Actualización automática",
@@ -249,6 +297,18 @@ const I18n = {
         overlay: {
             title: '⚡ Scribd Download', direct_btn: 'Téléchargement direct', paid_btn: 'Téléchargement payant'
         },
+        pipeline: {
+            preparing: 'Préparation du PDF · veuillez patienter',
+            step1: 'Lien reçu', step2: 'Préparation du PDF', step3: 'Prêt à télécharger',
+            note: 'Pages d’origine masquées · entièrement automatique',
+            dl_title: 'Télécharger le PDF', dl_sub: 'Vous pouvez modifier le nom du fichier avant le téléchargement',
+            dl_action: 'Télécharger le PDF', cancel: 'Annuler', done: 'Téléchargement démarré',
+            err_link: 'Connexion impossible. Réessayez.',
+            err_pdf: 'Lien PDF introuvable. Réessayez.',
+            err_pdf2: 'Lien PDF non trouvé. Actualisez la page et réessayez.',
+            err_download: 'Échec du téléchargement : ', err_unknown: 'erreur inconnue',
+            floating: 'Revenir au téléchargement automatique'
+        },
         update: {
             auto_update: "Mise à jour automatique",
             auto_desc: "Vérifier les nouvelles versions sur GitHub",
@@ -296,6 +356,18 @@ const I18n = {
         },
         overlay: {
             title: '⚡ Scribd Download', direct_btn: 'Download diretto', paid_btn: 'Download a pagamento'
+        },
+        pipeline: {
+            preparing: 'Preparazione PDF · attendere',
+            step1: 'Link ricevuto', step2: 'Preparazione PDF', step3: 'Pronto per il download',
+            note: 'Pagine originali nascoste · completamente automatico',
+            dl_title: 'Scarica PDF', dl_sub: 'Puoi modificare il nome del file prima di scaricare',
+            dl_action: 'Scarica PDF', cancel: 'Annulla', done: 'Download avviato',
+            err_link: 'Impossibile connettersi. Riprova.',
+            err_pdf: 'Impossibile ottenere il link PDF. Riprova.',
+            err_pdf2: 'Link PDF non trovato. Aggiorna la pagina e riprova.',
+            err_download: 'Download non riuscito: ', err_unknown: 'errore sconosciuto',
+            floating: 'Torna al download automatico'
         },
         update: {
             auto_update: "Aggiornamento automatico",
@@ -345,6 +417,18 @@ const I18n = {
         overlay: {
             title: '⚡ Scribd Download', direct_btn: 'Download direto', paid_btn: 'Download pago'
         },
+        pipeline: {
+            preparing: 'Preparando PDF · aguarde',
+            step1: 'Link recebido', step2: 'Preparando PDF', step3: 'Pronto para baixar',
+            note: 'Páginas originais ocultas · totalmente automático',
+            dl_title: 'Baixar PDF', dl_sub: 'Você pode alterar o nome do arquivo antes de baixar',
+            dl_action: 'Baixar PDF', cancel: 'Cancelar', done: 'Download iniciado',
+            err_link: 'Não foi possível conectar. Tente novamente.',
+            err_pdf: 'Não foi possível obter o link do PDF. Tente novamente.',
+            err_pdf2: 'Link do PDF não encontrado. Atualize a página e tente novamente.',
+            err_download: 'Falha no download: ', err_unknown: 'erro desconhecido',
+            floating: 'Voltar ao download automático'
+        },
         update: {
             auto_update: "Atualização automática",
             auto_desc: "Verificar novas versões no GitHub",
@@ -392,6 +476,18 @@ const I18n = {
         },
         overlay: {
             title: '⚡ Scribd Download', direct_btn: 'Скачать напрямую', paid_btn: 'Платное скачивание'
+        },
+        pipeline: {
+            preparing: 'Подготовка PDF · пожалуйста, подождите',
+            step1: 'Ссылка получена', step2: 'Подготовка PDF', step3: 'Готово к загрузке',
+            note: 'Оригинальные страницы скрыты · полностью автоматически',
+            dl_title: 'Скачать PDF', dl_sub: 'Вы можете изменить имя файла перед загрузкой',
+            dl_action: 'Скачать PDF', cancel: 'Отмена', done: 'Загрузка началась',
+            err_link: 'Не удалось подключиться. Попробуйте снова.',
+            err_pdf: 'Не удалось получить ссылку на PDF. Попробуйте снова.',
+            err_pdf2: 'Ссылка на PDF не найдена. Обновите страницу и попробуйте снова.',
+            err_download: 'Ошибка загрузки: ', err_unknown: 'неизвестная ошибка',
+            floating: 'Вернуться к автоматической загрузке'
         },
         update: {
             auto_update: "Автообновление",

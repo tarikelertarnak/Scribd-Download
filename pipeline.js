@@ -4,9 +4,9 @@
  *
  * ponytail: kullanıcı hiçbir ara siteyi görmez. Tek sekmede üç aşama:
  *   A scribd.vdownloaders.com/   -> URL yapıştır, gönder
- *   B scribd.vdownloaders.com/vdoc/ -> sayacı atla, Download PDF linkini aynı sekmede aç
- *   C ilide.info/doc-viewer-v2   -> DOWNLOAD FILE tetikle, viewer iframe'den PDF URL al
- * Sonunda kendi indirme dialogumuz açılır (isim düzenlenebilir), indirme background'a gider.
+ *   B scribd.vdownloaders.com/vdoc/ -> sayacı atla, Download PDF aynı sekmede aç
+ *   C ilide.info/doc-viewer-v2   -> DOWNLOAD FILE tetikle, iframe'den PDF URL al
+ * "Orijinal siteyi göster" açıkken otomasyon durur, sağ altta yuvarlak geri-dön ikonu çıkar.
  */
 
 (function () {
@@ -17,22 +17,60 @@
   const isIlide = () => /^https:\/\/ilide\.info\//.test(location.href);
   if (!isVdl() && !isIlide()) return;
 
-  // ponytail: kullanıcı eklentiyi kapattıysa veya orijinal siteyi görmek istiyorsa
-  // hiçbir şey enjekte etme — sayfa normal açılsın.
+  // Dil: storage > tarayıcı > İngilizce. I18n content script olarak yüklü (manifest).
+  let lang = (typeof I18n !== 'undefined' && I18n.resolve)
+    ? I18n.resolve(navigator.languages || [navigator.language]) : 'en';
+  const t = (key) => (typeof I18n !== 'undefined' && I18n.t)
+    ? I18n.t(lang, 'pipeline', key) : key;
+
   const state = { docUrl: '', docName: 'Scribd_Document', step: 0, url: '' };
-  try {
-    chrome.storage.local.get(['automationState', 'pipelineEnabled', 'showOriginal'], (r) => {
-      if (r.pipelineEnabled === false || r.showOriginal === true) return; // orijinal site görünür
-      const s = r.automationState || {};
-      state.docUrl = s.docUrl || '';
-      state.docName = s.docName || 'Scribd_Document.pdf';
-      install();
+  const FLOAT_ICON = '<svg width="22" height="22" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M7 7.586V1h2v6.586l2.293-2.293 1.414 1.414-4 4-.707.707-.707-.707-4-4 1.414-1.414L7 7.586ZM0 12v-2h2v2a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-2h2v2a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3Z" fill="currentColor"/></svg>';
+
+  // ---------- Sağ altta yuvarlak geri-dön ikonu ----------
+  // ponytail: shadow DOM — site CSS'i butonu bozmasın. Tıklayınca ayarı kapatıp
+  // sayfayı yeniler; pipeline baştan çalışır ve overlay geri gelir.
+  function showFloating() {
+    if (document.getElementById('sdl-floating-root')) return;
+    const host = document.createElement('div');
+    host.id = 'sdl-floating-root';
+    host.style.cssText = 'position:fixed;right:22px;bottom:22px;z-index:2147483647;';
+    const shadow = host.attachShadow({ mode: 'open' });
+    const style = document.createElement('style');
+    style.textContent = `
+      button{width:56px;height:56px;border-radius:50%;border:2px solid rgba(255,255,255,.9);
+        background:#098647;color:#fff;display:flex;align-items:center;justify-content:center;
+        cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35);transition:transform .15s,filter .15s;
+        font-family:system-ui,-apple-system,sans-serif;padding:0}
+      button:hover{filter:brightness(1.12);transform:scale(1.06)}
+      button:active{transform:scale(.96)}
+      .tip{position:absolute;right:0;bottom:64px;white-space:nowrap;background:#0b1220;color:#f8fafc;
+        font:12px/1.4 system-ui,sans-serif;padding:7px 10px;border-radius:8px;opacity:0;
+        pointer-events:none;transition:opacity .2s;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+      button:hover + .tip{opacity:1}`;
+    shadow.appendChild(style);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.setAttribute('aria-label', t('floating'));
+    btn.title = t('floating');
+    btn.innerHTML = FLOAT_ICON;
+    const tip = document.createElement('div');
+    tip.className = 'tip';
+    tip.textContent = t('floating');
+    btn.addEventListener('click', () => {
+      btn.disabled = true;
+      try {
+        chrome.storage.local.set({ showOriginal: false, pipelineEnabled: true }, () => {
+          try { location.reload(); } catch (e) {}
+        });
+      } catch (e) { try { location.reload(); } catch (e2) {} }
     });
-  } catch (e) {}
+    shadow.appendChild(btn);
+    shadow.appendChild(tip);
+    (document.body || document.documentElement).appendChild(host);
+  }
 
   function install() {
     // ponytail: /vdoc sayacını atla — client-side 5-10 sn timer'ı 60 ms'a indir.
-    // Yalnızca bu host'ta, document_start'ta uygulanır; başka hiçbir yere dokunmaz.
     if (isVdoc()) {
       const realSetTimeout = window.setTimeout.bind(window);
       window.setTimeout = function (fn, delay) {
@@ -91,19 +129,21 @@
       <div class="sdl-card">
         <div class="sdl-spin"></div>
         <div class="sdl-logo">${C.icon} Scribd Download</div>
-        <div class="sdl-sub">PDF hazırlanıyor · lütfen bekleyin</div>
+        <div class="sdl-sub">${esc(t('preparing'))}</div>
         <div class="sdl-steps">
-          <div class="sdl-step" data-s="1"><span class="sdl-num">1</span><span>Bağlantı alındı</span></div>
-          <div class="sdl-step" data-s="2"><span class="sdl-num">2</span><span>PDF hazırlanıyor</span></div>
-          <div class="sdl-step" data-s="3"><span class="sdl-num">3</span><span>İndirmeye hazır</span></div>
+          <div class="sdl-step" data-s="1"><span class="sdl-num">1</span><span>${esc(t('step1'))}</span></div>
+          <div class="sdl-step" data-s="2"><span class="sdl-num">2</span><span>${esc(t('step2'))}</span></div>
+          <div class="sdl-step" data-s="3"><span class="sdl-num">3</span><span>${esc(t('step3'))}</span></div>
         </div>
         <div class="sdl-bar"><i></i></div>
-        <div class="sdl-note">Orijinal sayfalar gösterilmiyor · işlem otomatik</div>
+        <div class="sdl-note">${esc(t('note'))}</div>
         <div class="sdl-err" id="sdl-err"></div>
       </div>`;
     (document.body || document.documentElement).appendChild(el);
     return el;
   }
+
+  const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
   function showDialog(pdfUrl, suggestedName) {
     const root = overlay();
@@ -111,11 +151,11 @@
     const clean = String(suggestedName || state.docName || 'Scribd_Document').replace(/\.pdf$/i, '').replace(/[_\-]+/g, ' ').trim();
     card.innerHTML = `
       <div class="sdl-logo">${C.icon} Scribd Download</div>
-      <div class="sdl-title">PDF İndir</div>
-      <div class="sdl-sub">Dosya adını indirmeden önce değiştirebilirsiniz</div>
-      <input class="sdl-fname" id="sdl-fname" type="text" value="${clean.replace(/&/g,'&amp;').replace(/"/g, '&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}" spellcheck="false" autocomplete="off" aria-label="Dosya adı">
-      <button class="sdl-act" id="sdl-go">${C.icon} PDF İndir</button>
-      <button class="sdl-act gray" id="sdl-cancel">İptal</button>
+      <div class="sdl-title">${esc(t('dl_title'))}</div>
+      <div class="sdl-sub">${esc(t('dl_sub'))}</div>
+      <input class="sdl-fname" id="sdl-fname" type="text" value="${esc(clean)}" spellcheck="false" autocomplete="off" aria-label="${esc(t('dl_title'))}">
+      <button class="sdl-act" id="sdl-go">${C.icon} ${esc(t('dl_action'))}</button>
+      <button class="sdl-act gray" id="sdl-cancel">${esc(t('cancel'))}</button>
       <div class="sdl-err" id="sdl-err"></div>`;
     const input = card.querySelector('#sdl-fname');
     // ponytail: seçim yok — bazı siteler select() sonrası ilk tuşu selection sandığı için
@@ -126,7 +166,7 @@
     input.addEventListener('pointerdown', () => { try { input.focus({ preventScroll: true }); } catch (e) {} });
     const refocus = () => { if (document.activeElement !== input) { try { input.focus({ preventScroll: true }); } catch (e) {} } };
     [50, 250, 600].forEach(ms => setTimeout(refocus, ms));
-    // ponytail: ilide.info "DOWNLOAD FILE" ile Bootstrap modal acar ve focus trap kurar;
+    // ponytail: ilide.info "DOWNLOAD FILE" Bootstrap modal açar ve focus trap kurar;
     // z-index üstte olsa bile klavye o modal'a gider. Modal'i kapat + focus kaçışını yakala.
     const trap = (e) => {
       if (document.activeElement !== input && !card.contains(e.target)) refocus();
@@ -150,11 +190,11 @@
       chrome.runtime.sendMessage({ action: 'download_pdf', url: pdfUrl, filename: filename }, (r) => {
         const err = card.querySelector('#sdl-err');
         if (r && r.success) {
-          card.innerHTML = `<div class="sdl-logo">${C.icon} Scribd Download</div><div class="sdl-title" style="color:#86efac">İndirme başladı</div><div class="sdl-sub">${filename}</div>`;
+          card.innerHTML = `<div class="sdl-logo">${C.icon} Scribd Download</div><div class="sdl-title" style="color:#86efac">${esc(t('done'))}</div><div class="sdl-sub">${esc(filename)}</div>`;
           setTimeout(() => { try { window.close(); } catch (e) {} }, 2500);
         } else {
           err.style.display = 'block';
-          err.textContent = 'İndirme başlatılamadı: ' + ((r && r.error) || 'bilinmeyen hata');
+          err.textContent = t('err_download') + ((r && r.error) || t('err_unknown'));
         }
       });
     };
@@ -173,7 +213,8 @@
   }
   function error(msg) {
     const root = overlay();
-    root.querySelector('.sdl-spin').style.display = 'none';
+    const spin = root.querySelector('.sdl-spin');
+    if (spin) spin.style.display = 'none';
     const e = root.querySelector('#sdl-err');
     if (e) { e.style.display = 'block'; e.textContent = msg; }
   }
@@ -193,7 +234,7 @@
         setTimeout(() => btn.click(), 120);
       } else if (tries > 120) {
         clearInterval(timer);
-        error('Bağlantı kurulamadı. Lütfen tekrar deneyin.');
+        error(t('err_link'));
       }
     }, 250);
   }
@@ -209,7 +250,6 @@
     const fire = (fn) => { if (fired) return; fired = true; clearInterval(timer); step(3); fn(); };
     const timer = setInterval(() => {
       tries++;
-      // 1) eski anchor varyantı
       const a = document.getElementById('btn-download');
       if (a && a.href && a.href.indexOf('ilide.info') > -1) {
         state.url = a.href;
@@ -217,11 +257,9 @@
         fire(() => location.replace(a.href));
         return;
       }
-      // 2) yeni buton varyantı: metin "Download PDF", submit tipi
       const btn = Array.from(document.querySelectorAll('button.btn-primary,button[type="submit"]'))
         .find(b => /download\s*pdf/i.test((b.innerText || b.value || '')));
       if (btn) {
-        // Turnstile response hazır olmadan Basmasın — boşsa biraz bekle.
         const ts = document.querySelector('input[name="cf-turnstile-response"]');
         if (ts && !ts.value && tries < 200) return;
         const form = btn.closest('form');
@@ -229,10 +267,7 @@
         fire(() => { try { btn.click(); } catch (e) { if (form) form.submit(); } });
         return;
       }
-      if (tries > 200) {
-        clearInterval(timer);
-        error('PDF bağlantısı alınamadı. Lütfen tekrar deneyin.');
-      }
+      if (tries > 200) { clearInterval(timer); error(t('err_pdf')); }
     }, 120);
   }
 
@@ -240,7 +275,6 @@
   function stageC() {
     step(3);
     let pdfUrl = '';
-    // 1) viewer iframe zaten PDF URL'sini tasir — captcha'ya gerek yok.
     const grab = () => {
       const frames = Array.from(document.querySelectorAll('iframe'));
       for (const f of frames) {
@@ -248,7 +282,6 @@
         try { src = f.src || ''; } catch (e) { continue; }
         const m = src.match(/[?&]file=([^&]+)/);
         if (m) {
-          // ponytail: viewer fragment'ini (#zoom=auto) at — indirme URL'sinde gerekmez.
           let raw;
           try { raw = decodeURIComponent(m[1]).split('#')[0]; } catch (e) { raw = m[1].split('#')[0]; }
           if (/docdownloadv2-/i.test(raw)) { pdfUrl = raw; return true; }
@@ -256,7 +289,6 @@
       }
       return false;
     };
-    // 2) Boss: DOWNLOAD FILE butonunu tetikle (modal/recaptcha acilirsa da zararsiz).
     const trigger = () => {
       const btn = Array.from(document.querySelectorAll('button,a.btn,input[type=submit]'))
         .find(b => /DOWNLOAD FILE/i.test((b.innerText || b.value || '')));
@@ -267,17 +299,9 @@
     let tries = 0;
     const timer = setInterval(() => {
       tries++;
-      if (grab() && pdfUrl) {
-        clearInterval(timer);
-        showDialog(pdfUrl, state.docName);
-        return;
-      }
-      // DOWNLOAD FILE bazen iframe'i yeniden kurar — tekrar tetikle (en fazla 3 kez).
+      if (grab() && pdfUrl) { clearInterval(timer); showDialog(pdfUrl, state.docName); return; }
       if (tries === 80 || tries === 160) trigger();
-      if (tries > 240) {
-        clearInterval(timer);
-        error('PDF bağlantısı bulunamadı. Lütfen sayfayı yenileyip tekrar deneyin.');
-      }
+      if (tries > 240) { clearInterval(timer); error(t('err_pdf2')); }
     }, 250);
   }
 
@@ -288,5 +312,18 @@
     else if (isIlide()) stageC();
   }
 
-  // boot() artık install() içinden, storage ayarı okunduktan sonra çağrılır.
+  // Tüm tanımlar hazır olduktan sonra storage oku (TDZ güvenli).
+  try {
+    chrome.storage.local.get(['automationState', 'pipelineEnabled', 'showOriginal', 'language'], (r) => {
+      if (r.pipelineEnabled === false) return;                 // master kapalı: hiç dokunma
+      if (r.language && typeof I18n !== 'undefined' && I18n.supported.indexOf(r.language) > -1) {
+        lang = r.language;                                     // kullanıcı popup'tan seçtiği dil
+      }
+      if (r.showOriginal === true) { showFloating(); return; } // orijinal site + geri-dön ikonu
+      const s = r.automationState || {};
+      state.docUrl = s.docUrl || '';
+      state.docName = s.docName || 'Scribd_Document.pdf';
+      install();
+    });
+  } catch (e) {}
 })();

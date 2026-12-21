@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com/).
 
+## [2.1.2] - 2026-12-21
+
+### Added
+- "Show original sites" açıkken her sayfada sağ altta yuvarlak yeşil geri-dön ikonu: tıklayınca ayar kapanır, sayfa yenilenir ve otomatik indirme overlay'i geri gelir.
+- Tüm pipeline overlay metinleri (hazırlanıyor, adımlar, indirme dialog'u, hatalar, geri-dön ipucu) 8 dilde gerçekten çevrildi — popup dili seçimi overlay'e de uygulanır.
+
+### Fixed
+- Pipeline artık `libs/i18n.js` content script olarak yüklü; overlay çevirileri tanımsız kalmıyor.
+
 ## [2.1.1] - 2026-12-21
 
 ### Fixed
