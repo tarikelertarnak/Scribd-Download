@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com/).
 
+## [2.1.1] - 2026-12-21
+
+### Fixed
+- `/vdoc/` "PDF bağlantısı alınamadı" hatası: site artık `a#btn-download` yerine `button.btn-primary` ("Download PDF", Turnstile'li POST form) kullanıyor. Pipeline her iki varyantı da destekliyor; buton tıklanınca aynı sekmede ilide'ye yönleniyor.
+- "Dosya adı düzenlenemiyor" sorunu: ilide'nin Bootstrap modal'ı (`downloadModalCenter`) focus trap kurup klavyeyi kendi modalına çekiyordu. Dialog açılınca modal kapatılıyor,`.modal-backdrop` temizleniyor, input odağı yeniden kuruluyor ve `select()` kaldırılıyor — klavye ile ad artık gerçekten değişiyor.
+- ilide `DOWNLOAD FILE` sonrası iframe geç yüklenirse 80. ve 160. saniyede tetikleme tekrarlanıyor.
+
 ## [2.1.0] - 2026-12-21
 
 ### Added

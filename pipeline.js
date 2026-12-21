@@ -113,13 +113,38 @@
       <div class="sdl-logo">${C.icon} Scribd Download</div>
       <div class="sdl-title">PDF İndir</div>
       <div class="sdl-sub">Dosya adını indirmeden önce değiştirebilirsiniz</div>
-      <input class="sdl-fname" id="sdl-fname" value="${clean.replace(/"/g, '&quot;')}" spellcheck="false" aria-label="Dosya adı">
+      <input class="sdl-fname" id="sdl-fname" type="text" value="${clean.replace(/&/g,'&amp;').replace(/"/g, '&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}" spellcheck="false" autocomplete="off" aria-label="Dosya adı">
       <button class="sdl-act" id="sdl-go">${C.icon} PDF İndir</button>
       <button class="sdl-act gray" id="sdl-cancel">İptal</button>
       <div class="sdl-err" id="sdl-err"></div>`;
     const input = card.querySelector('#sdl-fname');
-    input.focus(); input.select();
-    card.querySelector('#sdl-go').onclick = () => {
+    // ponytail: seçim yok — bazı siteler select() sonrası ilk tuşu selection sandığı için
+    // yazıyor gibi görünüp değişmiyordu. Imleci sona koy, odağı birkaç kez yeniden kur.
+    input.readOnly = false; input.disabled = false;
+    try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); }
+    try { const n = input.value.length; input.setSelectionRange(n, n); } catch (e) {}
+    input.addEventListener('pointerdown', () => { try { input.focus({ preventScroll: true }); } catch (e) {} });
+    const refocus = () => { if (document.activeElement !== input) { try { input.focus({ preventScroll: true }); } catch (e) {} } };
+    [50, 250, 600].forEach(ms => setTimeout(refocus, ms));
+    // ponytail: ilide.info "DOWNLOAD FILE" ile Bootstrap modal acar ve focus trap kurar;
+    // z-index üstte olsa bile klavye o modal'a gider. Modal'i kapat + focus kaçışını yakala.
+    const trap = (e) => {
+      if (document.activeElement !== input && !card.contains(e.target)) refocus();
+    };
+    document.addEventListener('focusin', trap, true);
+    const closeIlideModal = () => {
+      try {
+        const modal = document.getElementById('downloadModalCenter');
+        if (modal) { modal.classList.remove('show'); modal.style.display = 'none'; }
+        document.body.classList.remove('modal-open');
+        document.querySelectorAll('.modal-backdrop').forEach(b => b.remove());
+        refocus();
+      } catch (e) {}
+    };
+    closeIlideModal();
+    [100, 300, 700].forEach(ms => setTimeout(closeIlideModal, ms));
+    const cleanup = () => { document.removeEventListener('focusin', trap, true); };
+    card.querySelector('#sdl-go').onclick = () => { cleanup();
       const name = (input.value || '').trim().replace(/[\\/:*?"<>|]/g, '') || 'Scribd_Document';
       const filename = name.toLowerCase().endsWith('.pdf') ? name : name + '.pdf';
       chrome.runtime.sendMessage({ action: 'download_pdf', url: pdfUrl, filename: filename }, (r) => {
@@ -133,7 +158,7 @@
         }
       });
     };
-    card.querySelector('#sdl-cancel').onclick = () => { try { window.close(); } catch (e) {} };
+    card.querySelector('#sdl-cancel').onclick = () => { cleanup(); try { window.close(); } catch (e) {} };
   }
 
   function step(n) {
@@ -174,19 +199,37 @@
   }
 
   // ---------- Aşama B: /vdoc sayaç + link ----------
+  // ponytail: site iki varyant kullanıyor:
+  //   eski -> a#btn-download (href ilide.info)
+  //   yeni -> <button type=submit class="btn btn-primary">Download PDF</button>
+  //           (Turnstile çözülmüş form, POST -> aynı sekmede ilide'ye yönlenir)
   function stageB() {
     step(2);
-    let tries = 0;
+    let tries = 0, fired = false;
+    const fire = (fn) => { if (fired) return; fired = true; clearInterval(timer); step(3); fn(); };
     const timer = setInterval(() => {
       tries++;
+      // 1) eski anchor varyantı
       const a = document.getElementById('btn-download');
       if (a && a.href && a.href.indexOf('ilide.info') > -1) {
-        clearInterval(timer);
         state.url = a.href;
-        a.setAttribute('target', '_self'); // yeni sekme degil, ayni sekme
-        step(3);
-        location.replace(a.href);
-      } else if (tries > 200) {
+        a.setAttribute('target', '_self');
+        fire(() => location.replace(a.href));
+        return;
+      }
+      // 2) yeni buton varyantı: metin "Download PDF", submit tipi
+      const btn = Array.from(document.querySelectorAll('button.btn-primary,button[type="submit"]'))
+        .find(b => /download\s*pdf/i.test((b.innerText || b.value || '')));
+      if (btn) {
+        // Turnstile response hazır olmadan Basmasın — boşsa biraz bekle.
+        const ts = document.querySelector('input[name="cf-turnstile-response"]');
+        if (ts && !ts.value && tries < 200) return;
+        const form = btn.closest('form');
+        if (form) form.setAttribute('target', '_self');
+        fire(() => { try { btn.click(); } catch (e) { if (form) form.submit(); } });
+        return;
+      }
+      if (tries > 200) {
         clearInterval(timer);
         error('PDF bağlantısı alınamadı. Lütfen tekrar deneyin.');
       }
@@ -229,6 +272,8 @@
         showDialog(pdfUrl, state.docName);
         return;
       }
+      // DOWNLOAD FILE bazen iframe'i yeniden kurar — tekrar tetikle (en fazla 3 kez).
+      if (tries === 80 || tries === 160) trigger();
       if (tries > 240) {
         clearInterval(timer);
         error('PDF bağlantısı bulunamadı. Lütfen sayfayı yenileyip tekrar deneyin.');
