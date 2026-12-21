@@ -6,6 +6,7 @@
 
 const AppState = {
   currentDocId: null,
+  showPaid: false,
   language: (typeof I18n !== 'undefined' && I18n.resolve)
     ? I18n.resolve(navigator.languages || [navigator.language])
     : 'en'
@@ -74,51 +75,83 @@ const Interface = {
   }
 };
 
+const label = (key) => {
+  const lang = AppState.language;
+  return (typeof I18n !== 'undefined' && I18n.t)
+    ? I18n.t(lang, 'overlay', key)
+    : (lang === 'tr' ? (key === 'paid_btn' ? 'Paralı İndir' : 'İndir') : (key === 'paid_btn' ? 'Paid Download' : 'Download'));
+};
+
+function makeOurButton() {
+  const host = document.createElement('div');
+  host.id = "sdl-shadow-host";
+  host.style.cssText = "display:inline-block; vertical-align:middle;";
+  const shadow = host.attachShadow({ mode: 'closed' });
+  const btn = document.createElement('div');
+  btn.textContent = label('direct_btn');
+  btn.style.cssText = `display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;padding:0 20px;height:40px;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;font-family:system-ui,-apple-system,sans-serif;box-shadow:0 4px 10px rgba(37,99,235,.4);transition:all .2s;user-select:none;`;
+  btn.onmouseenter = () => { btn.style.filter = "brightness(1.1)"; btn.style.transform = "translateY(-1px)"; };
+  btn.onmouseleave = () => { btn.style.filter = "brightness(1)"; btn.style.transform = "translateY(0)"; };
+  btn.onclick = (e) => { e.preventDefault(); e.stopPropagation(); Interface.execute(); };
+  shadow.appendChild(btn);
+  return host;
+}
+
+function applyPaidVisibility(showPaid) {
+  document.querySelectorAll('[data-e2e="multi-format-download-button"]').forEach((btn) => {
+    btn.dataset.modified = "true";
+    const textSpan = btn.querySelector('span:not(.Icon-module_wrapper_LUeQrI)');
+    if (textSpan) textSpan.innerText = label('paid_btn');
+    // Paid button hidden by default; popup setting can reveal it.
+    btn.style.display = showPaid ? '' : 'none';
+  });
+  // ponytail: showing paid also restores any ancestor wrapper that was collapsed.
+  document.querySelectorAll('.DropdownMenu-module_wrapper_-3wi4F').forEach((w) => {
+    const paid = w.querySelector('[data-e2e="multi-format-download-button"]');
+    if (paid && paid.style.display !== 'none') w.style.display = '';
+  });
+}
+
 function hijackDownloadButton() {
   const originalBtn = document.querySelector('[data-e2e="multi-format-download-button"]');
-  if (!originalBtn || originalBtn.dataset.modified) return;
-  originalBtn.dataset.modified = "true";
+  applyPaidVisibility(AppState.showPaid);
 
-  // Label the original paid button in the detected device language
-  const lang = AppState.language;
-  const label = (key) => (typeof I18n !== 'undefined' && I18n.t)
-    ? I18n.t(lang, 'overlay', key)
-    : (lang === 'tr' ? (key === 'paid_btn' ? 'Paralı İndir' : 'Direkt İndir') : (key === 'paid_btn' ? 'Paid Download' : 'Direct Download'));
+  if (document.getElementById('sdl-shadow-host')) return;
+  const ourBtn = makeOurButton();
 
-  const textSpan = originalBtn.querySelector('span:not(.Icon-module_wrapper_LUeQrI)');
-  if (textSpan) textSpan.innerText = label('paid_btn');
-
-  // Add our custom direct download button
-  const shadowHost = document.createElement('div');
-  shadowHost.id = "sdl-shadow-host";
-  shadowHost.style.cssText = "display:inline-block; vertical-align:middle; margin-left:12px;";
-  const shadow = shadowHost.attachShadow({mode: 'closed'});
-  const ourBtn = document.createElement('div');
-  ourBtn.innerText = label('direct_btn');
-  ourBtn.style.cssText = `display: inline-flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: white; padding: 0 20px; height: 40px; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; font-family: system-ui, -apple-system, sans-serif; box-shadow: 0 4px 10px rgba(37, 99, 235, 0.4); transition: all 0.2s; user-select: none;`;
-  
-  ourBtn.onmouseenter = () => { ourBtn.style.filter = "brightness(1.1)"; ourBtn.style.transform = "translateY(-1px)"; };
-  ourBtn.onmouseleave = () => { ourBtn.style.filter = "brightness(1)"; ourBtn.style.transform = "translateY(0)"; };
-  ourBtn.onclick = (e) => { 
-    e.preventDefault(); 
-    e.stopPropagation(); 
-    Interface.execute(); 
-  };
-  
-  shadow.appendChild(ourBtn);
-  const wrapper = originalBtn.closest('.DropdownMenu-module_wrapper_-3wi4F') || originalBtn;
-  if (wrapper.parentNode) {
-    wrapper.parentNode.insertBefore(shadowHost, wrapper.nextSibling);
+  if (originalBtn && originalBtn.parentNode) {
+    ourBtn.style.marginLeft = "12px";
+    const wrapper = originalBtn.closest('.DropdownMenu-module_wrapper_-3wi4F') || originalBtn;
+    (wrapper.parentNode || originalBtn.parentNode).insertBefore(ourBtn, wrapper.nextSibling || null);
+  } else {
+    // Fallback: no Scribd button found -> fixed floating button, always reachable.
+    ourBtn.id = 'sdl-shadow-host-float';
+    ourBtn.style.cssText = "position:fixed;right:20px;bottom:24px;z-index:2147483647;";
+    const fl = ourBtn.shadowRoot.querySelector('div');
+    fl.style.cssText += ";box-shadow:0 8px 24px rgba(0,0,0,.45);height:46px;padding:0 24px;";
+    (document.body || document.documentElement).appendChild(ourBtn);
   }
 }
 
+// Read the paid-button preference and keep it in sync with popup changes.
+try {
+  chrome.storage.local.get(['showPaid'], (r) => { AppState.showPaid = !!r.showPaid; hijackDownloadButton(); });
+  if (chrome.storage.onChanged) {
+    chrome.storage.onChanged.addListener((changes) => {
+      if (changes.showPaid) { AppState.showPaid = !!changes.showPaid.newValue; applyPaidVisibility(AppState.showPaid); }
+    });
+  }
+} catch (e) { AppState.showPaid = false; }
+
 const observer = new MutationObserver(() => {
-    if (Utils.isScribdHost() && !Utils.isEmbedView()) hijackDownloadButton();
+  if (Utils.isScribdHost() && !Utils.isEmbedView()) hijackDownloadButton();
 });
 
 window.addEventListener('load', () => {
-    if (Utils.isScribdHost() && !Utils.isEmbedView()) hijackDownloadButton();
+  if (Utils.isScribdHost() && !Utils.isEmbedView()) {
+    hijackDownloadButton();
     observer.observe(document.body, { childList: true, subtree: true });
+  }
 });
 
 // pair-extraordinaire collaboration marker

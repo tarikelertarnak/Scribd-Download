@@ -1,28 +1,41 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="tr">
 <head>
     <meta charset="UTF-8">
     <title>Scribd Download</title>
     <style>
         :root { color-scheme: dark; --bg:#0f172a; --card:#16213d; --accent:#3b82f6; --text:#f8fafc; --muted:#94a3b8; }
         * { box-sizing: border-box; }
-        body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; width: 320px; margin: 0; background: var(--bg); color: var(--text); }
-        .header { background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); padding: 22px 20px 18px; text-align: center; box-shadow: 0 4px 16px rgba(0,0,0,.35); }
-        .header h1 { margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -.02em; }
-        .header p { margin: 6px 0 0; font-size: 12px; opacity: .85; }
-        .content { padding: 18px 20px; }
-        .status { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,.05); padding: 11px 13px; border-radius: 10px; margin-bottom: 18px; border: 1px solid rgba(255,255,255,.08); font-size: 13px; }
+        body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; width: 340px; margin: 0; background: var(--bg); color: var(--text); }
+        .header { background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); padding: 18px 20px 15px; text-align: center; box-shadow: 0 4px 16px rgba(0,0,0,.35); }
+        .header h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -.02em; }
+        .header p { margin: 5px 0 0; font-size: 12px; opacity: .85; }
+        .content { padding: 16px 20px 18px; }
+        .status { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,.05); padding: 9px 12px; border-radius: 9px; margin-bottom: 16px; border: 1px solid rgba(255,255,255,.08); font-size: 12.5px; }
         .dot { width: 9px; height: 9px; background: #22c55e; border-radius: 50%; box-shadow: 0 0 9px #22c55e; flex: none; }
-        .lang-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 18px; }
-        .section-title { font-size: 12px; font-weight: 700; color: #60a5fa; text-transform: uppercase; letter-spacing: .06em; }
-        select { background: var(--card); color: var(--text); border: 1px solid rgba(255,255,255,.12); border-radius: 8px; padding: 6px 9px; font-size: 12px; outline: none; cursor: pointer; }
-        select:focus { border-color: var(--accent); }
+        .section { margin-bottom: 16px; }
+        .section-title { display: block; font-size: 11px; font-weight: 800; color: #60a5fa; text-transform: uppercase; letter-spacing: .07em; margin-bottom: 7px; }
+        .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        select, input[type=url] { width: 100%; background: var(--card); color: var(--text); border: 1px solid rgba(255,255,255,.14); border-radius: 8px; padding: 8px 10px; font-size: 12px; outline: none; }
+        select:focus, input[type=url]:focus { border-color: var(--accent); }
+        select { min-height: 34px; }
+        input::placeholder { color: #64748b; }
+        .btn { width: 100%; margin-top: 7px; background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; border: none; border-radius: 8px; padding: 9px; font-size: 13px; font-weight: 700; cursor: pointer; transition: filter .15s; }
+        .btn:hover { filter: brightness(1.12); }
+        .btn:disabled { opacity: .6; cursor: wait; }
+        .switch { position: relative; width: 40px; height: 22px; flex: none; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; inset: 0; background: #475569; border-radius: 22px; cursor: pointer; transition: .2s; }
+        .slider:before { content: ''; position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; background: #fff; border-radius: 50%; transition: .2s; }
+        .switch input:checked + .slider { background: var(--accent); }
+        .switch input:checked + .slider:before { transform: translateX(18px); }
+        .toggle-label { font-size: 12.5px; color: #dbe3ef; }
         .steps { margin: 0; padding: 0; list-style: none; }
-        .step { margin-bottom: 12px; font-size: 12.5px; line-height: 1.5; display: flex; gap: 10px; color: #dbe3ef; }
-        .step-num { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; flex: none; background: rgba(59,130,246,.18); color: #60a5fa; border-radius: 50%; font-size: 11px; font-weight: 800; }
-        .footer { padding: 13px; text-align: center; border-top: 1px solid rgba(255,255,255,.08); font-size: 11px; color: var(--muted); }
+        .step { margin-bottom: 9px; font-size: 12px; line-height: 1.45; display: flex; gap: 9px; color: #cbd5e1; }
+        .step-num { display: inline-flex; align-items: center; justify-content: center; width: 19px; height: 19px; flex: none; background: rgba(59,130,246,.18); color: #60a5fa; border-radius: 50%; font-size: 10px; font-weight: 800; }
+        .msg { font-size: 11.5px; margin-top: 7px; min-height: 14px; color: #fcd34d; }
+        .footer { padding: 11px; text-align: center; border-top: 1px solid rgba(255,255,255,.08); font-size: 10.5px; color: var(--muted); }
         .footer a { color: #60a5fa; text-decoration: none; font-weight: 600; }
-        .footer a:hover { text-decoration: underline; }
     </style>
 </head>
 <body>
@@ -32,16 +45,35 @@
     </div>
     <div class="content">
         <div class="status"><span class="dot"></span><span id="status-text">System Active</span></div>
-        <div class="lang-row">
+
+        <div class="section">
+            <label class="section-title" for="url-input" id="link-title">Download from link</label>
+            <input type="url" id="url-input" placeholder="https://www.scribd.com/document/..." autocomplete="off" spellcheck="false">
+            <button class="btn" id="download-btn">Download</button>
+            <div class="msg" id="msg"></div>
+        </div>
+
+        <div class="section">
             <label class="section-title" for="lang-select" id="lang-label">Language</label>
             <select id="lang-select" aria-label="Language"></select>
         </div>
-        <div class="section-title" id="how-to">How to use?</div>
-        <ul class="steps">
-            <li class="step"><span class="step-num">1</span><span id="step-1">Open a Scribd document.</span></li>
-            <li class="step"><span class="step-num">2</span><span id="step-2">Click the blue Direct Download button.</span></li>
-            <li class="step"><span class="step-num">3</span><span id="step-3">The file is downloaded automatically.</span></li>
-        </ul>
+
+        <div class="section">
+            <span class="section-title" id="settings-title">Extension settings</span>
+            <div class="row">
+                <span class="toggle-label" id="paid-label">Show Paid Download button</span>
+                <label class="switch"><input type="checkbox" id="show-paid"><span class="slider"></span></label>
+            </div>
+        </div>
+
+        <div class="section">
+            <span class="section-title" id="how-to">How to use?</span>
+            <ul class="steps">
+                <li class="step"><span class="step-num">1</span><span id="step-1"></span></li>
+                <li class="step"><span class="step-num">2</span><span id="step-2"></span></li>
+                <li class="step"><span class="step-num">3</span><span id="step-3"></span></li>
+            </ul>
+        </div>
     </div>
     <div class="footer">
         <span id="footer-text">Developed by Tarık Eler</span><br>
@@ -50,41 +82,62 @@
     <script src="libs/i18n.js"></script>
     <script>
         (function () {
-            var sel = document.getElementById('lang-select');
-            var lang = I18n.fallback;
+            var $ = function (id) { return document.getElementById(id); };
+            var tr = function (code, key) { return I18n.t(code, 'popup', key); };
+            var sel = $('lang-select'), urlInput = $('url-input'), dlBtn = $('download-btn'), msg = $('msg');
+            var showPaid = $('show-paid');
 
             function render(code) {
-                lang = code;
-                var T = I18n[code] || I18n[I18n.fallback];
-                var P = T.popup;
                 document.documentElement.lang = code;
-                document.title = P.title;
-                document.getElementById('title').textContent = P.title;
-                document.getElementById('subtitle').textContent = P.subtitle;
-                document.getElementById('status-text').textContent = P.status;
-                document.getElementById('lang-label').textContent = P.language;
-                document.getElementById('how-to').textContent = P.how_to;
-                document.getElementById('step-1').textContent = P.step1;
-                document.getElementById('step-2').textContent = P.step2;
-                document.getElementById('step-3').textContent = P.step3;
-                document.getElementById('footer-text').textContent = P.footer;
+                document.title = tr(code, 'title');
+                ['title','subtitle','status','lang-label','link-title','settings-title','paid-label','how-to','step-1','step-2','step-3','footer-text'].forEach(function (id) {
+                    var key = id.replace(/-([a-z])/g, function (_, c) { return c.toUpperCase(); });
+                    $(id).textContent = tr(code, key);
+                });
+                dlBtn.textContent = tr(code, 'download_action');
+                urlInput.placeholder = tr(code, 'url_placeholder');
                 sel.value = code;
             }
 
-            Object.keys(I18n.langName).forEach(function (code) {
+            // Dil listesi her zaman doldurulur; I18n yüklenmezse İngilizce'ye düşer.
+            var lib = (typeof I18n !== 'undefined') ? I18n : { langName: { en: 'English' }, fallback: 'en', resolve: function(){return 'en';}, t: function(_,__,k){return k;} };
+            Object.keys(lib.langName).forEach(function (code) {
                 var opt = document.createElement('option');
-                opt.value = code;
-                opt.textContent = I18n.langName[code];
+                opt.value = code; opt.textContent = lib.langName[code];
                 sel.appendChild(opt);
+            });
+
+            var storedLang = 'en', storedPaid = false;
+            chrome.storage.local.get(['language', 'showPaid'], function (r) {
+                storedLang = r.language;
+                storedPaid = !!r.showPaid;
+                showPaid.checked = storedPaid;
+                var langs = navigator.languages || [navigator.language];
+                render((typeof I18n !== 'undefined') ? I18n.resolve(langs, storedLang) : 'en');
             });
 
             sel.addEventListener('change', function () {
                 render(sel.value);
-                if (chrome && chrome.storage) chrome.storage.local.set({ language: sel.value });
+                chrome.storage.local.set({ language: sel.value });
             });
 
-            chrome.storage.local.get(['language'], function (result) {
-                render(I18n.resolve(navigator.languages || [navigator.language], result.language));
+            showPaid.addEventListener('change', function () {
+                chrome.storage.local.set({ showPaid: showPaid.checked });
+            });
+
+            dlBtn.addEventListener('click', function () {
+                var raw = (urlInput.value || '').trim();
+                var m = raw.match(/(?:doc|document|embeds|read|book|audiobook)\/(\d+)/);
+                if (!m) { msg.textContent = tr(sel.value, 'invalid_url'); return; }
+                var slug = raw.split('/').filter(Boolean).pop() || ('Scribd_Document_' + m[1]);
+                var docName = decodeURIComponent(slug).replace(/[_\-]+/g, ' ').trim() + '.pdf';
+                msg.textContent = tr(sel.value, 'working');
+                dlBtn.disabled = true;
+                chrome.runtime.sendMessage({ action: 'open_external_downloader', docUrl: raw, docName: docName }, function () {
+                    msg.textContent = tr(sel.value, 'started');
+                    dlBtn.disabled = false;
+                    window.close();
+                });
             });
         })();
     </script>

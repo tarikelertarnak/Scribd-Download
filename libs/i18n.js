@@ -42,13 +42,17 @@ const I18n = {
     en: {
         popup: {
             title: 'Scribd Download', subtitle: 'Document Downloader', status: 'System Active',
-            how_to: 'How to use?', step1: 'Open the Scribd document you want to download.',
-            step2: 'Click the blue "Direct Download" button next to the title.',
+            how_to: 'How to use?', step1: 'Open a Scribd document or paste its link below.',
+            step2: 'Click the blue "Download" button, or press Download in this popup.',
             step3: 'The file is prepared and downloaded automatically.',
-            footer: 'Developed by Tarık Eler', language: 'Language'
+            footer: 'Developed by Tarık Eler', language: 'Language',
+            settings: 'Extension settings', show_paid: 'Show Paid Download button',
+            link_download: 'Download from link', url_placeholder: 'https://www.scribd.com/document/...',
+            download_action: 'Download', invalid_url: 'Paste a valid Scribd document link.',
+            working: 'Preparing download...', started: 'Download started!'
         },
         overlay: {
-            title: '⚡ Scribd Download', direct_btn: 'Direct Download', paid_btn: 'Paid Download'
+            title: '⚡ Scribd Download', direct_btn: 'Download', paid_btn: 'Paid Download'
         },
         toast: {
             init: { title: 'Initializing', desc: 'Preparing link...' },
@@ -69,13 +73,17 @@ const I18n = {
     tr: {
         popup: {
             title: 'Scribd Download', subtitle: 'Döküman İndirici', status: 'Sistem Aktif',
-            how_to: 'Nasıl kullanılır?', step1: 'İndirmek istediğiniz Scribd dökümanını açın.',
-            step2: 'Başlığın yanındaki mavi "Direkt İndir" butonuna tıklayın.',
+            how_to: 'Nasıl kullanılır?', step1: 'Scribd dökümanını açın veya bağlantısını aşağıya yapıştırın.',
+            step2: 'Mavi "İndir" butonuna tıklayın ya da popup içinden İndir\'e basın.',
             step3: 'Dosya hazırlanır ve otomatik olarak indirilir.',
-            footer: 'Geliştiren: Tarık Eler', language: 'Dil'
+            footer: 'Geliştiren: Tarık Eler', language: 'Dil',
+            settings: 'Eklenti ayarları', show_paid: 'Paralı İndir butonunu göster',
+            link_download: 'Linkten indir', url_placeholder: 'https://www.scribd.com/document/...',
+            download_action: 'İndir', invalid_url: 'Geçerli bir Scribd döküman bağlantısı yapıştırın.',
+            working: 'İndirme hazırlanıyor...', started: 'İndirme başladı!'
         },
         overlay: {
-            title: '⚡ Scribd Download', direct_btn: 'Direkt İndir', paid_btn: 'Paralı İndir'
+            title: '⚡ Scribd Download', direct_btn: 'İndir', paid_btn: 'Paralı İndir'
         },
         toast: {
             init: { title: 'Başlatılıyor', desc: 'Bağlantı hazırlanıyor...' },
