@@ -2,11 +2,11 @@
 
 # ⚡ Scribd Download
 
-**v2.1.5** · Chrome & Firefox eklentisi · 8 dil
+**v2.1.6** · Chrome & Firefox eklentisi · 8 dil
 
 <img src="https://flagcdn.com/w20/gb.png" alt="EN" width="20" /> [English](README.md) · <img src="https://flagcdn.com/w20/tr.png" alt="TR" width="20" /> [Türkçe](README.tr.md) · <img src="https://flagcdn.com/w20/de.png" alt="DE" width="20" /> [Deutsch](README.de.md)
 
-[![Sürüm](https://img.shields.io/badge/version-2.1.5-098647?style=flat-square)](https://github.com/tarikelertarnak/Scribd-Download/releases/latest)
+[![Sürüm](https://img.shields.io/badge/version-2.1.6-098647?style=flat-square)](https://github.com/tarikelertarnak/Scribd-Download/releases/latest)
 [![Geliştiren](https://img.shields.io/badge/developed%20by-tarikelertarnak-181717?style=flat-square&logo=github)](https://github.com/tarikelertarnak)
 
 </div>

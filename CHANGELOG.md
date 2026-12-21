@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com/).
 
+## [2.1.6] - 2026-12-22
+
+### Fixed
+- Aşama 3 yeniden yazıldı: ilide sayfasındaki iframe zaten tam PDF URL'sini taşıyor, artık "DOWNLOAD FILE" butonuna **hiç basılmıyor** (canlı kanıt `clicks:0`). Buton yalnız iframe geç gelirse son çare olarak devreye girer.
+- PDF URL bulunur bulunmaz sayfa donduruluyor (`window.stop()` + tüm form submit'leri iptal + tüm link/button tıklamaları engelli) — sayfa ne pahasına olursa olsun **yenilenmez**.
+- 200 denemelik periyodik kontrolde tekrar tıklama yok; süre dolarsa yalnız net hata gösterilir, yenileme denemesi yapılmaz.
+
+### Changed
+- Küçültme tutamacı artık kartın **üstünde ince yatay çizgi** (hr gibi, 46px · 3px): yazısız, `role="button"`, `title`/`aria-label` ile etiketli; hover'da genişliyor.
+
 ## [2.1.5] - 2026-12-22
 
 ### Changed

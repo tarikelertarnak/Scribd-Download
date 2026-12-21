@@ -158,10 +158,11 @@
       .sdl-step.on .sdl-num,.sdl-step.done .sdl-num{background:${C.green}}
       .sdl-bar{height:5px;background:#334155;border-radius:4px;overflow:hidden;margin-bottom:8px}
       .sdl-bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,${C.green},#34d399);transition:width .4s}
-      /* ponytail: sürükleme tutamacı — üstündeki ince çizgi. Tıkla veya sürükle = küçült. */
-      .sdl-grip{border-top:1px solid rgba(255,255,255,.1);margin-top:14px;padding-top:12px;cursor:grab;user-select:none}
+      /* ponytail v2.1.6: tutamaç = KARTIN ÜSTÜNDE ince yatay çizgi (hr gibi), yazı yok.
+         Tıkla veya sürükle = küçült; ipucu sadece title/aria-label'da. */
+      .sdl-grip{height:3px;width:46px;background:rgba(255,255,255,.22);border-radius:2px;margin:0 auto 20px;cursor:grab;user-select:none;transition:background .15s,width .15s}
+      .sdl-grip:hover{background:rgba(255,255,255,.5);width:58px}
       .sdl-grip:active{cursor:grabbing}
-      .sdl-grip:hover .sdl-note{color:#cbd5e1}
       .sdl-note{font-size:11px;color:#64748b;text-align:center}
       .sdl-spin{width:26px;height:26px;border:3px solid rgba(255,255,255,.12);border-top-color:${C.green};border-radius:50%;animation:sdl-spin .8s linear infinite;margin:0 auto 16px}
       @keyframes sdl-spin{to{transform:rotate(360deg)}}
@@ -184,6 +185,7 @@
     el.id = 'sdl-pipeline-root';
     el.innerHTML = `
       <div class="sdl-card">
+        <div class="sdl-grip" id="sdl-grip" role="button" tabindex="0" aria-label="${esc(t('minimize'))}" title="${esc(t('minimize'))}"></div>
         <div class="sdl-spin"></div>
         <div class="sdl-logo">${C.icon} Scribd Download</div>
         <div class="sdl-sub">${esc(t('preparing'))}</div>
@@ -193,7 +195,6 @@
           <div class="sdl-step" data-s="3"><span class="sdl-num">3</span><span>${esc(t('step3'))}</span></div>
         </div>
         <div class="sdl-bar"><i></i></div>
-        <div class="sdl-grip" id="sdl-grip" title="${esc(t('minimize'))}"><div class="sdl-note">${esc(t('note'))}</div></div>
         <div class="sdl-err" id="sdl-err"></div>
       </div>`;
     (document.body || document.documentElement).appendChild(el);
@@ -215,6 +216,7 @@
       .replace(/\.(pdf|docx|txt|htm|html)$/i, '').replace(/[_\-]+/g, ' ').trim();
     const savedFmt = (state.format && FORMATS.indexOf(state.format) > -1) ? state.format : 'pdf';
     card.innerHTML = `
+      <div class="sdl-grip" id="sdl-grip" role="button" tabindex="0" aria-label="${esc(t('minimize'))}" title="${esc(t('minimize'))}"></div>
       <div class="sdl-logo">${C.icon} Scribd Download</div>
       <div class="sdl-title">${esc(t('dl_title'))}</div>
       <div class="sdl-sub">${esc(t('dl_sub'))}</div>
@@ -227,8 +229,7 @@
       <button class="sdl-act" id="sdl-go">${C.icon} ${esc(t('dl_action'))}</button>
       <button class="sdl-act gray" id="sdl-cancel">${esc(t('cancel'))}</button>
       <div class="sdl-progress" id="sdl-progress" style="display:none"><span class="sdl-dot"></span>${esc(t('downloading'))}</div>
-      <div class="sdl-err" id="sdl-err"></div>
-      <div class="sdl-grip" id="sdl-grip" title="${esc(t('minimize'))}"><div class="sdl-note">${esc(t('minimize'))}</div></div>`;
+      <div class="sdl-err" id="sdl-err"></div>`;
     const input = card.querySelector('#sdl-fname');
     const fmt = card.querySelector('#sdl-format');
     if (fmt) fmt.addEventListener('change', () => {
@@ -387,10 +388,28 @@
     step(3);
     let pdfUrl = '';
     let done = false;
+    // ponytail v2.1.6: PDF URL gelir gelmez SAYFAYI DONDUR — ilide arka planda
+    // form submit / location değişimi / iframe reload denese bile yenileme olmaz.
+    const freezePage = () => {
+      try { window.stop && window.stop(); } catch (e) {}
+      try {
+        document.querySelectorAll('form').forEach(f => {
+          f.setAttribute('onsubmit', 'return false');
+          f.onsubmit = (e) => { e.preventDefault(); e.stopPropagation(); };
+        });
+        document.querySelectorAll('a[href]').forEach(a => {
+          a.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); }, true);
+        });
+        document.querySelectorAll('button,input[type=submit]').forEach(b => {
+          b.disabled = true;
+        });
+      } catch (e) {}
+    };
     const finish = (url) => {
       if (done || !isDocUrl(url)) return;
       done = true; pdfUrl = url;
       try { window.open && window.open.__sdlRestore && window.open.__sdlRestore(); } catch (e) {}
+      freezePage();
       showDialog(pdfUrl, state.docName);
     };
 
@@ -418,39 +437,41 @@
       return false;
     };
 
-    // 3) DOWNLOAD FILE: tek sefer, akışı yenilemeden tetikle.
-    // ponytail v2.1.5: yenileme döngüsünün ikinci kök nedeni — ilide butonun
-    // bağlı olduğu form sayfayı yeniliyor (POST -> GET -> reload). Form submit'ini
-    // tamamen kapat: hedefi yok et, butonun formu varsa onsubmit'i iptal et,
-    // click'i yakalayıp formu engelle; sadece window.open/iframe izleyicisi kalır.
+    // ponytail v2.1.6 — YENİ YOL / KÖK ÇÖZÜM:
+    // Canlı kanıtta ilide sayfasındaki iframe src ZATEN tam PDF URL'sini taşıyor.
+    // Yani "DOWNLOAD FILE" butonuna BASMAK GEREKSİZ — o buton form submit edip
+    // sayfayı yeniliyor (döngünün ta kendisi). Önce iframe'i izle, URL gelirse
+    // butona hiç dokunma. Buton yalnızca iframe geç gelirse SON ÇARE devreye girer,
+    // o zaman da submit'i tamamen kapatıp window.open yakalamasına bırakırız.
     let triggered = false;
     const trigger = () => {
       if (triggered || done) return;
+      if (grab()) return;                 // iframe zaten URL verdi — butona basma!
       const btn = Array.from(document.querySelectorAll('button,a.btn,input[type=submit]'))
         .find(b => /DOWNLOAD FILE/i.test((b.innerText || b.value || '')));
-      if (btn) {
-        triggered = true;
-        const form = btn.closest('form');
-        if (form) {
-          form.setAttribute('target', '_blank');
-          form.setAttribute('onsubmit', 'return false');
-          try { form.onsubmit = (e) => { e.preventDefault(); }; } catch (e) {}
-          // submit yerine tıklamayı da engelle: buton submit ise form çalışmasın.
-          btn.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); }, true);
-        }
-        try { btn.click(); } catch (e) {}
+      if (!btn) return;
+      triggered = true;
+      const form = btn.closest('form');
+      if (form) {
+        form.setAttribute('target', '_blank');
+        form.setAttribute('onsubmit', 'return false');
+        try { form.onsubmit = (e) => { e.preventDefault(); e.stopPropagation(); }; } catch (e) {}
       }
+      // window.open yakalayıcı PDF URL'yi alır; butonun kendi navigasyonunu engelle.
+      btn.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); }, true);
+      try { btn.click(); } catch (e) {}
     };
-    setTimeout(trigger, 250);
 
     let tries = 0;
     const timer = setInterval(() => {
       tries++;
       if (done) { clearInterval(timer); return; }
-      grab();
-      // ponytail: tekrar tıklama YOK — yenileme döngüsünün kök nedeni buydu.
+      if (grab()) { clearInterval(timer); return; }   // iframe URL'si -> buton hiç basılmaz
+      // İlk 800 ms butona basma: iframe'in yüklenmesine bekle (döngüyü önler).
+      if (tries === 4) trigger();
+      // Tekrar tıklama YOK. 200 deneme sonunda sadece net hata, YENİLEME YOK.
       if (tries > 200) { clearInterval(timer); if (!done) error(t('err_pdf2')); }
-    }, 250);
+    }, 200);
   }
 
   function boot() {
