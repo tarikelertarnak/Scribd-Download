@@ -8,12 +8,17 @@ importScripts('libs/i18n.js');
 
 const StateManager = {
     get: async () => {
+        // ponytail: stored preference wins, then browser UI language, then English (I18n.resolve).
+        const uiLang = (chrome.i18n && chrome.i18n.getUILanguage) ? chrome.i18n.getUILanguage() : 'en';
+        const resolve = (stored) => (self.I18n && self.I18n.resolve)
+            ? self.I18n.resolve([uiLang], stored)
+            : (stored || 'en');
         try {
             const result = await chrome.storage.local.get(['automationState', 'language']);
             const state = result.automationState || { tabId: null, docUrl: null, docName: '', active: false };
-            return { ...state, language: result.language || 'en' };
+            return { ...state, language: resolve(result.language) };
         } catch (e) {
-            return { tabId: null, docUrl: null, docName: '', active: false, language: 'en' };
+            return { tabId: null, docUrl: null, docName: '', active: false, language: resolve() };
         }
     },
     set: async (state) => {

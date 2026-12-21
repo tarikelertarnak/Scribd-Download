@@ -1,31 +1,40 @@
-# Scribd Download ⚡ v1.0
+# Scribd Download ⚡ v1.1
 
-Scribd belgelerini yüksek kalitede, orijinal formatında ve kolayca indirmenizi sağlayan profesyonel bir tarayıcı eklentisidir.
+Scribd belgelerini yüksek kalitede indirmenizi sağlayan profesyonel tarayıcı eklentisi. **Chrome ve Firefox** destekli, **8 dil** otomatik algılamalı.
 
 Geliştiren: **Tarık Eler** (https://github.com/tarikelertarnak).
 
 ## ✨ Özellikler
-- **Yüksek Kaliteli PDF**: Belgeleri sayfa sayfa veya sunucudaki orijinal görüntüler üzerinden profesyonel mantıkla yakalar.
-- **Akıllı İsimlendirme**: Belge başlığını otomatik olarak bulur ve boşlukları `_` ile değiştirerek düzgün bir şekilde kaydeder (Örn: `Scribd_Document_Ismi.pdf`).
-- **Çoklu Dil Desteği**: Tarayıcı dilini (Türkçe & İngilizce) otomatik algılayarak arayüzü ayarlar.
-- **Modern Tasarım**: Web sayfasına müdahale etmeyen, Shadow DOM izolasyonlu ve şık bir kontrol paneli.
-- **Hızlı Erişim**: Scribd sayfalarında orijinal butonun yanına eklenen mavi "İndir" butonu ile tek tıkla panele ulaşım.
-- **Kesintisiz İşlem (Keepalive)**: Uzun belgeler taranırken tarayıcının işlemi durdurmasını önleyen özel mekanizma.
+- **Çift Tarayıcı Desteği**: Chrome ve Firefox için ayrı paketler.
+- **8 Dil**: İngilizce, Türkçe, Almanca, İspanyolca, Fransızca, İtalyanca, Portekizce, Rusça.
+- **Otomatik Dil Algılama**: Cihaz/tarayıcı dilini algılar; desteklenmeyen dilde İngilizce gösterir. Popup'tan değiştirilebilir.
+- **Yüksek Kaliteli PDF**: Belgeleri orijinal görüntüler üzerinden yakalar.
+- **Akıllı İsimlendirme**: Belge başlığını bulup dosyayı düzgün kaydeder.
+- **Modern Tasarım**: Shadow DOM izolasyonlu, sade ve erişilebilir arayüz.
 
 ## 📥 İndir (En Son Sürüm)
-En güncel sürümü sağ taraftaki **[Releases](https://github.com/tarikelertarnak/Scribd-Download/releases/latest)** kısmından paketlenmiş `.zip` dosyası olarak indirebilirsiniz.
+**[Releases](https://github.com/tarikelertarnak/Scribd-Download/releases/latest)** sayfasından tarayıcınıza uygun ZIP'i indirin:
+- `Scribd-Download-vX-chrome.zip` → Chrome / Edge / Brave
+- `Scribd-Download-vX-firefox.zip` → Firefox
 
 ## 🛠️ Kurulum
-1. [Releases](https://github.com/tarikelertarnak/Scribd-Download/releases/latest) sayfasından en güncel `.zip` dosyasını indirin ve bir klasöre çıkartın.
-2. Google Chrome'u açın ve adres çubuğuna `chrome://extensions/` yazın.
-3. Sağ üst köşedeki **Geliştirici Modu**'nu aktif hale getirin.
-4. **Paketlenmemiş öğe yükle** butonuna basın ve dosyaları çıkardığınız klasörü seçin.
+**Chrome / Edge / Brave**
+1. Chrome ZIP'ini indirip bir klasöre çıkarın.
+2. `chrome://extensions/` adresini açın, **Geliştirici Modu**'nu etkinleştirin.
+3. **Paketlenmemiş öğe yükle** → çıkardığınız klasörü seçin.
+
+**Firefox**
+1. Firefox ZIP'ini indirip bir klasöre çıkarın.
+2. `about:debugging#/runtime/this-firefox` adresini açın.
+3. **Geçici Eklenti Yükle** → klasör içindeki `manifest.json` dosyasını seçin.
+
+## 🌐 Diller
+Cihaz diliniz otomatik algılanır. Desteklenmeyen bir dil varsa arayüz İngilizce açılır. Değiştirmek için eklenti simgesine tıklayıp açılır menüden dil seçin; tercihiniz saklanır.
 
 ## 📖 Nasıl Kullanılır?
 1. İndirmek istediğiniz Scribd belgesini açın.
-2. Belge başlığının yanındaki mavi **"İndir"** butonuna tıklayın.
-3. Açılan şık panelde **"Standart Tarama"** veya **"En İyi Kalite"** seçeneklerinden birini seçin.
-4. Tarama tamamlandığında PDF dosyanız otomatik olarak bilgisayarınıza inecektir.
+2. Başlığın yanındaki mavi **Direkt İndir** butonuna tıklayın.
+3. Dosya hazırlanır ve otomatik olarak iner.
 
 ---
 *Yasal Uyarı: Bu araç sadece eğitim amaçlı geliştirilmiştir. Telif haklarına saygı duyunuz.*

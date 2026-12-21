@@ -6,7 +6,9 @@
 
 const AppState = {
   currentDocId: null,
-  language: 'en'
+  language: (typeof I18n !== 'undefined' && I18n.resolve)
+    ? I18n.resolve(navigator.languages || [navigator.language])
+    : 'en'
 };
 
 const Utils = {
@@ -77,12 +79,14 @@ function hijackDownloadButton() {
   if (!originalBtn || originalBtn.dataset.modified) return;
   originalBtn.dataset.modified = "true";
 
-  // Change "Download Now" text to "Paid Download" to clarify
-  const browserLang = navigator.language.slice(0, 2);
-  const isTr = (browserLang === 'tr');
-  
+  // Label the original paid button in the detected device language
+  const lang = AppState.language;
+  const label = (key) => (typeof I18n !== 'undefined' && I18n.t)
+    ? I18n.t(lang, 'overlay', key)
+    : (lang === 'tr' ? (key === 'paid_btn' ? 'Paralı İndir' : 'Direkt İndir') : (key === 'paid_btn' ? 'Paid Download' : 'Direct Download'));
+
   const textSpan = originalBtn.querySelector('span:not(.Icon-module_wrapper_LUeQrI)');
-  if (textSpan) textSpan.innerText = isTr ? "Paralı İndir" : "Paid Download";
+  if (textSpan) textSpan.innerText = label('paid_btn');
 
   // Add our custom direct download button
   const shadowHost = document.createElement('div');
@@ -90,7 +94,7 @@ function hijackDownloadButton() {
   shadowHost.style.cssText = "display:inline-block; vertical-align:middle; margin-left:12px;";
   const shadow = shadowHost.attachShadow({mode: 'closed'});
   const ourBtn = document.createElement('div');
-  ourBtn.innerText = isTr ? "Direkt İndir" : "Direct Download";
+  ourBtn.innerText = label('direct_btn');
   ourBtn.style.cssText = `display: inline-flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: white; padding: 0 20px; height: 40px; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; font-family: system-ui, -apple-system, sans-serif; box-shadow: 0 4px 10px rgba(37, 99, 235, 0.4); transition: all 0.2s; user-select: none;`;
   
   ourBtn.onmouseenter = () => { ourBtn.style.filter = "brightness(1.1)"; ourBtn.style.transform = "translateY(-1px)"; };

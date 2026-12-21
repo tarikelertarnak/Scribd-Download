@@ -7,29 +7,79 @@ on:
     tags:
       - 'v*'
 
+permissions:
+  contents: write
+
 jobs:
   build:
-    name: Package Extension
+    name: Package Extension (Chrome + Firefox)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: Build Extension ZIP
+      - name: Read version
+        id: ver
         run: |
-          # Use the manifest version for naming
-          VERSION=$(grep '"version":' manifest.json | head -1 | awk -F: '{ print $2 }' | sed 's/[\", ]//g')
-          zip -r "Scribd-Download-v${VERSION}.zip" . -x "*.git*" "ScribdIndirici/*" ".github/*"
+          VERSION=$(grep '"version":' manifest.json | head -1 | sed -E 's/[^0-9.]//g')
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
-      - name: Upload Artifact
+      - name: Build Chrome package
+        run: |
+          mkdir -p build/chrome
+          cp -r icons libs background.js content.js overlay.css popup.html manifest.json build/chrome/
+          # Chrome ignores browser_specific_settings, but strip it for a clean MV3 package
+          node -e "
+            const fs=require('fs'); const p='build/chrome/manifest.json';
+            const m=JSON.parse(fs.readFileSync(p,'utf8'));
+            delete m.browser_specific_settings;
+            fs.writeFileSync(p, JSON.stringify(m,null,2)+'\n');
+          "
+          cd build/chrome && zip -r "../../Scribd-Download-v${{ steps.ver.outputs.version }}-chrome.zip" .
+
+      - name: Build Firefox package
+        run: |
+          mkdir -p build/firefox
+          cp -r icons libs background.js content.js overlay.css popup.html manifest.json build/firefox/
+          # Firefox MV3 uses background.scripts (event page), not service_worker; also chrome.* -> browser.* works via polyfill-free API in Firefox.
+          node -e "
+            const fs=require('fs'); const p='build/firefox/manifest.json';
+            const m=JSON.parse(fs.readFileSync(p,'utf8'));
+            if (m.background && m.background.service_worker) {
+              m.background = { scripts: [m.background.service_worker] };
+            }
+            fs.writeFileSync(p, JSON.stringify(m,null,2)+'\n');
+          "
+          cd build/firefox && zip -r "../../Scribd-Download-v${{ steps.ver.outputs.version }}-firefox.zip" .
+
+      - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: scribd-download-extension
-          path: "*.zip"
+          name: scribd-download-browser-packs
+          path: "Scribd-Download-v*.zip"
 
       - name: Create Release
         if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@v2
         with:
-          files: "*.zip"
+          generate_release_notes: true
+          files: "Scribd-Download-v*.zip"
+          body: |
+            ## Scribd Download v${{ steps.ver.outputs.version }}
+
+            Multi-language browser extension for Chrome and Firefox.
+
+            ### Downloads
+            - **Chrome:** `Scribd-Download-v${{ steps.ver.outputs.version }}-chrome.zip`
+            - **Firefox:** `Scribd-Download-v${{ steps.ver.outputs.version }}-firefox.zip`
+
+            ### Install
+            1. Download the ZIP for your browser and extract it.
+            2. Chrome: open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, select the folder.
+            3. Firefox: open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on**, select `manifest.json`.
+
+            ### Languages
+            Auto-detects device language: English, Türkçe, Deutsch, Español, Français, Italiano, Português, Русский. Falls back to English; changeable in the popup.
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
