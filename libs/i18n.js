@@ -51,6 +51,7 @@ const I18n = {
             paid_desc: 'Show paid download option',
             show_original: 'Show original sites', original_desc: 'Do not hide intermediate pages',
             auto_close: 'Auto-close tab', auto_close_desc: 'Close tab when download finishes',
+            device_lang: "Device language",
             link_download: 'Download from link', url_placeholder: 'https://www.scribd.com/document/...',
             download_action: 'Download', invalid_url: 'Paste a valid Scribd document link.',
             working: 'Preparing download...', started: 'Download started!'
@@ -69,7 +70,8 @@ const I18n = {
             err_pdf: 'Could not get PDF link. Please try again.',
             err_pdf2: 'PDF link not found. Please refresh and try again.',
             err_download: 'Download failed: ', err_unknown: 'unknown error',
-            floating: 'Back to automatic download'
+            floating: 'Back to automatic download',
+            minimize: "Drag or click to minimize"
         },
         update: {
             auto_update: "Auto-update",
@@ -113,6 +115,7 @@ const I18n = {
             paid_desc: 'Paralı indirme seçeneğini göster',
             show_original: 'Orijinal siteyi göster', original_desc: 'Ara sayfaları gizleme',
             auto_close: 'Otomatik sayfa kapatma', auto_close_desc: 'İndirme bitince sekmeyi kapat',
+            device_lang: "Cihaz dili",
             link_download: 'Linkten indir', url_placeholder: 'https://www.scribd.com/document/...',
             download_action: 'İndir', invalid_url: 'Geçerli bir Scribd döküman bağlantısı yapıştırın.',
             working: 'İndirme hazırlanıyor...', started: 'İndirme başladı!'
@@ -131,7 +134,8 @@ const I18n = {
             err_pdf: 'PDF bağlantısı alınamadı. Lütfen tekrar deneyin.',
             err_pdf2: 'PDF bağlantısı bulunamadı. Lütfen sayfayı yenileyip tekrar deneyin.',
             err_download: 'İndirme başlatılamadı: ', err_unknown: 'bilinmeyen hata',
-            floating: 'Otomatik indirmeye dön'
+            floating: 'Otomatik indirmeye dön',
+            minimize: "Küçültmek için sürükle veya tıkla"
         },
         update: {
             auto_update: "Otomatik güncelleme",
@@ -175,6 +179,7 @@ const I18n = {
             paid_desc: 'Bezahlte Download-Option anzeigen',
             show_original: 'Originalseiten anzeigen', original_desc: 'Zwischenseiten nicht verbergen',
             auto_close: 'Tab automatisch schließen', auto_close_desc: 'Tab nach Download schließen',
+            device_lang: "Gerätesprache",
             link_download: 'Von Link herunterladen', url_placeholder: 'https://www.scribd.com/document/...',
             download_action: 'Herunterladen', invalid_url: 'Gültigen Scribd-Dokumentlink einfügen.',
             working: 'Download wird vorbereitet...', started: 'Download gestartet!'
@@ -193,7 +198,8 @@ const I18n = {
             err_pdf: 'PDF-Link konnte nicht abgerufen werden. Bitte erneut versuchen.',
             err_pdf2: 'PDF-Link nicht gefunden. Bitte Seite aktualisieren und erneut versuchen.',
             err_download: 'Download fehlgeschlagen: ', err_unknown: 'unbekannter Fehler',
-            floating: 'Zurück zum automatischen Download'
+            floating: 'Zurück zum automatischen Download',
+            minimize: "Ziehen oder klicken zum Minimieren"
         },
         update: {
             auto_update: "Automatische Aktualisierung",
@@ -237,6 +243,7 @@ const I18n = {
             paid_desc: 'Mostrar opción de descarga de pago',
             show_original: 'Mostrar sitios originales', original_desc: 'No ocultar páginas intermedias',
             auto_close: 'Cerrar pestaña automáticamente', auto_close_desc: 'Cerrar al terminar la descarga',
+            device_lang: "Idioma del dispositivo",
             link_download: 'Descargar desde enlace', url_placeholder: 'https://www.scribd.com/document/...',
             download_action: 'Descargar', invalid_url: 'Pega un enlace válido de documento de Scribd.',
             working: 'Preparando descarga...', started: '¡Descarga iniciada!'
@@ -255,7 +262,8 @@ const I18n = {
             err_pdf: 'No se pudo obtener el enlace del PDF. Inténtalo de nuevo.',
             err_pdf2: 'No se encontró el enlace del PDF. Actualiza la página e inténtalo de nuevo.',
             err_download: 'Descarga fallida: ', err_unknown: 'error desconocido',
-            floating: 'Volver a la descarga automática'
+            floating: 'Volver a la descarga automática',
+            minimize: "Arrastra o pulsa para minimizar"
         },
         update: {
             auto_update: "Actualización automática",
@@ -299,6 +307,7 @@ const I18n = {
             paid_desc: 'Afficher l\'option de téléchargement payant',
             show_original: 'Afficher les sites d\'origine', original_desc: 'Ne pas masquer les pages intermédiaires',
             auto_close: 'Fermer l’onglet automatiquement', auto_close_desc: 'Fermer après le téléchargement',
+            device_lang: "Langue de l'appareil",
             link_download: 'Télécharger depuis le lien', url_placeholder: 'https://www.scribd.com/document/...',
             download_action: 'Télécharger', invalid_url: 'Collez un lien de document Scribd valide.',
             working: 'Préparation du téléchargement...', started: 'Téléchargement démarré !'
@@ -317,7 +326,8 @@ const I18n = {
             err_pdf: 'Lien PDF introuvable. Réessayez.',
             err_pdf2: 'Lien PDF non trouvé. Actualisez la page et réessayez.',
             err_download: 'Échec du téléchargement : ', err_unknown: 'erreur inconnue',
-            floating: 'Revenir au téléchargement automatique'
+            floating: 'Revenir au téléchargement automatique',
+            minimize: "Glisser ou cliquer pour minimiser"
         },
         update: {
             auto_update: "Mise à jour automatique",
@@ -361,6 +371,7 @@ const I18n = {
             paid_desc: 'Mostra opzione download a pagamento',
             show_original: 'Mostra siti originali', original_desc: 'Non nascondere pagine intermedie',
             auto_close: 'Chiudi scheda automaticamente', auto_close_desc: 'Chiudi al termine del download',
+            device_lang: "Lingua del dispositivo",
             link_download: 'Scarica da link', url_placeholder: 'https://www.scribd.com/document/...',
             download_action: 'Scarica', invalid_url: 'Incolla un link valido di documento Scribd.',
             working: 'Preparazione download...', started: 'Download avviato!'
@@ -379,7 +390,8 @@ const I18n = {
             err_pdf: 'Impossibile ottenere il link PDF. Riprova.',
             err_pdf2: 'Link PDF non trovato. Aggiorna la pagina e riprova.',
             err_download: 'Download non riuscito: ', err_unknown: 'errore sconosciuto',
-            floating: 'Torna al download automatico'
+            floating: 'Torna al download automatico',
+            minimize: "Trascina o clicca per ridurre a icona"
         },
         update: {
             auto_update: "Aggiornamento automatico",
@@ -423,6 +435,7 @@ const I18n = {
             paid_desc: 'Mostrar opção de download pago',
             show_original: 'Mostrar sites originais', original_desc: 'Não ocultar páginas intermediárias',
             auto_close: 'Fechar guia automaticamente', auto_close_desc: 'Fechar após o download',
+            device_lang: "Idioma do dispositivo",
             link_download: 'Baixar do link', url_placeholder: 'https://www.scribd.com/document/...',
             download_action: 'Baixar', invalid_url: 'Cole um link válido de documento do Scribd.',
             working: 'Preparando download...', started: 'Download iniciado!'
@@ -441,7 +454,8 @@ const I18n = {
             err_pdf: 'Não foi possível obter o link do PDF. Tente novamente.',
             err_pdf2: 'Link do PDF não encontrado. Atualize a página e tente novamente.',
             err_download: 'Falha no download: ', err_unknown: 'erro desconhecido',
-            floating: 'Voltar ao download automático'
+            floating: 'Voltar ao download automático',
+            minimize: "Arraste ou clique para minimizar"
         },
         update: {
             auto_update: "Atualização automática",
@@ -485,6 +499,7 @@ const I18n = {
             paid_desc: 'Показывать платную загрузку',
             show_original: 'Показывать оригинальные сайты', original_desc: 'Не скрывать промежуточные страницы',
             auto_close: 'Закрывать вкладку автоматически', auto_close_desc: 'Закрывать после загрузки',
+            device_lang: "Язык устройства",
             link_download: 'Скачать по ссылке', url_placeholder: 'https://www.scribd.com/document/...',
             download_action: 'Скачать', invalid_url: 'Вставьте действительную ссылку на документ Scribd.',
             working: 'Подготовка загрузки...', started: 'Загрузка началась!'
@@ -503,7 +518,8 @@ const I18n = {
             err_pdf: 'Не удалось получить ссылку на PDF. Попробуйте снова.',
             err_pdf2: 'Ссылка на PDF не найдена. Обновите страницу и попробуйте снова.',
             err_download: 'Ошибка загрузки: ', err_unknown: 'неизвестная ошибка',
-            floating: 'Вернуться к автоматической загрузке'
+            floating: 'Вернуться к автоматической загрузке',
+            minimize: "Перетащите или нажмите, чтобы свернуть"
         },
         update: {
             auto_update: "Автообновление",

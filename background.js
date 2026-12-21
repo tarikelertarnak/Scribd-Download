@@ -57,9 +57,12 @@ const UpdateManager = {
         return 0;
     },
     check: async () => {
-        const state = { checking: true, error: null };
+        // ponytail: hata durumunda önceki geçerli state'i KORU — rate-limit/anlık kopma
+        // "güncelleme yok" diye yanıltmasın. only-check yeniden denenebilir.
+        const prev = await chrome.storage.local.get(['updateState']);
+        const previous = prev.updateState && !prev.updateState.error ? prev.updateState : null;
         try {
-            const res = await fetch(RELEASES_API, { headers: { 'Accept': 'application/vnd.github+json' } });
+            const res = await fetch(RELEASES_API, { headers: { 'Accept': 'application/vnd.github+json', 'Cache-Control': 'no-cache' } });
             if (!res.ok) throw new Error('HTTP ' + res.status);
             const rel = await res.json();
             const latest = String(rel.tag_name || '').replace(/^v/, '');
@@ -74,14 +77,17 @@ const UpdateManager = {
                 releaseUrl: rel.html_url || `https://github.com/${REPO}/releases/latest`,
                 assetName: asset ? asset.name : null,
                 assetUrl: asset ? asset.browser_download_url : null,
-                checkedAt: Date.now()
+                checkedAt: Date.now(),
+                autoDownloaded: previous && previous.version === latest && previous.autoDownloaded ? true : false
             };
             await chrome.storage.local.set({ updateState: out });
             await UpdateManager.applyBadge(out);
             if (hasUpdate) UpdateManager.notify(out);
             return out;
         } catch (e) {
-            const out = { checking: false, error: e.message, hasUpdate: false, checkedAt: Date.now() };
+            const out = previous
+                ? { ...previous, checking: false, lastError: e.message }
+                : { checking: false, error: e.message, hasUpdate: false, checkedAt: Date.now() };
             await chrome.storage.local.set({ updateState: out });
             return out;
         }
@@ -123,7 +129,16 @@ const UpdateManager = {
 const autoRun = async () => {
     if (!(await UpdateManager.enabled())) return;
     const s = await UpdateManager.check();
-    if (s && s.hasUpdate && s.assetUrl) await UpdateManager.download();
+    if (s && s.hasUpdate && s.assetUrl) {
+        const d = await UpdateManager.download();
+        // ponytail: indirmeyi işaretle — popup "güncellemeyi indir" yerine
+        // "ZIP indirildi, kurulumu onayla" gösterebilsin (tarayıcı API'si kuramaz).
+        const cur = await chrome.storage.local.get(['updateState']);
+        if (cur.updateState) {
+            await chrome.storage.local.set({ updateState: { ...cur.updateState, autoDownloaded: !!(d && d.success) } });
+            await UpdateManager.applyBadge({ ...cur.updateState, hasUpdate: true, error: null });
+        }
+    }
 };
 UpdateManager.schedule();
 autoRun();

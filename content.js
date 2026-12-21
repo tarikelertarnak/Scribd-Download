@@ -11,7 +11,6 @@
 
 const AppState = {
   currentDocId: null,
-  showPaid: false,
   language: (typeof I18n !== 'undefined' && I18n.resolve)
     ? I18n.resolve(navigator.languages || [navigator.language])
     : 'en'
@@ -73,7 +72,7 @@ const label = (key) => {
   const lang = AppState.language;
   return (typeof I18n !== 'undefined' && I18n.t)
     ? I18n.t(lang, 'overlay', key)
-    : (lang === 'tr' ? (key === 'paid_btn' ? 'Paralı İndir' : 'İndir') : (key === 'paid_btn' ? 'Paid Download' : 'Download'));
+    : (lang === 'tr' ? 'İndir' : 'Download');
 };
 
 // Scribd'in kendi indirme ikonu (site ile birebir: download-arrow-into-tray, 16x16 currentColor).
@@ -160,16 +159,15 @@ function hijackDownloadButton() {
   replaceAllDownloadSurfaces();
 }
 
-// Ayar sadece bir kez okunur; değişirse sadece ilgili butonun görünürlüğü güncellenir.
+// Ayar sadece bir kez okunur. ponytail: paralı indirme seçeneği kaldırıldı, dil kalıyor.
 try {
-  chrome.storage.local.get(['showPaid', 'language'], (r) => {
-    AppState.showPaid = !!r.showPaid;
-    if (r.language && typeof I18n !== 'undefined' && I18n.supported.includes(r.language)) {
+  chrome.storage.local.get(['language'], (r) => {
+    if (r.language && r.language !== 'auto' && typeof I18n !== 'undefined' && I18n.supported.includes(r.language)) {
       AppState.language = r.language;
     }
     hijackDownloadButton();
   });
-} catch (e) { AppState.showPaid = false; }
+} catch (e) {}
 
 // ponytail: throttle — mutation storm'unda en fazla 1 saniyede bir dene.
 let scheduled = false;

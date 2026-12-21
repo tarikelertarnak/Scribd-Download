@@ -8,7 +8,7 @@
     var L = (typeof I18n !== 'undefined') ? I18n : null;
     var t = function (code, sec, key) { return L ? L.t(code, sec, key) : key; };
     var sel = $('lang-select'), urlInput = $('url-input'), dlBtn = $('download-btn'), msg = $('msg');
-    var enableToggle = $('enable-plugin'), paidToggle = $('show-paid'), origToggle = $('show-original');
+    var enableToggle = $('enable-plugin'), origToggle = $('show-original');
     var autoToggle = $('auto-update'), checkBtn = $('check-btn'), dlUpdateBtn = $('dl-btn'), updStatus = $('update-status');
     var autoCloseToggle = $('auto-close');
     var code = 'en', lastUpdateState = null;
@@ -18,7 +18,6 @@
         title: ['popup','title'], subtitle: ['popup','subtitle'],
         'link-title': ['popup','link_download'],
         'enable-label': ['popup','enable'], 'enable-desc': ['popup','enable_desc'],
-        'paid-label': ['popup','show_paid'], 'paid-desc': ['popup','paid_desc'],
         'orig-label': ['popup','show_original'], 'orig-desc': ['popup','original_desc'],
         'autoclose-label': ['popup','auto_close'], 'autoclose-desc': ['popup','auto_close_desc'],
         'auto-label': ['update','auto_update'], 'auto-desc': ['update','auto_desc'],
@@ -36,20 +35,22 @@
             if (el) el.textContent = t(c, pair[0], pair[1]);
         });
         urlInput.placeholder = t(c, 'popup', 'url_placeholder');
-        if (sel.value !== c) sel.value = c;
+        if (sel.value !== c && sel.value !== 'auto') sel.value = c;
         renderUpdateState(lastUpdateState);
     }
 
-    // Dil seçenekleri: EN/TR/DE + cihaz dili üstte, sonra diğerleri.
+    // ponytail: ilk seçenek HER ZAMAN "cihaz dili" (auto) — navigator dilini izler, varsayılan bu.
     var device = L ? L.resolve(navigator.languages || [navigator.language]) : 'en';
-    var order = ['en', 'tr', 'de', device].filter(function (v, i, a) { return a.indexOf(v) === i; });
-    (L ? L.supported : ['en']).forEach(function (c) { if (order.indexOf(c) === -1) order.push(c); });
     var flags = { en: '🇬🇧', tr: '🇹🇷', de: '🇩🇪', es: '🇪🇸', fr: '🇫🇷', it: '🇮🇹', pt: '🇵🇹', ru: '🇷🇺' };
-    order.forEach(function (c) {
+    var autoOpt = document.createElement('option');
+    autoOpt.value = 'auto';
+    autoOpt.textContent = '🖥️ ' + t(device, 'popup', 'device_lang') + ' (' + ((L && L.langName && L.langName[device]) ? L.langName[device] : device) + ')';
+    autoOpt.selected = true;
+    sel.appendChild(autoOpt);
+    (L ? L.supported : ['en']).forEach(function (c) {
         var o = document.createElement('option');
         o.value = c;
         o.textContent = (flags[c] ? flags[c] + ' ' : '') + ((L && L.langName && L.langName[c]) ? L.langName[c] : c);
-        if (c === device) o.selected = true;
         sel.appendChild(o);
     });
 
@@ -64,26 +65,46 @@
         if (s.checking) { updStatus.textContent = '…'; return; }
         if (s.error) { updStatus.textContent = t(code,'update','failed') + ': ' + s.error; dlUpdateBtn.style.display = 'none'; return; }
         if (s.hasUpdate) {
-            updStatus.innerHTML = '<span class="pill new">' + t(code,'update','available') + '</span> · ' + t(code,'update','newver') + ' <b>' + (s.version || s.latest) + '</b>';
-            dlUpdateBtn.style.display = '';
+            if (s.autoDownloaded) {
+                // ponytail: ZIP otomatik indirildi; "güncellemeyi indir" yerine indirildi durumu.
+                updStatus.innerHTML = '<span class="pill new">' + t(code,'update','available') + '</span> · <b>' + (s.version || s.latest) + '</b> · ' + t(code,'update','downloaded');
+                dlUpdateBtn.style.display = 'none';
+            } else {
+                updStatus.innerHTML = '<span class="pill new">' + t(code,'update','available') + '</span> · ' + t(code,'update','newver') + ' <b>' + (s.version || s.latest) + '</b>';
+                dlUpdateBtn.style.display = '';
+            }
         } else {
             updStatus.innerHTML = '<span class="pill">' + t(code,'update','uptodate') + '</span> · ' + t(code,'update','current') + ' <b>' + (s.current || '') + '</b>';
             dlUpdateBtn.style.display = 'none';
         }
     }
 
-    chrome.storage.local.get(['language', 'showPaid', 'showOriginal', 'pipelineEnabled', 'autoUpdate', 'autoClose', 'downloadFormat', 'updateState'], function (r) {
-        paidToggle.checked = !!r.showPaid;
+    chrome.storage.local.get(['language', 'showOriginal', 'pipelineEnabled', 'autoUpdate', 'autoClose', 'downloadFormat', 'updateState'], function (r) {
         origToggle.checked = !!r.showOriginal;
         enableToggle.checked = r.pipelineEnabled !== false;
         autoToggle.checked = r.autoUpdate !== false;
         if (autoCloseToggle) autoCloseToggle.checked = r.autoClose !== false;
         lastUpdateState = r.updateState || null;
-        render(r.language && L && L.supported.indexOf(r.language) > -1 ? r.language : device);
+        // ponytail: dil YOKSA veya 'auto' ise cihaz dilini kullan (varsayılan).
+        var saved = r.language;
+        var effective = (saved && saved !== 'auto' && L && L.supported.indexOf(saved) > -1) ? saved : device;
+        sel.value = (!saved || saved === 'auto') ? 'auto' : effective;
+        render(effective);
+        // ponytail: popup açılır açılmaz TAZE kontrol — "kontrol et"e basmadan da
+        // güncellemeyi gör. Background storage'a yazdıktan sonra state burada güncellenir.
+        if (chrome.runtime && chrome.runtime.sendMessage) {
+            chrome.runtime.sendMessage({ action: 'update_check' }, function (s) {
+                if (s && !s.checking) renderUpdateState(s);
+            });
+        }
     });
 
-    sel.addEventListener('change', function () { chrome.storage.local.set({ language: sel.value }); render(sel.value); });
-    paidToggle.addEventListener('change', function () { chrome.storage.local.set({ showPaid: paidToggle.checked }); });
+    sel.addEventListener('change', function () {
+        // 'auto' => storage'dan dili sil; her dil çözümleyici cihaz diline düşer.
+        if (sel.value === 'auto') chrome.storage.local.remove('language');
+        else chrome.storage.local.set({ language: sel.value });
+        render(sel.value === 'auto' ? device : sel.value);
+    });
     origToggle.addEventListener('change', function () { chrome.storage.local.set({ showOriginal: origToggle.checked }); });
     enableToggle.addEventListener('change', function () { chrome.storage.local.set({ pipelineEnabled: enableToggle.checked }); });
     autoToggle.addEventListener('change', function () { chrome.storage.local.set({ autoUpdate: autoToggle.checked }); });

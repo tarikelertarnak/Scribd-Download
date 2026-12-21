@@ -53,11 +53,13 @@
   }
 
   // ---------- Sağ altta yuvarlak geri-dön ikonu ----------
-  // ponytail: shadow DOM — site CSS'i butonu bozmasın. Tıklayınca ayarı kapatıp
-  // sayfayı yeniler; pipeline baştan çalışır ve overlay geri gelir.
-  function showFloating() {
-    if (document.getElementById('sdl-floating-root')) return;
-    const host = document.createElement('div');
+  // ponytail v2.1.5: KÖK DÖNÜŞ — küçültme/geri-açma yolunda location.reload() YOK.
+  // Yenileme döngüsünün sebebi buydu: "orijinal siteyi göster" ayarı sayfayı yeniler,
+  // pipeline baştan başlar, Aşama 3'e takılıp tekrar yeniler. Şimdi sadece DOM gizle/göster.
+  function showFloating(onRestore) {
+    let host = document.getElementById('sdl-floating-root');
+    if (host) { host.remove(); }
+    host = document.createElement('div');
     host.id = 'sdl-floating-root';
     host.style.cssText = 'position:fixed;right:22px;bottom:22px;z-index:2147483647;';
     const shadow = host.attachShadow({ mode: 'open' });
@@ -84,15 +86,34 @@
     tip.textContent = t('floating');
     btn.addEventListener('click', () => {
       btn.disabled = true;
+      host.remove();
+      if (typeof onRestore === 'function') onRestore();
+    });
+    shadow.appendChild(btn);
+    shadow.appendChild(tip);
+    (document.body || document.documentElement).appendChild(host);
+  }
+
+  // Overlay'ı küçült: sadece gizle + floating ikon. SAYFA YENİLENMEZ.
+  function minimizeOverlay() {
+    const root = document.getElementById('sdl-pipeline-root');
+    if (root) root.style.display = 'none';
+    showFloating(restoreOverlay);
+  }
+  function restoreOverlay() {
+    const root = document.getElementById('sdl-pipeline-root');
+    if (root) root.style.display = 'flex';
+  }
+  // ponytail: BOOT sırasında showOriginal açıksa eski davranış (ayarı kapatıp yenile)
+  // korunur — bu, kullanıcı bilinçli "orijinal siteyi göster" seçtiği tek durum.
+  function showFloatingOriginal() {
+    showFloating(() => {
       try {
         chrome.storage.local.set({ showOriginal: false, pipelineEnabled: true }, () => {
           try { location.reload(); } catch (e) {}
         });
       } catch (e) { try { location.reload(); } catch (e2) {} }
     });
-    shadow.appendChild(btn);
-    shadow.appendChild(tip);
-    (document.body || document.documentElement).appendChild(host);
   }
 
   function install() {
@@ -137,7 +158,11 @@
       .sdl-step.on .sdl-num,.sdl-step.done .sdl-num{background:${C.green}}
       .sdl-bar{height:5px;background:#334155;border-radius:4px;overflow:hidden;margin-bottom:8px}
       .sdl-bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,${C.green},#34d399);transition:width .4s}
-      .sdl-note{font-size:11px;color:#64748b}
+      /* ponytail: sürükleme tutamacı — üstündeki ince çizgi. Tıkla veya sürükle = küçült. */
+      .sdl-grip{border-top:1px solid rgba(255,255,255,.1);margin-top:14px;padding-top:12px;cursor:grab;user-select:none}
+      .sdl-grip:active{cursor:grabbing}
+      .sdl-grip:hover .sdl-note{color:#cbd5e1}
+      .sdl-note{font-size:11px;color:#64748b;text-align:center}
       .sdl-spin{width:26px;height:26px;border:3px solid rgba(255,255,255,.12);border-top-color:${C.green};border-radius:50%;animation:sdl-spin .8s linear infinite;margin:0 auto 16px}
       @keyframes sdl-spin{to{transform:rotate(360deg)}}
       .sdl-name-row{display:flex;gap:8px;margin:10px 0}
@@ -168,10 +193,12 @@
           <div class="sdl-step" data-s="3"><span class="sdl-num">3</span><span>${esc(t('step3'))}</span></div>
         </div>
         <div class="sdl-bar"><i></i></div>
-        <div class="sdl-note">${esc(t('note'))}</div>
+        <div class="sdl-grip" id="sdl-grip" title="${esc(t('minimize'))}"><div class="sdl-note">${esc(t('note'))}</div></div>
         <div class="sdl-err" id="sdl-err"></div>
       </div>`;
     (document.body || document.documentElement).appendChild(el);
+    // Tıklayınca veya sürükleyince küçül: overlay gizlenir, sağ alta yuvarlak ikon kalır.
+    bindGrip(el.querySelector('#sdl-grip'));
     return el;
   }
 
@@ -200,7 +227,8 @@
       <button class="sdl-act" id="sdl-go">${C.icon} ${esc(t('dl_action'))}</button>
       <button class="sdl-act gray" id="sdl-cancel">${esc(t('cancel'))}</button>
       <div class="sdl-progress" id="sdl-progress" style="display:none"><span class="sdl-dot"></span>${esc(t('downloading'))}</div>
-      <div class="sdl-err" id="sdl-err"></div>`;
+      <div class="sdl-err" id="sdl-err"></div>
+      <div class="sdl-grip" id="sdl-grip" title="${esc(t('minimize'))}"><div class="sdl-note">${esc(t('minimize'))}</div></div>`;
     const input = card.querySelector('#sdl-fname');
     const fmt = card.querySelector('#sdl-format');
     if (fmt) fmt.addEventListener('change', () => {
@@ -232,6 +260,7 @@
     closeIlideModal();
     [100, 300, 700].forEach(ms => setTimeout(closeIlideModal, ms));
     const cleanup = () => { document.removeEventListener('focusin', trap, true); };
+    bindGrip(card.querySelector('#sdl-grip'), cleanup);
     card.querySelector('#sdl-go').onclick = (ev) => { cleanup();
       const go = ev.currentTarget;
       if (go.disabled) return;
@@ -257,6 +286,27 @@
       });
     };
     card.querySelector('#sdl-cancel').onclick = () => { cleanup(); if (state.autoClose !== false) closeTab(); };
+  }
+
+  // ponytail v2.1.5: overlay ve dialog ortak tutamaca davranışı — tıkla veya sürükle = küçült.
+  function bindGrip(grip, onCleanup) {
+    if (!grip) return;
+    grip.addEventListener('click', () => { if (onCleanup) onCleanup(); minimizeOverlay(); });
+    grip.addEventListener('pointerdown', (ev) => {
+      if (ev.isPrimary === false) return;
+      const sx = ev.clientX, sy = ev.clientY;
+      const move = (e2) => {
+        if (Math.abs(e2.clientX - sx) > 12 || Math.abs(e2.clientY - sy) > 12) {
+          detach(); if (onCleanup) onCleanup(); minimizeOverlay();
+        }
+      };
+      const detach = () => {
+        window.removeEventListener('pointermove', move);
+        window.removeEventListener('pointerup', detach);
+      };
+      window.addEventListener('pointermove', move);
+      window.addEventListener('pointerup', detach);
+    });
   }
 
   function step(n) {
@@ -369,6 +419,10 @@
     };
 
     // 3) DOWNLOAD FILE: tek sefer, akışı yenilemeden tetikle.
+    // ponytail v2.1.5: yenileme döngüsünün ikinci kök nedeni — ilide butonun
+    // bağlı olduğu form sayfayı yeniliyor (POST -> GET -> reload). Form submit'ini
+    // tamamen kapat: hedefi yok et, butonun formu varsa onsubmit'i iptal et,
+    // click'i yakalayıp formu engelle; sadece window.open/iframe izleyicisi kalır.
     let triggered = false;
     const trigger = () => {
       if (triggered || done) return;
@@ -376,9 +430,14 @@
         .find(b => /DOWNLOAD FILE/i.test((b.innerText || b.value || '')));
       if (btn) {
         triggered = true;
-        // ponytail: form submit sayfayı yenilemesin — hedefi _blank'e al, window.open yakalasın.
         const form = btn.closest('form');
-        if (form) form.setAttribute('target', '_blank');
+        if (form) {
+          form.setAttribute('target', '_blank');
+          form.setAttribute('onsubmit', 'return false');
+          try { form.onsubmit = (e) => { e.preventDefault(); }; } catch (e) {}
+          // submit yerine tıklamayı da engelle: buton submit ise form çalışmasın.
+          btn.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); }, true);
+        }
         try { btn.click(); } catch (e) {}
       }
     };
@@ -410,7 +469,7 @@
       }
       state.format = r.downloadFormat || 'pdf';
       state.autoClose = r.autoClose !== false;                 // varsayılan açık
-      if (r.showOriginal === true) { showFloating(); return; } // orijinal site + geri-dön ikonu
+      if (r.showOriginal === true) { showFloatingOriginal(); return; } // orijinal site + geri-dön ikonu
       const s = r.automationState || {};
       state.docUrl = s.docUrl || '';
       state.docName = s.docName || 'Scribd_Document.pdf';

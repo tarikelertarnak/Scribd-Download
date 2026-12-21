@@ -2,6 +2,21 @@
 
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com/).
 
+## [2.1.5] - 2026-12-22
+
+### Changed
+- "Paralı İndir" seçeneği tamamen kaldırıldı: popup'tan satır, `content.js`'ten `showPaid` ayarı ve tüm paralı buton yüzeyleri silindi; eklenti aktif olduğu sürece geri gelmez.
+- Overlay'de "Orijinal sayfalar gösterilmiyor · işlem otomatik" yazısı kaldırıldı; yerine üstte/altında sürüklenebilir tutamaç çizgisi var.
+- Dil varsayılanı "Cihaz dili" (`auto`): `navigator.languages` izlenir, 8 dilde çevrilmiş seçenek ilk sırada gelir.
+
+### Added
+- Tutamaça tıklayınca veya sürükleyince overlay küçülür, orijinal site görünür ve sağ altta yuvarlak geri-aç ikonu kalır; ikona tıklayınca sayfa yenilenmeden overlay geri açılır.
+- Otomatik güncelleme açıkken yeni sürüm popup'ta kendiliğinden görünür; ZIP otomatik indirildiğinde "güncellemeyi indir" yerine indirildi durumu gösterilir.
+
+### Fixed
+- Aşama 3 yenileme döngüsünün kök nedeni (`location.reload()` + form submit) tamamen kaldırıldı; `DOWNLOAD FILE` formu submit etmez, tek tıklama ile PDF URL'si yakalanır.
+- Güncelleme kontrolü hata verdiğinde önceki geçerli durum korunur; geçici ağ/rate-limit hatası "güncelleme yok" diye yanıltmaz.
+
 ## [2.1.4] - 2026-12-21
 
 ### Fixed
