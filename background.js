@@ -197,12 +197,23 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 
     if (request.action === "download_pdf") {
         try {
-            let safeFilename = request.filename.replace(/[^a-z0-9\s\-_\u00C0-\u00FF\.]/gi, '').trim().replace(/\s+/g, '_');
-            if (!safeFilename.includes('.')) safeFilename += ".pdf";
+            // ponytail: sadece gerçek PDF/doc URL'si indir — .htm/.html sayfa URL'si
+            // gelirse reddet (yanlış format indirmesinin kök nedeni buydu).
+            const url = String(request.url || '');
+            if (!/^https?:\/\//i.test(url) || /\.html?(\?|#|$)/i.test(url)) {
+                sendResponse({ success: false, error: 'invalid file URL' });
+                return true;
+            }
+            const allowed = ['pdf', 'docx', 'txt'];
+            const fmt = allowed.indexOf(request.format) > -1 ? request.format : 'pdf';
+            let safeFilename = String(request.filename || 'Scribd_Document')
+                .replace(/[^a-z0-9\s\-_\u00C0-\u00FF\.]/gi, '').trim().replace(/\s+/g, '_');
+            safeFilename = safeFilename.replace(/\.(pdf|docx|txt|htm|html)$/i, '') + '.' + fmt;
             chrome.downloads.download({
-                url: request.url,
+                url: url,
                 filename: safeFilename,
-                saveAs: false
+                saveAs: false,
+                conflictAction: 'uniquify'
             }, (downloadId) => {
                 if (chrome.runtime.lastError) sendResponse({ success: false, error: chrome.runtime.lastError.message });
                 else sendResponse({ success: true, id: downloadId });

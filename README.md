@@ -2,11 +2,11 @@
 
 # ⚡ Scribd Download
 
-**v2.1.3** · Chrome & Firefox extension · 8 languages
+**v2.1.4** · Chrome & Firefox extension · 8 languages
 
 <img src="https://flagcdn.com/w20/gb.png" alt="EN" width="20" /> [English](README.md) · <img src="https://flagcdn.com/w20/tr.png" alt="TR" width="20" /> [Türkçe](README.tr.md) · <img src="https://flagcdn.com/w20/de.png" alt="DE" width="20" /> [Deutsch](README.de.md)
 
-[![Version](https://img.shields.io/badge/version-2.1.3-098647?style=flat-square)](https://github.com/tarikelertarnak/Scribd-Download/releases/latest)
+[![Version](https://img.shields.io/badge/version-2.1.4-098647?style=flat-square)](https://github.com/tarikelertarnak/Scribd-Download/releases/latest)
 [![License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
 [![Developed by](https://img.shields.io/badge/developed%20by-tarikelertarnak-181717?style=flat-square&logo=github)](https://github.com/tarikelertarnak)
 

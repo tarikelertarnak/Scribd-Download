@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com/).
 
+## [2.1.4] - 2026-12-21
+
+### Fixed
+- Aşama 3'teki yenileme/takılma döngüsü tamamen kaldırıldı: `DOWNLOAD FILE` artık yalnızca bir kez tıklanıyor, `tries === 80/160` tekrar tıklamaları silindi; URL gelmezse yenileme yerine net hata gösteriliyor.
+- Yanlış format (`.htm/.html`) indirmesi engellendi: hem pipeline (`isDocUrl`/`normalizePdfUrl`) hem background doğrulaması sayfa URL'sini reddediyor, uzantı seçilen formatı zorluyor.
+
+### Added
+- Dosya adı yanına format comboboxu (PDF varsayılan · DOCX · TXT); seçim `downloadFormat` storage anahtarına yazılıyor, indirme mesajına `format` olarak geçiyor.
+- `indir`e basınca anında "İndiriliyor…" göstergesi (nabız animasyonlu nokta), indirme bitince sonuç kartı.
+- Ayarlardan "Otomatik sayfa kapatma" anahtarı (varsayılan açık): kapalıyken indirme/İptal sonrası sekme açık kalıyor.
+
 ## [2.1.3] - 2026-12-21
 
 ### Fixed

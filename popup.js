@@ -10,6 +10,7 @@
     var sel = $('lang-select'), urlInput = $('url-input'), dlBtn = $('download-btn'), msg = $('msg');
     var enableToggle = $('enable-plugin'), paidToggle = $('show-paid'), origToggle = $('show-original');
     var autoToggle = $('auto-update'), checkBtn = $('check-btn'), dlUpdateBtn = $('dl-btn'), updStatus = $('update-status');
+    var autoCloseToggle = $('auto-close');
     var code = 'en', lastUpdateState = null;
 
     // i18n anahtar eşlemesi: DOM id -> (section, key)
@@ -19,6 +20,7 @@
         'enable-label': ['popup','enable'], 'enable-desc': ['popup','enable_desc'],
         'paid-label': ['popup','show_paid'], 'paid-desc': ['popup','paid_desc'],
         'orig-label': ['popup','show_original'], 'orig-desc': ['popup','original_desc'],
+        'autoclose-label': ['popup','auto_close'], 'autoclose-desc': ['popup','auto_close_desc'],
         'auto-label': ['update','auto_update'], 'auto-desc': ['update','auto_desc'],
         'lang-label': ['popup','language'], 'settings-title': ['popup','settings'],
         'footer-text': ['popup','footer'], 'download-btn-text': ['popup','download_action'],
@@ -70,11 +72,12 @@
         }
     }
 
-    chrome.storage.local.get(['language', 'showPaid', 'showOriginal', 'pipelineEnabled', 'autoUpdate', 'updateState'], function (r) {
+    chrome.storage.local.get(['language', 'showPaid', 'showOriginal', 'pipelineEnabled', 'autoUpdate', 'autoClose', 'downloadFormat', 'updateState'], function (r) {
         paidToggle.checked = !!r.showPaid;
         origToggle.checked = !!r.showOriginal;
         enableToggle.checked = r.pipelineEnabled !== false;
         autoToggle.checked = r.autoUpdate !== false;
+        if (autoCloseToggle) autoCloseToggle.checked = r.autoClose !== false;
         lastUpdateState = r.updateState || null;
         render(r.language && L && L.supported.indexOf(r.language) > -1 ? r.language : device);
     });
@@ -84,6 +87,7 @@
     origToggle.addEventListener('change', function () { chrome.storage.local.set({ showOriginal: origToggle.checked }); });
     enableToggle.addEventListener('change', function () { chrome.storage.local.set({ pipelineEnabled: enableToggle.checked }); });
     autoToggle.addEventListener('change', function () { chrome.storage.local.set({ autoUpdate: autoToggle.checked }); });
+    if (autoCloseToggle) autoCloseToggle.addEventListener('change', function () { chrome.storage.local.set({ autoClose: autoCloseToggle.checked }); });
 
     function send(action, cb) {
         if (chrome.runtime && chrome.runtime.sendMessage) chrome.runtime.sendMessage({ action: action }, cb || function () {});
