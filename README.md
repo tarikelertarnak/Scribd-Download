@@ -78,11 +78,12 @@ Scribd-Download/
 ├── .github/workflows/release.yml   # tag-triggered Chrome + Firefox ZIP build
 ├── icons/                          # 16/32/48/128 px extension icons
 ├── libs/i18n.js                    # 8-language dictionary + resolve()
-├── background.js                   # update manager, external downloader, autopilot
+├── background.js                   # update manager, PDF downloader
 ├── content.js                      # site button replacement, download surfaces
+├── pipeline.js                     # automated overlay pipeline & filename dialog
 ├── manifest.json                   # MV3, Chrome + Firefox
 ├── overlay.css                     # overlay styles
-├── popup.html                      # popup UI + language selector
+├── popup.html · popup.css · popup.js # CSP-safe popup UI, settings & language selector
 ├── README.md                       # this file (EN default)
 ├── README.tr.md                    # Türkçe
 ├── README.de.md                    # Deutsch
@@ -94,40 +95,6 @@ Scribd-Download/
 
 The popup opens in your device language. The selector lists **English / Türkçe / Deutsch** first, then your device language (pre-selected), then the remaining supported languages. Your choice is saved.
 
-## 📫 Social
-
-| Platform | Link |
-|---|---|
-| GitHub | [tarikelertarnak](https://github.com/tarikelertarnak) |
-| Instagram | [tarikeler_tarnak](https://www.instagram.com/tarikeler_tarnak/) |
-| LinkedIn | [Tarık Eler](https://www.linkedin.com/in/tar%C4%B1k-eler-238698394/) |
-| YouTube | [TARIKELER-TARNAK](https://www.youtube.com/channel/UCuyBHNFeTvBkZryFRfk4CQg) |
-| Discord | [Tarnak](https://discord.gg/Fp8WbUw4KB) |
-| E-mail | [tarikelertarnak@gmail.com](mailto:tarikelertarnak@gmail.com) |
-
-<div align="center">
-
-<a href="https://github.com/tarikelertarnak"><img src="https://img.shields.io/badge/GitHub-tarikelertarnak-181717?style=for-the-badge&logo=github&logoColor=white" /></a>
-<a href="https://www.instagram.com/tarikeler_tarnak/"><img src="https://img.shields.io/badge/Instagram-tarikeler__tarnak-E4405F?style=for-the-badge&logo=instagram&logoColor=white" /></a>
-<a href="https://www.youtube.com/channel/UCuyBHNFeTvBkZryFRfk4CQg"><img src="https://img.shields.io/badge/YouTube-TARIKELER--TARNAK-FF0000?style=for-the-badge&logo=youtube&logoColor=white" /></a>
-<a href="https://discord.gg/Fp8WbUw4KB"><img src="https://img.shields.io/badge/Discord-Grup-5865F2?style=for-the-badge&logo=discord&logoColor=white" /></a>
-<a href="mailto:tarikelertarnak@gmail.com"><img src="https://img.shields.io/badge/Email-tarikelertarnak%40gmail.com-D14836?style=for-the-badge&logo=gmail&logoColor=white" /></a>
-
-</div>
-
-## 📊 GitHub stats
-
-<p align="center">
-  <img src="https://github-readme-stats.vercel.app/api?username=tarikelertarnak&show_icons=true&theme=radical&hide_border=true" height="170" />
-  <img src="https://github-readme-stats.vercel.app/api/top-langs/?username=tarikelertarnak&layout=compact&theme=radical&hide_border=true" height="170" />
-</p>
-
 ---
 
-<div align="center">
-
-*⚡ Tarık Eler — always open to collaboration, ideas and open-source contributions.*
-
-*Legal: for educational use only. Respect copyright.*
-
-</div>
+Developed by **Tarık Eler** — [github.com/tarikelertarnak/Scribd-Download](https://github.com/tarikelertarnak/Scribd-Download)

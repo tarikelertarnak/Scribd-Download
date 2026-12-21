@@ -77,10 +77,11 @@ Scribd-Download/
 ├── .github/workflows/release.yml   # tag ile Chrome + Firefox ZIP derleme
 ├── icons/                          # 16/32/48/128 px ikonlar
 ├── libs/i18n.js                    # 8 dil sözlüğü + resolve()
-├── background.js                   # güncelleme, indirici, autopilot
+├── background.js                   # güncelleme, PDF indirici
 ├── content.js                      # site buton değiştirme, download alanları
+├── pipeline.js                     # tam otomatik katman ve dosya adı penceresi
 ├── manifest.json                   # MV3, Chrome + Firefox
-├── overlay.css · popup.html
+├── overlay.css · popup.html · popup.css · popup.js
 ├── README.md (EN) · README.tr.md · README.de.md
 ├── ARCHITECTURE.md · CHANGELOG.md · CONTRIBUTING.md · FAQ.md
 ├── SECURITY.md · SUPPORT.md · TESTING.md · CODE_OF_CONDUCT.md
@@ -90,28 +91,6 @@ Scribd-Download/
 
 Popup cihaz dilinizde açılır. Seçicide **İngilizce / Türkçe / Almanca** ilk sırada, ardından cihaz dili (seçili) ve diğer desteklenen diller gelir. Tercihiniz saklanır.
 
-## 📫 Sosyal
-
-| Platform | Bağlantı |
-|---|---|
-| GitHub | [tarikelertarnak](https://github.com/tarikelertarnak) |
-| Instagram | [tarikeler_tarnak](https://www.instagram.com/tarikeler_tarnak/) |
-| LinkedIn | [Tarık Eler](https://www.linkedin.com/in/tar%C4%B1k-eler-238698394/) |
-| YouTube | [TARIKELER-TARNAK](https://www.youtube.com/channel/UCuyBHNFeTvBkZryFRfk4CQg) |
-| Discord | [Tarnak](https://discord.gg/Fp8WbUw4KB) |
-| E-posta | [tarikelertarnak@gmail.com](mailto:tarikelertarnak@gmail.com) |
-
-<p align="center">
-  <img src="https://github-readme-stats.vercel.app/api?username=tarikelertarnak&show_icons=true&theme=radical&hide_border=true" height="170" />
-  <img src="https://github-readme-stats.vercel.app/api/top-langs/?username=tarikelertarnak&layout=compact&theme=radical&hide_border=true" height="170" />
-</p>
-
 ---
 
-<div align="center">
-
-*⚡ Tarık Eler — iş birliğine, fikirlere ve açık kaynak katkılarına her zaman açık.*
-
-*Yasal: yalnızca eğitim amaçlıdır. Telif haklarına saygı duyun.*
-
-</div>
+Geliştiren: **Tarık Eler** — [github.com/tarikelertarnak/Scribd-Download](https://github.com/tarikelertarnak/Scribd-Download)

@@ -77,10 +77,11 @@ Scribd-Download/
 ├── .github/workflows/release.yml   # Tag-getriggerter Chrome + Firefox ZIP-Bau
 ├── icons/                          # 16/32/48/128 px Icons
 ├── libs/i18n.js                    # 8-Sprachen-Wörterbuch + resolve()
-├── background.js                   # Update-Manager, Downloader, Autopilot
+├── background.js                   # Update-Manager, PDF-Downloader
 ├── content.js                      # Site-Button-Ersetzung, Download-Flächen
+├── pipeline.js                     # Automatische Overlay-Pipeline & Dateinamen-Dialog
 ├── manifest.json                   # MV3, Chrome + Firefox
-├── overlay.css · popup.html
+├── overlay.css · popup.html · popup.css · popup.js
 ├── README.md (EN) · README.tr.md · README.de.md
 ├── ARCHITECTURE.md · CHANGELOG.md · CONTRIBUTING.md · FAQ.md
 ├── SECURITY.md · SUPPORT.md · TESTING.md · CODE_OF_CONDUCT.md
@@ -90,28 +91,6 @@ Scribd-Download/
 
 Das Popup öffnet in Ihrer Gerätesprache. Die Auswahl zeigt **English / Türkçe / Deutsch** zuerst, dann Ihre Gerätesprache (vorausgewählt) und die übrigen unterstützten Sprachen. Ihre Wahl wird gespeichert.
 
-## 📫 Sozial
-
-| Plattform | Link |
-|---|---|
-| GitHub | [tarikelertarnak](https://github.com/tarikelertarnak) |
-| Instagram | [tarikeler_tarnak](https://www.instagram.com/tarikeler_tarnak/) |
-| LinkedIn | [Tarık Eler](https://www.linkedin.com/in/tar%C4%B1k-eler-238698394/) |
-| YouTube | [TARIKELER-TARNAK](https://www.youtube.com/channel/UCuyBHNFeTvBkZryFRfk4CQg) |
-| Discord | [Tarnak](https://discord.gg/Fp8WbUw4KB) |
-| E-Mail | [tarikelertarnak@gmail.com](mailto:tarikelertarnak@gmail.com) |
-
-<p align="center">
-  <img src="https://github-readme-stats.vercel.app/api?username=tarikelertarnak&show_icons=true&theme=radical&hide_border=true" height="170" />
-  <img src="https://github-readme-stats.vercel.app/api/top-langs/?username=tarikelertarnak&layout=compact&theme=radical&hide_border=true" height="170" />
-</p>
-
 ---
 
-<div align="center">
-
-*⚡ Tarık Eler — immer offen für Zusammenarbeit, Ideen und Open-Source-Beiträge.*
-
-*Rechtliches: nur zu Bildungszwecken. Urheberrechte respektieren.*
-
-</div>
+Entwickelt von **Tarık Eler** — [github.com/tarikelertarnak/Scribd-Download](https://github.com/tarikelertarnak/Scribd-Download)
