@@ -28,7 +28,7 @@ jobs:
       - name: Build Chrome package
         run: |
           mkdir -p build/chrome
-          cp -r icons libs background.js content.js overlay.css popup.html manifest.json build/chrome/
+          cp -r icons libs background.js content.js pipeline.js overlay.css popup.html popup.css popup.js manifest.json build/chrome/
           # Chrome ignores browser_specific_settings, but strip it for a clean MV3 package
           node -e "
             const fs=require('fs'); const p='build/chrome/manifest.json';
@@ -41,7 +41,7 @@ jobs:
       - name: Build Firefox package
         run: |
           mkdir -p build/firefox
-          cp -r icons libs background.js content.js overlay.css popup.html manifest.json build/firefox/
+          cp -r icons libs background.js content.js pipeline.js overlay.css popup.html popup.css popup.js manifest.json build/firefox/
           # Firefox MV3 uses background.scripts (event page), not service_worker; also chrome.* -> browser.* works via polyfill-free API in Firefox.
           node -e "
             const fs=require('fs'); const p='build/firefox/manifest.json';
