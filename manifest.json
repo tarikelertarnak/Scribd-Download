@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Scribd Download",
-  "version": "1.2.1",
-  "description": "Scribd document downloader with 8 languages, link download and GitHub update tracking. Developed by Tarık Eler.",
+  "version": "2.0.0",
+  "description": "Scribd document downloader - site-integrated green button, 8 languages, link download and GitHub update tracking. By Tarık Eler.",
   "browser_specific_settings": {
     "gecko": {
       "id": "scribd-download@tarikeler.dev",
@@ -56,9 +56,6 @@
       ],
       "all_frames": false,
       "js": [
-        "libs/shim.js",
-        "libs/html2canvas.min.js",
-        "libs/jspdf.umd.min.js",
         "libs/i18n.js",
         "content.js"
       ],

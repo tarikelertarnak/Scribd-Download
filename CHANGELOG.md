@@ -1,9 +1,34 @@
 # Changelog
 
-All notable changes to this project are documented here.
+All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com/).
 
-## [Unreleased]
+## [2.0.0] - 2026-12-21
 
-- Initial documentation and repository housekeeping.
+### Added
+- Site-integrated green download button using Scribd's native download icon (`download-arrow-into-tray`).
+- All page "Download" surfaces (`multi-format-download-button`, `Download to read ad-free` links) replaced by our button.
+- README in three languages following the profile style: English (default), Türkçe, Deutsch — with flag links, badges, socials and GitHub stats.
+
+### Changed
+- Button color set to brand green `#098647` everywhere (overlay + popup).
+- Popup: EN/TR/DE first in language selector, device language pre-selected, trailing flag icons.
+- Background: `activeTabId` now set when opening the external downloader — autopilot reliably fires.
+- Version bumped to 2.0.0.
+
+### Fixed
+- "Slowing your browser" warning: removed dead keepalive port, startup GitHub fetch, observer storm (`querySelectorAll` on every mutation), and 563 KB of unused html2canvas/jsPDF injected into every page.
+- Download regression: `activeTabId` guard was never populated; autopilot injection never ran.
+- Missing i18n popup keys in de/es/fr/it/pt/ru (keys were showing instead of translations).
+
+### Removed
+- "How to use?" card from the popup.
+- Split-dropdown grouped combobox on Scribd and the "Download free for 30 days" nav promo.
+- `libs/shim.js`, `libs/html2canvas.min.js`, `libs/jspdf.umd.min.js` (unused).
+
+## [1.2.1] - 2026-12-21
+- Device-language default, green icon button, how-to removed, performance root causes fixed.
+
+## [1.2.0] - earlier
+- Auto-update tracking, popup overhaul, 8 languages.
 
 Maintained by Tarık Eler — https://github.com/tarikelertarnak

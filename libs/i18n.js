@@ -135,7 +135,11 @@ const I18n = {
             step1: 'Öffnen Sie das Scribd-Dokument, das Sie herunterladen möchten.',
             step2: 'Klicken Sie auf die blaue Schaltfläche „Direkt herunterladen".',
             step3: 'Die Datei wird vorbereitet und automatisch heruntergeladen.',
-            footer: 'Entwickelt von Tarık Eler', language: 'Sprache'
+            footer: 'Entwickelt von Tarık Eler', language: 'Sprache',
+            settings: 'Eklenti ayarları', show_paid: 'Bezahlten Download anzeigen',
+            link_download: 'Von Link herunterladen', url_placeholder: 'https://www.scribd.com/document/...',
+            download_action: 'Herunterladen', invalid_url: 'Gültigen Scribd-Dokumentlink einfügen.',
+            working: 'Download wird vorbereitet...', started: 'Download gestartet!'
         },
         overlay: {
             title: '⚡ Scribd Download', direct_btn: 'Direkt herunterladen', paid_btn: 'Kostenpflichtiger Download'
@@ -176,7 +180,11 @@ const I18n = {
             step1: 'Abre el documento de Scribd que quieres descargar.',
             step2: 'Haz clic en el botón azul "Descarga directa".',
             step3: 'El archivo se prepara y se descarga automáticamente.',
-            footer: 'Desarrollado por Tarık Eler', language: 'Idioma'
+            footer: 'Desarrollado por Tarık Eler', language: 'Idioma',
+            settings: 'Configuración de la extensión', show_paid: 'Mostrar botón de pago',
+            link_download: 'Descargar desde enlace', url_placeholder: 'https://www.scribd.com/document/...',
+            download_action: 'Descargar', invalid_url: 'Pega un enlace válido de documento de Scribd.',
+            working: 'Preparando descarga...', started: '¡Descarga iniciada!'
         },
         overlay: {
             title: '⚡ Scribd Download', direct_btn: 'Descarga directa', paid_btn: 'Descarga de pago'
@@ -217,7 +225,11 @@ const I18n = {
             step1: 'Ouvrez le document Scribd à télécharger.',
             step2: 'Cliquez sur le bouton bleu « Téléchargement direct ».',
             step3: 'Le fichier est préparé puis téléchargé automatiquement.',
-            footer: 'Développé par Tarık Eler', language: 'Langue'
+            footer: 'Développé par Tarık Eler', language: 'Langue',
+            settings: 'Paramètres de l\'extension', show_paid: 'Afficher le bouton payant',
+            link_download: 'Télécharger depuis le lien', url_placeholder: 'https://www.scribd.com/document/...',
+            download_action: 'Télécharger', invalid_url: 'Collez un lien de document Scribd valide.',
+            working: 'Préparation du téléchargement...', started: 'Téléchargement démarré !'
         },
         overlay: {
             title: '⚡ Scribd Download', direct_btn: 'Téléchargement direct', paid_btn: 'Téléchargement payant'
@@ -258,7 +270,11 @@ const I18n = {
             step1: 'Apri il documento Scribd che vuoi scaricare.',
             step2: 'Clicca il pulsante blu "Download diretto".',
             step3: 'Il file viene preparato e scaricato automaticamente.',
-            footer: 'Sviluppato da Tarık Eler', language: 'Lingua'
+            footer: 'Sviluppato da Tarık Eler', language: 'Lingua',
+            settings: 'Impostazioni estensione', show_paid: 'Mostra pulsante a pagamento',
+            link_download: 'Scarica da link', url_placeholder: 'https://www.scribd.com/document/...',
+            download_action: 'Scarica', invalid_url: 'Incolla un link valido di documento Scribd.',
+            working: 'Preparazione download...', started: 'Download avviato!'
         },
         overlay: {
             title: '⚡ Scribd Download', direct_btn: 'Download diretto', paid_btn: 'Download a pagamento'
@@ -299,7 +315,11 @@ const I18n = {
             step1: 'Abra o documento do Scribd que deseja baixar.',
             step2: 'Clique no botão azul "Download direto".',
             step3: 'O arquivo é preparado e baixado automaticamente.',
-            footer: 'Desenvolvido por Tarık Eler', language: 'Idioma'
+            footer: 'Desenvolvido por Tarık Eler', language: 'Idioma',
+            settings: 'Configurações da extensão', show_paid: 'Mostrar botão pago',
+            link_download: 'Baixar do link', url_placeholder: 'https://www.scribd.com/document/...',
+            download_action: 'Baixar', invalid_url: 'Cole um link válido de documento do Scribd.',
+            working: 'Preparando download...', started: 'Download iniciado!'
         },
         overlay: {
             title: '⚡ Scribd Download', direct_btn: 'Download direto', paid_btn: 'Download pago'
@@ -340,7 +360,11 @@ const I18n = {
             step1: 'Откройте документ Scribd, который хотите скачать.',
             step2: 'Нажмите синюю кнопку «Скачать напрямую».',
             step3: 'Файл подготовится и скачается автоматически.',
-            footer: 'Разработал Tarık Eler', language: 'Язык'
+            footer: 'Разработал Tarık Eler', language: 'Язык',
+            settings: 'Настройки расширения', show_paid: 'Показывать платный кнопку',
+            link_download: 'Скачать по ссылке', url_placeholder: 'https://www.scribd.com/document/...',
+            download_action: 'Скачать', invalid_url: 'Вставьте действительную ссылку на документ Scribd.',
+            working: 'Подготовка загрузки...', started: 'Загрузка началась!'
         },
         overlay: {
             title: '⚡ Scribd Download', direct_btn: 'Скачать напрямую', paid_btn: 'Платное скачивание'

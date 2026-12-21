@@ -2,8 +2,11 @@
  * Scribd Download - content script
  * Developed by Tarık Eler (https://github.com/tarikelertarnak)
  *
- * ponytail: v1.0 davranışına dönüldü — observer sadece buton yoksa çalışır,
- * tek querySelector kullanır, mutation storm'unda DOM taraması yapmaz.
+ * ponytail: v1.0 davranışı + v2 site entegrasyonu.
+ * - Observer sadece buton yoksa çalışır, tek querySelector, mutation storm'unda tarama yok.
+ * - Scribd'in site ikonu (download-arrow-into-tray) birebir kopyalanır.
+ * - Sayfadaki TÜM "download" alanları bizim butonla değiştirilir, gruplu combobox kaldırılır.
+ * - Nav'daki "Download free for 30 days" butonu kaldırılır.
  */
 
 const AppState = {
@@ -73,16 +76,20 @@ const label = (key) => {
     : (lang === 'tr' ? (key === 'paid_btn' ? 'Paralı İndir' : 'İndir') : (key === 'paid_btn' ? 'Paid Download' : 'Download'));
 };
 
+// Scribd'in kendi indirme ikonu (site ile birebir: download-arrow-into-tray, 16x16 currentColor).
+const SCRIBD_ICON = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true" focusable="false" style="vertical-align:-3px;margin-right:6px"><path fill-rule="evenodd" clip-rule="evenodd" d="M7 7.586V1h2v6.586l2.293-2.293 1.414 1.414-4 4-.707.707-.707-.707-4-4 1.414-1.414L7 7.586ZM0 12v-2h2v2a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-2h2v2a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3Z" fill="currentColor"></path></svg>';
+
 function makeOurButton() {
   const host = document.createElement('div');
   host.id = "sdl-shadow-host";
   host.style.cssText = "display:inline-block; vertical-align:middle;";
-  const shadow = host.attachShadow({ mode: 'closed' });
+  const shadow = host.attachShadow({ mode: 'open' });
   const btn = document.createElement('button');
   btn.type = 'button';
+  btn.className = 'sdl-our-btn';
   btn.setAttribute('aria-label', label('direct_btn'));
-  btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/></svg>' + label('direct_btn');
-  // Boss: exact brand green #098647
+  btn.innerHTML = SCRIBD_ICON + '<span class="sdl-our-label">' + label('direct_btn') + '</span>';
+  // Boss: exact brand green #098647 + site ikonu.
   btn.style.cssText = `display:inline-flex;align-items:center;justify-content:center;background:#098647;color:#fff;border:none;padding:0 20px;height:40px;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;font-family:system-ui,-apple-system,sans-serif;box-shadow:0 4px 10px rgba(9,134,71,.35);transition:filter .2s;user-select:none;`;
   btn.onmouseenter = () => { btn.style.filter = "brightness(1.12)"; };
   btn.onmouseleave = () => { btn.style.filter = "brightness(1)"; };
@@ -91,51 +98,74 @@ function makeOurButton() {
   return host;
 }
 
-function applyPaidVisibility() {
-  // ponytail: tek querySelector, cache'lenir. querySelectorAll YOK — mutation storm'da CPU yakardı.
+// Nav'daki "Download free for 30 days" butonunu kaldır (span/li kalıntısı da temizlenir).
+function removeNavTrial() {
+  const trial = document.querySelector('[data-e2e="megamenu-top-bar-read-free-button"]');
+  if (!trial) return;
+  const host = trial.closest('li') || trial.parentElement || trial;
+  host.remove();
+}
+
+// Scribd'in gruplu split-dropdown butonunu (+ yanındaki combobox/arrow) tamamen kaldır.
+function removeSplitDropdown() {
   const btn = document.querySelector('[data-e2e="multi-format-download-button"]');
   if (!btn) return;
-  if (btn.dataset.modified) return;   // v1.0 erken-dönüş: bir kez işaretle, tekrar tarama yok
-  btn.dataset.modified = "true";
-  const textSpan = btn.querySelector('span:not(.Icon-module_wrapper_LUeQrI)');
-  if (textSpan) textSpan.innerText = label('paid_btn');
-  btn.style.display = AppState.showPaid ? '' : 'none';
+  const wrapper = btn.closest('.DropdownMenu-module_wrapper_-3wi4F') || btn.parentElement || btn;
+  wrapper.remove();
+}
+
+// SayfadakiHER "download" alanını bizim yeşil butonla değiştir.
+// Kazanılan düğümler: SplitDropdown, "Download to read ad-free" linkleri, nav trial.
+// 163 adet ad-free link varsa hepsini tek tek değiştirmek DOM'u şişirmez — hepsi aynı
+// davranışa bağlanır, sadece görünür olanlar işaretlenir (ponytail: tek seferlik scan).
+function replaceAllDownloadSurfaces() {
+  if (document.getElementById('sdl-replaced')) return;
+  const marker = document.createElement('div');
+  marker.id = 'sdl-replaced';
+  marker.style.cssText = 'display:none';
+  (document.body || document.documentElement).appendChild(marker);
+
+  removeNavTrial();
+
+  // Ponytail: querySelectorAll tek seferlik, gerçek DOM taraması sadece yüklemede.
+  // Sonrasında observer sadece yeni buton arar, burayı tekrar taramaz.
+  const links = document.querySelectorAll('a[href*="behavior_tag=download"], a[href*="oauth/signup"][href*="doc_id"]');
+  const nodeList = Array.from(links);
+  for (const el of nodeList) {
+    const txt = (el.innerText || '').trim().toLowerCase();
+    if (!txt.includes('download') && !txt.includes('indir')) continue;
+    // Ponytail: bu 163 link gizli modal arka planında; her birine buton eklemek
+    // sayfayı yeşil butonlarla doldurur. Hepsini gizle — tek butonumuz yeterli.
+    el.style.display = 'none';
+  }
 }
 
 function hijackDownloadButton() {
   if (!Utils.isScribdHost() || Utils.isEmbedView()) return;
   if (document.getElementById('sdl-shadow-host')) return; // bir kez ekle, tekrar yok
 
-  applyPaidVisibility();
-  const ourBtn = makeOurButton();
+  // Önce ana split-dropdown'ın yerine kendi butonumuzu koy, SONRA kaldır.
   const originalBtn = document.querySelector('[data-e2e="multi-format-download-button"]');
+  const ourBtn = makeOurButton();
   if (originalBtn && originalBtn.parentNode) {
     ourBtn.style.marginLeft = "12px";
     const wrapper = originalBtn.closest('.DropdownMenu-module_wrapper_-3wi4F') || originalBtn;
-    (wrapper.parentNode || originalBtn.parentNode).insertBefore(ourBtn, wrapper.nextSibling || null);
+    (wrapper.parentNode || originalBtn.parentNode).insertBefore(ourBtn, wrapper);
+    wrapper.remove(); // gruplu combobox/arrow gitti
   } else {
     ourBtn.style.cssText = "position:fixed;right:20px;bottom:24px;z-index:2147483647;";
     (document.body || document.documentElement).appendChild(ourBtn);
   }
+  // Diğer tüm download yüzeyleri + nav trial.
+  replaceAllDownloadSurfaces();
 }
 
 // Ayar sadece bir kez okunur; değişirse sadece ilgili butonun görünürlüğü güncellenir.
 try {
   chrome.storage.local.get(['showPaid'], (r) => {
     AppState.showPaid = !!r.showPaid;
-    const p = document.querySelector('[data-e2e="multi-format-download-button"]');
-    if (p) p.style.display = AppState.showPaid ? '' : 'none';
     hijackDownloadButton();
   });
-  if (chrome.storage.onChanged) {
-    chrome.storage.onChanged.addListener((changes) => {
-      if (changes.showPaid) {
-        AppState.showPaid = !!changes.showPaid.newValue;
-        const p = document.querySelector('[data-e2e="multi-format-download-button"]'); // tek sorgu
-        if (p) p.style.display = AppState.showPaid ? '' : 'none';
-      }
-    });
-  }
 } catch (e) { AppState.showPaid = false; }
 
 // ponytail: throttle — mutation storm'unda en fazla 1 saniyede bir dene.

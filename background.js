@@ -26,6 +26,10 @@ const StateManager = {
     }
 };
 
+// ponytail: sadece ilgili sekme tamamlandığında storage/scripting çağrısı yapılır.
+// Diğer sekmelerde hiç çalışmaz ( MV3 "yavaşlatıyor" uyarısını önler ).
+let activeTabId = null;
+
 const REPO = 'tarikelertarnak/Scribd-Download';
 const RELEASES_API = `https://api.github.com/repos/${REPO}/releases/latest`;
 const ALARM = 'scribd-update-check';
@@ -200,6 +204,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     if (request.action === "open_external_downloader") {
         const targetUrl = "https://scribd.vdownloaders.com/";
         chrome.tabs.create({ url: targetUrl }, async (newTab) => {
+            activeTabId = newTab.id; // KRİTİK: onUpdated guard'ı bununla eşleşir, yoksa autopilot hiç çalışmaz
             await StateManager.set({
                 docUrl: request.docUrl,
                 docName: request.docName || '',
@@ -217,10 +222,6 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 
 // ponytail: önce hafif bayrak kontrolü; sadece ilgili sekme tamamlandığında storage oku.
 // Bir indirme aktif değilse (çoğu zaman) hiç storage/ scripting çağrısı yapılmaz.
-let activeTabId = null;
-chrome.runtime.onMessage.addListener((request) => {
-    if (request.action === 'open_external_downloader' && request.tabId != null) activeTabId = request.tabId;
-});
 chrome.tabs.onUpdated.addListener(async (tabId, changeInfo) => {
     if (changeInfo.status !== 'complete') return;
     if (activeTabId == null || tabId !== activeTabId) return; // kritik: diğer sekmelerde hiç çalışmaz
