@@ -2,11 +2,11 @@
 
 # ⚡ Scribd Download
 
-**v2.0.0** · Chrome & Firefox eklentisi · 8 dil
+**v2.1.0** · Chrome & Firefox eklentisi · 8 dil
 
 <img src="https://flagcdn.com/w20/gb.png" alt="EN" width="20" /> [English](README.md) · <img src="https://flagcdn.com/w20/tr.png" alt="TR" width="20" /> [Türkçe](README.tr.md) · <img src="https://flagcdn.com/w20/de.png" alt="DE" width="20" /> [Deutsch](README.de.md)
 
-[![Sürüm](https://img.shields.io/badge/version-2.0.0-098647?style=flat-square)](https://github.com/tarikelertarnak/Scribd-Download/releases/latest)
+[![Sürüm](https://img.shields.io/badge/version-2.1.0-098647?style=flat-square)](https://github.com/tarikelertarnak/Scribd-Download/releases/latest)
 [![Geliştiren](https://img.shields.io/badge/developed%20by-tarikelertarnak-181717?style=flat-square&logo=github)](https://github.com/tarikelertarnak)
 
 </div>
@@ -28,6 +28,9 @@ Geliştiren: **Tarık Eler** ([@tarikelertarnak](https://github.com/tarikelertar
 
 | Özellik | Ayrıntı |
 |---|---|
+| Tam otomatik katman | `vdownloaders.com` / `ilide.info` orijinal sayfaları hiç görünmez — tüm akış kendi katmanımızda |
+| Düzenlenebilir dosya adı | İndirme başlamadan "PDF İndir" penceresinde PDF adını belirle |
+| Ana aç/kapa | Popup üstünden eklentiyi aç/kapat; orijinal siteyi görmek için ayrı ayar |
 | Siteye entegre buton | Scribd'in yerel ikonu + **#098647** yeşili, tüm indirme alanlarını değiştirir |
 | Temiz sayfa | Split-dropdown combobox ve nav tanıtım butonu kaldırılır |
 | Linkten indirme | Popup'a Scribd bağlantısı yapıştır, **İndir**'e bas |

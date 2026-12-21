@@ -2,11 +2,11 @@
 
 # ⚡ Scribd Download
 
-**v2.0.0** · Chrome & Firefox extension · 8 languages
+**v2.1.0** · Chrome & Firefox extension · 8 languages
 
 <img src="https://flagcdn.com/w20/gb.png" alt="EN" width="20" /> [English](README.md) · <img src="https://flagcdn.com/w20/tr.png" alt="TR" width="20" /> [Türkçe](README.tr.md) · <img src="https://flagcdn.com/w20/de.png" alt="DE" width="20" /> [Deutsch](README.de.md)
 
-[![Version](https://img.shields.io/badge/version-2.0.0-098647?style=flat-square)](https://github.com/tarikelertarnak/Scribd-Download/releases/latest)
+[![Version](https://img.shields.io/badge/version-2.1.0-098647?style=flat-square)](https://github.com/tarikelertarnak/Scribd-Download/releases/latest)
 [![License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
 [![Developed by](https://img.shields.io/badge/developed%20by-tarikelertarnak-181717?style=flat-square&logo=github)](https://github.com/tarikelertarnak)
 
@@ -29,6 +29,9 @@ Developed by **Tarık Eler** ([@tarikelertarnak](https://github.com/tarikelertar
 
 | Feature | Detail |
 |---|---|
+| Fully automated overlay | Original `vdownloaders.com` / `ilide.info` pages never shown — our own overlay runs the whole flow |
+| Editable filename | Set the PDF name in the "PDF İndir" dialog before the download starts |
+| Master switch | Turn the extension on/off from the top of the popup; "Show original sites" for raw pages |
 | Site-integrated button | Scribd's native download icon + **#098647** green, replaces all download elements |
 | Clean page | Split-dropdown combobox and nav "Download free for 30 days" promo removed |
 | Link download | Paste any Scribd document link in the popup and press **Download** |

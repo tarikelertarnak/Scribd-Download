@@ -2,11 +2,11 @@
 
 # ⚡ Scribd Download
 
-**v2.0.0** · Chrome & Firefox Erweiterung · 8 Sprachen
+**v2.1.0** · Chrome & Firefox Erweiterung · 8 Sprachen
 
 <img src="https://flagcdn.com/w20/gb.png" alt="EN" width="20" /> [English](README.md) · <img src="https://flagcdn.com/w20/tr.png" alt="TR" width="20" /> [Türkçe](README.tr.md) · <img src="https://flagcdn.com/w20/de.png" alt="DE" width="20" /> [Deutsch](README.de.md)
 
-[![Version](https://img.shields.io/badge/version-2.0.0-098647?style=flat-square)](https://github.com/tarikelertarnak/Scribd-Download/releases/latest)
+[![Version](https://img.shields.io/badge/version-2.1.0-098647?style=flat-square)](https://github.com/tarikelertarnak/Scribd-Download/releases/latest)
 [![Entwickelt von](https://img.shields.io/badge/developed%20by-tarikelertarnak-181717?style=flat-square&logo=github)](https://github.com/tarikelertarnak)
 
 </div>
@@ -28,6 +28,9 @@ Entwickelt von **Tarık Eler** ([@tarikelertarnak](https://github.com/tarikelert
 
 | Funktion | Detail |
 |---|---|
+| Vollautomatische Overlay | Originalseiten `vdownloaders.com` / `ilide.info` nie sichtbar — ganzer Ablauf in eigener Ebene |
+| Bearbeitbarer Dateiname | PDF-Namen vor dem Download im Dialog "PDF İndir" festlegen |
+| Haupt-Schalter | Erweiterung oben im Popup ein/aus; separate Option für Originalseiten |
 | Integrierter Button | Scribd's natives Icon + **#098647** Grün, ersetzt alle Download-Elemente |
 | Saubere Seite | Split-Dropdown-Kombinationsfeld und Nav-Werbebutton entfernt |
 | Download per Link | Scribd-Link im Popup einfügen und **Herunterladen** drücken |

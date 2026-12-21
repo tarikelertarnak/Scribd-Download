@@ -4,223 +4,81 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Scribd Download</title>
-    <style>
-        :root {
-            color-scheme: dark;
-            --bg: #0b1220; --card: #141d33; --card-2: #1b2743;
-            --accent: #3b82f6; --accent-2: #60a5fa; --green: #098647; --green-h: #0aa556;
-            --text: #f8fafc; --muted: #94a3b8; --border: rgba(255,255,255,.09);
-            --radius: 12px; --shadow: 0 6px 20px rgba(0,0,0,.35);
-        }
-        * { box-sizing: border-box; }
-        body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; width: 350px; margin: 0; background: var(--bg); color: var(--text); font-size: 13px; }
-        .header { position: relative; background: linear-gradient(135deg, #2563eb 0%, #1e40af 60%, #1d4ed8 100%); padding: 18px 18px 15px; overflow: hidden; }
-        .header:after { content: ''; position: absolute; right: -30px; top: -40px; width: 130px; height: 130px; background: radial-gradient(circle, rgba(255,255,255,.18), transparent 70%); border-radius: 50%; }
-        .header h1 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -.02em; display: flex; align-items: center; gap: 8px; }
-        .header p { margin: 4px 0 0; font-size: 12px; opacity: .82; }
-        .ver { position: absolute; top: 18px; right: 16px; font-size: 10px; font-weight: 700; background: rgba(255,255,255,.16); padding: 3px 8px; border-radius: 20px; }
-        .content { padding: 13px 16px 16px; }
-        .status { display: flex; align-items: center; gap: 9px; background: rgba(34,197,94,.08); padding: 8px 12px; border-radius: 10px; margin-bottom: 13px; border: 1px solid rgba(34,197,94,.22); font-size: 12.5px; }
-        .dot { width: 8px; height: 8px; background: #22c55e; border-radius: 50%; box-shadow: 0 0 8px #22c55e; flex: none; animation: pulse 2s infinite; }
-        @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .45; } }
-        .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 13px; margin-bottom: 11px; box-shadow: var(--shadow); }
-        .card.update { background: linear-gradient(135deg, rgba(59,130,246,.12), var(--card)); border-color: rgba(59,130,246,.3); }
-        .card.update.has-new { background: linear-gradient(135deg, rgba(34,197,94,.14), var(--card)); border-color: rgba(34,197,94,.35); }
-        .card-head { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; }
-        .card-head .label { font-size: 11px; font-weight: 800; color: var(--accent-2); text-transform: uppercase; letter-spacing: .06em; }
-        .card-head .icon { font-size: 15px; }
-        .section-title { display: block; font-size: 10.5px; font-weight: 800; color: var(--accent-2); text-transform: uppercase; letter-spacing: .07em; margin-bottom: 6px; }
-        input[type=url], select { width: 100%; background: var(--card-2); color: var(--text); border: 1px solid var(--border); border-radius: 9px; padding: 9px 11px; font-size: 12px; outline: none; transition: border-color .15s; }
-        input[type=url]:focus, select:focus { border-color: var(--accent); }
-        input::placeholder { color: #64748b; }
-        select { min-height: 36px; cursor: pointer; }
-        .btn { width: 100%; margin-top: 8px; background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; border: none; border-radius: 9px; padding: 10px; font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: filter .15s, transform .1s; }
-        .btn:hover { filter: brightness(1.12); }
-        .btn:active { transform: scale(.98); }
-        .btn:disabled { opacity: .6; cursor: wait; }
-        .btn.green { background: var(--green); }
-        .btn.green:hover { background: var(--green-h); filter: none; }
-        .btn.ghost { background: var(--card-2); border: 1px solid var(--border); color: var(--accent-2); padding: 7px; font-size: 12px; }
-        .btn svg { flex: none; }
-        .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 0; }
-        .row + .row { border-top: 1px solid var(--border); }
-        .toggle-label { font-size: 12.5px; color: #dbe3ef; }
-        .toggle-desc { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
-        .switch { position: relative; width: 40px; height: 22px; flex: none; }
-        .switch input { opacity: 0; width: 0; height: 0; }
-        .slider { position: absolute; inset: 0; background: #475569; border-radius: 22px; cursor: pointer; transition: .2s; }
-        .slider:before { content: ''; position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; background: #fff; border-radius: 50%; transition: .2s; box-shadow: 0 1px 3px rgba(0,0,0,.4); }
-        .switch input:checked + .slider { background: var(--accent); }
-        .switch input:checked + .slider:before { transform: translateX(18px); }
-        .update-status { font-size: 11.5px; color: var(--muted); line-height: 1.5; }
-        .update-status b { color: var(--text); }
-        .pill { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px; background: rgba(34,197,94,.16); color: #4ade80; }
-        .pill.new { background: rgba(34,197,94,.2); color: #86efac; }
-        .msg { font-size: 11px; margin-top: 7px; min-height: 13px; color: #fcd34d; }
-        .footer { padding: 11px; text-align: center; border-top: 1px solid var(--border); font-size: 10.5px; color: var(--muted); }
-        .footer a { color: var(--accent-2); text-decoration: none; font-weight: 600; }
-        .footer a:hover { text-decoration: underline; }
-    </style>
+    <link rel="stylesheet" href="popup.css">
 </head>
 <body>
     <div class="header">
-        <span class="ver" id="ver">v2.0.0</span>
+        <span class="ver" id="ver">v2.1.0</span>
         <h1><span>⚡</span><span id="title">Scribd Download</span></h1>
         <p id="subtitle">Document Downloader</p>
     </div>
-    <div class="content">
-        <div class="status"><span class="dot"></span><span id="status-text">System Active</span></div>
 
-        <div class="card">
+    <div class="content">
+        <!-- ANA POPUP: sadece aç/kapa, Download from link, footer -->
+        <div class="card main">
+            <div class="row">
+                <div>
+                    <div class="toggle-label" id="enable-label">Eklentiyi aç / kapat</div>
+                    <div class="toggle-desc" id="enable-desc">Kapalıyken indirme yapılmaz</div>
+                </div>
+                <label class="switch"><input type="checkbox" id="enable-plugin" checked><span class="slider"></span></label>
+            </div>
+        </div>
+
+        <div class="card" id="link-card">
             <div class="card-head"><span class="icon">⬇️</span><span class="label" id="link-title">Download from link</span></div>
             <input type="url" id="url-input" placeholder="https://www.scribd.com/document/..." autocomplete="off" spellcheck="false">
             <button class="btn green" id="download-btn">
-                <svg width="15" height="15" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path fill-rule="evenodd" clip-rule="evenodd" d="M7 7.586V1h2v6.586l2.293-2.293 1.414 1.414-4 4-.707.707-.707-.707-4-4 1.414-1.414L7 7.586ZM0 12v-2h2v2a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-2h2v2a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3Z" fill="currentColor"></path></svg>
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path fill-rule="evenodd" clip-rule="evenodd" d="M7 7.586V1h2v6.586l2.293-2.293 1.414 1.414-4 4-.707.707-.707-.707-4-4 1.414-1.414L7 7.586ZM0 12v-2h2v2a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-2h2v2a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3Z" fill="currentColor"/></svg>
                 <span id="download-btn-text">Download</span>
             </button>
             <div class="msg" id="msg"></div>
         </div>
 
-        <div class="card update" id="update-card">
-            <div class="card-head"><span class="icon">🔄</span><span class="label" id="update-title">Auto-update</span></div>
-            <div class="row">
-                <div>
-                    <div class="toggle-label" id="auto-label">Auto-update</div>
-                    <div class="toggle-desc" id="auto-desc">Check GitHub for new versions</div>
+        <!-- AYARLAR (detaylar) -->
+        <details class="card settings" id="settings">
+            <summary id="settings-title">⚙️ Ayarlar</summary>
+            <div class="settings-body">
+                <div class="row">
+                    <div>
+                        <div class="toggle-label" id="paid-label">Show Paid Download button</div>
+                        <div class="toggle-desc" id="paid-desc">Paralı indirme butonunu göster</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="show-paid"><span class="slider"></span></label>
                 </div>
-                <label class="switch"><input type="checkbox" id="auto-update"><span class="slider"></span></label>
-            </div>
-            <div class="row">
-                <div class="update-status" id="update-status"></div>
-            </div>
-            <button class="btn ghost" id="check-btn">Check now</button>
-            <button class="btn" id="dl-btn" style="display:none">Download update</button>
-        </div>
-
-        <div class="card">
-            <div class="row">
-                <div>
-                    <div class="toggle-label" id="paid-label">Show Paid Download button</div>
+                <div class="row">
+                    <div>
+                        <div class="toggle-label" id="orig-label">Orijinal siteyi göster</div>
+                        <div class="toggle-desc" id="orig-desc">Ara sayfaları gizleme</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="show-original"><span class="slider"></span></label>
                 </div>
-                <label class="switch"><input type="checkbox" id="show-paid"><span class="slider"></span></label>
+                <div class="row">
+                    <div>
+                        <div class="toggle-label" id="auto-label">Otomatik güncelleme</div>
+                        <div class="toggle-desc" id="auto-desc">GitHub'ı kontrol et</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="auto-update" checked><span class="slider"></span></label>
+                </div>
+                <div class="row" style="display:block">
+                    <label class="section-title" for="lang-select" id="lang-label">Language</label>
+                    <select id="lang-select" aria-label="Language"></select>
+                </div>
+                <div class="row" style="display:block">
+                    <div class="update-status" id="update-status"></div>
+                    <button class="btn ghost" id="check-btn">Check now</button>
+                    <button class="btn" id="dl-btn" style="display:none">Download update</button>
+                </div>
             </div>
-            <div class="row" style="display:block">
-                <label class="section-title" for="lang-select" id="lang-label">Language</label>
-                <select id="lang-select" aria-label="Language"></select>
-            </div>
-        </div>
+        </details>
     </div>
+
     <div class="footer">
         <span id="footer-text">Developed by Tarık Eler</span><br>
         <a href="https://github.com/tarikelertarnak/Scribd-Download" target="_blank" rel="noopener">GitHub · Scribd-Download</a>
     </div>
+
     <script src="libs/i18n.js"></script>
-    <script>
-        (function () {
-            var $ = function (id) { return document.getElementById(id); };
-            var L = (typeof I18n !== 'undefined') ? I18n : null;
-            var t = function (code, sec, key) { return L ? L.t(code, sec, key) : key; };
-            var sel = $('lang-select'), urlInput = $('url-input'), dlBtn = $('download-btn'), msg = $('msg');
-            var autoToggle = $('auto-update'), paidToggle = $('show-paid');
-            var checkBtn = $('check-btn'), dlUpdateBtn = $('dl-btn'), updStatus = $('update-status'), card = $('update-card');
-            var code = 'en', lastUpdateState = null;
-
-            function render(c) {
-                code = c;
-                document.documentElement.lang = c;
-                document.title = t(c, 'popup', 'title');
-                ['title','subtitle','status','lang-label','link-title','paid-label','footer-text'].forEach(function (id) {
-                    var key = id.replace(/-([a-z])/g, function (_, ch) { return ch.toUpperCase(); });
-                    var el = $(id); if (el) el.textContent = t(c, 'popup', key);
-                });
-                $('update-title').textContent = t(c, 'update', 'auto_update');
-                $('auto-label').textContent = t(c, 'update', 'auto_update');
-                $('auto-desc').textContent = t(c, 'update', 'auto_desc');
-                checkBtn.textContent = t(c, 'update', 'check');
-                dlUpdateBtn.textContent = t(c, 'update', 'download');
-                $('download-btn-text').textContent = t(c, 'popup', 'download_action');
-                urlInput.placeholder = t(c, 'popup', 'url_placeholder');
-                if (sel.value !== c) sel.value = c;
-                renderUpdateState(lastUpdateState);
-            }
-
-            // Dil seçenekleri: cihaz dili + İngilizce + Türkçe + Almanca en üstte, diğerleri sonra.
-            var device = L ? L.resolve(navigator.languages || [navigator.language]) : 'en';
-            var order = ['en', 'tr', 'de', device].filter(function (v, i, a) { return a.indexOf(v) === i; });
-            (L ? L.supported : ['en']).forEach(function (c) { if (order.indexOf(c) === -1) order.push(c); });
-            var flags = { en: '🇬🇧', tr: '🇹🇷', de: '🇩🇪', es: '🇪🇸', fr: '🇫🇷', it: '🇮🇹', pt: '🇵🇹', ru: '🇷🇺' };
-            order.forEach(function (c) {
-                var o = document.createElement('option');
-                o.value = c;
-                o.textContent = (flags[c] ? flags[c] + ' ' : '') + ((L && L.langName && L.langName[c]) ? L.langName[c] : c);
-                if (c === device) o.selected = true;
-                sel.appendChild(o);
-            });
-
-            try {
-                var m = chrome.runtime.getManifest();
-                if (m.version) $('ver').textContent = 'v' + m.version;
-            } catch (e) {}
-
-            function renderUpdateState(s) {
-                lastUpdateState = s;
-                if (!s) { updStatus.textContent = t(code, 'update', 'last') + ': —'; card.classList.remove('has-new'); dlUpdateBtn.style.display = 'none'; return; }
-                if (s.checking) { updStatus.textContent = '…'; return; }
-                if (s.error) { updStatus.textContent = t(code, 'update', 'failed') + ': ' + s.error; card.classList.remove('has-new'); dlUpdateBtn.style.display = 'none'; return; }
-                if (s.hasUpdate) {
-                    card.classList.add('has-new');
-                    updStatus.innerHTML = '<span class="pill new">' + t(code, 'update', 'available') + '</span> ' + t(code, 'update', 'newver') + ' <b>' + (s.version || s.latest) + '</b>';
-                    dlUpdateBtn.style.display = '';
-                } else {
-                    card.classList.remove('has-new');
-                    updStatus.innerHTML = '<span class="pill">' + t(code, 'update', 'uptodate') + '</span> · ' + t(code, 'update', 'current') + ' <b>' + (s.current || '') + '</b>';
-                    dlUpdateBtn.style.display = 'none';
-                }
-            }
-
-            chrome.storage.local.get(['language', 'showPaid', 'autoUpdate', 'updateState'], function (r) {
-                paidToggle.checked = !!r.showPaid;
-                autoToggle.checked = r.autoUpdate !== false;
-                lastUpdateState = r.updateState || null;
-                // Öncelik: kullanıcı seçimi > cihaz dili > İngilizce
-                render(r.language && L && L.supported.includes(r.language) ? r.language : device);
-            });
-
-            sel.addEventListener('change', function () { chrome.storage.local.set({ language: sel.value }); render(sel.value); });
-            paidToggle.addEventListener('change', function () { chrome.storage.local.set({ showPaid: paidToggle.checked }); });
-            autoToggle.addEventListener('change', function () { chrome.storage.local.set({ autoUpdate: autoToggle.checked }); });
-
-            function send(action, cb) {
-                if (chrome.runtime && chrome.runtime.sendMessage) chrome.runtime.sendMessage({ action: action }, cb || function () {});
-            }
-            checkBtn.addEventListener('click', function () {
-                updStatus.textContent = '…';
-                send('update_check', function (s) { if (s) renderUpdateState(s); });
-            });
-            dlUpdateBtn.addEventListener('click', function () {
-                updStatus.textContent = t(code, 'update', 'opening');
-                send('update_download', function (r) {
-                    updStatus.textContent = (r && r.success) ? t(code, 'update', 'downloaded') : t(code, 'update', 'failed');
-                });
-            });
-
-            dlBtn.addEventListener('click', function () {
-                var raw = (urlInput.value || '').trim();
-                var m = raw.match(/(?:doc|document|embeds|read|book|audiobook)\/(\d+)/);
-                if (!m) { msg.textContent = t(code, 'popup', 'invalid_url'); return; }
-                var slug = raw.split('/').filter(Boolean).pop() || ('Scribd_Document_' + m[1]);
-                var docName = decodeURIComponent(slug).replace(/[_\-]+/g, ' ').trim() + '.pdf';
-                msg.textContent = t(code, 'popup', 'working');
-                dlBtn.disabled = true;
-                if (chrome.runtime && chrome.runtime.sendMessage) {
-                    chrome.runtime.sendMessage({ action: 'open_external_downloader', docUrl: raw, docName: docName }, function () {
-                        msg.textContent = t(code, 'popup', 'started');
-                        dlBtn.disabled = false;
-                        window.close();
-                    });
-                }
-            });
-        })();
-    </script>
+    <script src="popup.js"></script>
 </body>
 </html>

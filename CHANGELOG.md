@@ -2,6 +2,24 @@
 
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com/).
 
+## [2.1.0] - 2026-12-21
+
+### Added
+- Fully automated download pipeline inside the extension's own overlay — original `scribd.vdownloaders.com` and `ilide.info` pages are never shown.
+- `/vdoc/` counter auto-skipped; "Download PDF" opened in the same tab (no new tab).
+- `ilide.info` "DOWLOAD FILE" auto-triggered; PDF URL read directly from the viewer iframe.
+- Editable filename dialog before download starts ("PDF İndir" + name field).
+- Popup master enable/disable switch, "Show original sites" setting, settings section.
+- New popup i18n keys in all 8 languages.
+
+### Changed
+- Automation moved from background `injectAutopilot` scripting to a `document_start` content script (`pipeline.js`).
+
+### Fixed
+- CSP violation: inline popup script moved to external `popup.js`.
+- Empty "Language" label: missing i18n keys added in all languages.
+- Removed "System Active" text from popup.
+
 ## [2.0.0] - 2026-12-21
 
 ### Added

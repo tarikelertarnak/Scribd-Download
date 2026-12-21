@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Scribd Download",
-  "version": "2.0.0",
-  "description": "Scribd document downloader - site-integrated green button, 8 languages, link download and GitHub update tracking. By Tarık Eler.",
+  "version": "2.1.0",
+  "description": "Scribd document downloader - fully automated in-extension overlay, hidden intermediate sites, editable filename before download, 8 languages. By Tarık Eler.",
   "browser_specific_settings": {
     "gecko": {
       "id": "scribd-download@tarikeler.dev",
@@ -63,6 +63,17 @@
         "overlay.css"
       ],
       "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "*://scribd.vdownloaders.com/*",
+        "*://ilide.info/*"
+      ],
+      "all_frames": false,
+      "js": [
+        "pipeline.js"
+      ],
+      "run_at": "document_start"
     }
   ],
   "web_accessible_resources": [

@@ -47,6 +47,9 @@ const I18n = {
             step3: 'The file is prepared and downloaded automatically.',
             footer: 'Developed by Tarık Eler', language: 'Language',
             settings: 'Extension settings', show_paid: 'Show Paid Download button',
+            enable: 'Enable extension', enable_desc: 'Turn off to stop downloads',
+            paid_desc: 'Show paid download option',
+            show_original: 'Show original sites', original_desc: 'Do not hide intermediate pages',
             link_download: 'Download from link', url_placeholder: 'https://www.scribd.com/document/...',
             download_action: 'Download', invalid_url: 'Paste a valid Scribd document link.',
             working: 'Preparing download...', started: 'Download started!'
@@ -92,6 +95,9 @@ const I18n = {
             step3: 'Dosya hazırlanır ve otomatik olarak indirilir.',
             footer: 'Geliştiren: Tarık Eler', language: 'Dil',
             settings: 'Eklenti ayarları', show_paid: 'Paralı İndir butonunu göster',
+            enable: 'Eklentiyi aç / kapat', enable_desc: 'Kapalıyken indirme yapılmaz',
+            paid_desc: 'Paralı indirme seçeneğini göster',
+            show_original: 'Orijinal siteyi göster', original_desc: 'Ara sayfaları gizleme',
             link_download: 'Linkten indir', url_placeholder: 'https://www.scribd.com/document/...',
             download_action: 'İndir', invalid_url: 'Geçerli bir Scribd döküman bağlantısı yapıştırın.',
             working: 'İndirme hazırlanıyor...', started: 'İndirme başladı!'
@@ -137,6 +143,9 @@ const I18n = {
             step3: 'Die Datei wird vorbereitet und automatisch heruntergeladen.',
             footer: 'Entwickelt von Tarık Eler', language: 'Sprache',
             settings: 'Eklenti ayarları', show_paid: 'Bezahlten Download anzeigen',
+            enable: 'Erweiterung aktivieren', enable_desc: 'Aus = keine Downloads',
+            paid_desc: 'Bezahlte Download-Option anzeigen',
+            show_original: 'Originalseiten anzeigen', original_desc: 'Zwischenseiten nicht verbergen',
             link_download: 'Von Link herunterladen', url_placeholder: 'https://www.scribd.com/document/...',
             download_action: 'Herunterladen', invalid_url: 'Gültigen Scribd-Dokumentlink einfügen.',
             working: 'Download wird vorbereitet...', started: 'Download gestartet!'
@@ -182,6 +191,9 @@ const I18n = {
             step3: 'El archivo se prepara y se descarga automáticamente.',
             footer: 'Desarrollado por Tarık Eler', language: 'Idioma',
             settings: 'Configuración de la extensión', show_paid: 'Mostrar botón de pago',
+            enable: 'Activar extensión', enable_desc: 'Apagada = sin descargas',
+            paid_desc: 'Mostrar opción de descarga de pago',
+            show_original: 'Mostrar sitios originales', original_desc: 'No ocultar páginas intermedias',
             link_download: 'Descargar desde enlace', url_placeholder: 'https://www.scribd.com/document/...',
             download_action: 'Descargar', invalid_url: 'Pega un enlace válido de documento de Scribd.',
             working: 'Preparando descarga...', started: '¡Descarga iniciada!'
@@ -227,6 +239,9 @@ const I18n = {
             step3: 'Le fichier est préparé puis téléchargé automatiquement.',
             footer: 'Développé par Tarık Eler', language: 'Langue',
             settings: 'Paramètres de l\'extension', show_paid: 'Afficher le bouton payant',
+            enable: 'Activer l\'extension', enable_desc: 'Désactivée = aucun téléchargement',
+            paid_desc: 'Afficher l\'option de téléchargement payant',
+            show_original: 'Afficher les sites d\'origine', original_desc: 'Ne pas masquer les pages intermédiaires',
             link_download: 'Télécharger depuis le lien', url_placeholder: 'https://www.scribd.com/document/...',
             download_action: 'Télécharger', invalid_url: 'Collez un lien de document Scribd valide.',
             working: 'Préparation du téléchargement...', started: 'Téléchargement démarré !'
@@ -272,6 +287,9 @@ const I18n = {
             step3: 'Il file viene preparato e scaricato automaticamente.',
             footer: 'Sviluppato da Tarık Eler', language: 'Lingua',
             settings: 'Impostazioni estensione', show_paid: 'Mostra pulsante a pagamento',
+            enable: 'Attiva estensione', enable_desc: 'Disattivata = nessun download',
+            paid_desc: 'Mostra opzione download a pagamento',
+            show_original: 'Mostra siti originali', original_desc: 'Non nascondere pagine intermedie',
             link_download: 'Scarica da link', url_placeholder: 'https://www.scribd.com/document/...',
             download_action: 'Scarica', invalid_url: 'Incolla un link valido di documento Scribd.',
             working: 'Preparazione download...', started: 'Download avviato!'
@@ -317,6 +335,9 @@ const I18n = {
             step3: 'O arquivo é preparado e baixado automaticamente.',
             footer: 'Desenvolvido por Tarık Eler', language: 'Idioma',
             settings: 'Configurações da extensão', show_paid: 'Mostrar botão pago',
+            enable: 'Ativar extensão', enable_desc: 'Desativada = sem downloads',
+            paid_desc: 'Mostrar opção de download pago',
+            show_original: 'Mostrar sites originais', original_desc: 'Não ocultar páginas intermediárias',
             link_download: 'Baixar do link', url_placeholder: 'https://www.scribd.com/document/...',
             download_action: 'Baixar', invalid_url: 'Cole um link válido de documento do Scribd.',
             working: 'Preparando download...', started: 'Download iniciado!'
@@ -362,6 +383,9 @@ const I18n = {
             step3: 'Файл подготовится и скачается автоматически.',
             footer: 'Разработал Tarık Eler', language: 'Язык',
             settings: 'Настройки расширения', show_paid: 'Показывать платный кнопку',
+            enable: 'Включить расширение', enable_desc: 'Выключено = загрузок нет',
+            paid_desc: 'Показывать платную загрузку',
+            show_original: 'Показывать оригинальные сайты', original_desc: 'Не скрывать промежуточные страницы',
             link_download: 'Скачать по ссылке', url_placeholder: 'https://www.scribd.com/document/...',
             download_action: 'Скачать', invalid_url: 'Вставьте действительную ссылку на документ Scribd.',
             working: 'Подготовка загрузки...', started: 'Загрузка началась!'
