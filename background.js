@@ -118,9 +118,9 @@ const UpdateManager = {
     }
 };
 
-// Kick off: schedule alarm + immediate check when enabled.
+// ponytail: startup'ta API çağrısı YOK — ilk kontrolü alarma bırak (tarayıcı yavaşlatma uyarısını önler).
+// Kullanıcı popup'tan "Şimdi kontrol et" derse check() doğrudan çalışır.
 UpdateManager.schedule();
-UpdateManager.enabled().then(on => { if (on) UpdateManager.check(); });
 
 chrome.alarms.onAlarm.addListener((a) => {
     if (a.name === ALARM) UpdateManager.enabled().then(on => { if (on) UpdateManager.check(); });
@@ -212,18 +212,19 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     }
 });
 
-chrome.runtime.onConnect.addListener((port) => {
-    if (port.name === 'spd-keepalive') {
-        const interval = setInterval(() => {
-            try { port.postMessage('ping'); }
-            catch (_) { clearInterval(interval); }
-        }, 20000);
-        port.onDisconnect.addListener(() => clearInterval(interval));
-    }
-});
+// ponytail: keepalive portu kaldırıldı — service worker'ı 20 sn'de bir uyandırıp
+// "tarayıcıyı yavaşlatıyor" uyarısına yol açıyordu. MV3 zaten gerektiğinde uyandırır.
 
+// ponytail: önce hafif bayrak kontrolü; sadece ilgili sekme tamamlandığında storage oku.
+// Bir indirme aktif değilse (çoğu zaman) hiç storage/ scripting çağrısı yapılmaz.
+let activeTabId = null;
+chrome.runtime.onMessage.addListener((request) => {
+    if (request.action === 'open_external_downloader' && request.tabId != null) activeTabId = request.tabId;
+});
 chrome.tabs.onUpdated.addListener(async (tabId, changeInfo) => {
     if (changeInfo.status !== 'complete') return;
+    if (activeTabId == null || tabId !== activeTabId) return; // kritik: diğer sekmelerde hiç çalışmaz
+    activeTabId = null;
     const state = await StateManager.get();
     if (!state.active || tabId !== state.tabId) return;
     chrome.scripting.executeScript({

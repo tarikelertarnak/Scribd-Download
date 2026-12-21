@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Scribd Download",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Scribd document downloader with 8 languages, link download and GitHub update tracking. Developed by Tarık Eler.",
   "browser_specific_settings": {
     "gecko": {

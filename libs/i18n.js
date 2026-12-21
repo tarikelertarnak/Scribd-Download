@@ -42,7 +42,7 @@ const I18n = {
     en: {
         popup: {
             title: 'Scribd Download', subtitle: 'Document Downloader', status: 'System Active',
-            how_to: 'How to use?', step1: 'Open a Scribd document or paste its link below.',
+            step1: 'Open a Scribd document or paste its link below.',
             step2: 'Click the blue "Download" button, or press Download in this popup.',
             step3: 'The file is prepared and downloaded automatically.',
             footer: 'Developed by Tarık Eler', language: 'Language',
@@ -87,7 +87,7 @@ const I18n = {
     tr: {
         popup: {
             title: 'Scribd Download', subtitle: 'Döküman İndirici', status: 'Sistem Aktif',
-            how_to: 'Nasıl kullanılır?', step1: 'Scribd dökümanını açın veya bağlantısını aşağıya yapıştırın.',
+            step1: 'Scribd dökümanını açın veya bağlantısını aşağıya yapıştırın.',
             step2: 'Mavi "İndir" butonuna tıklayın ya da popup içinden İndir\'e basın.',
             step3: 'Dosya hazırlanır ve otomatik olarak indirilir.',
             footer: 'Geliştiren: Tarık Eler', language: 'Dil',
@@ -132,7 +132,7 @@ const I18n = {
     de: {
         popup: {
             title: 'Scribd Download', subtitle: 'Dokument-Downloader', status: 'System aktiv',
-            how_to: 'Anleitung?', step1: 'Öffnen Sie das Scribd-Dokument, das Sie herunterladen möchten.',
+            step1: 'Öffnen Sie das Scribd-Dokument, das Sie herunterladen möchten.',
             step2: 'Klicken Sie auf die blaue Schaltfläche „Direkt herunterladen".',
             step3: 'Die Datei wird vorbereitet und automatisch heruntergeladen.',
             footer: 'Entwickelt von Tarık Eler', language: 'Sprache'
@@ -173,7 +173,7 @@ const I18n = {
     es: {
         popup: {
             title: 'Scribd Download', subtitle: 'Descargador de documentos', status: 'Sistema activo',
-            how_to: '¿Cómo usar?', step1: 'Abre el documento de Scribd que quieres descargar.',
+            step1: 'Abre el documento de Scribd que quieres descargar.',
             step2: 'Haz clic en el botón azul "Descarga directa".',
             step3: 'El archivo se prepara y se descarga automáticamente.',
             footer: 'Desarrollado por Tarık Eler', language: 'Idioma'
@@ -214,7 +214,7 @@ const I18n = {
     fr: {
         popup: {
             title: 'Scribd Download', subtitle: 'Téléchargeur de documents', status: 'Système actif',
-            how_to: 'Mode d\'emploi ?', step1: 'Ouvrez le document Scribd à télécharger.',
+            step1: 'Ouvrez le document Scribd à télécharger.',
             step2: 'Cliquez sur le bouton bleu « Téléchargement direct ».',
             step3: 'Le fichier est préparé puis téléchargé automatiquement.',
             footer: 'Développé par Tarık Eler', language: 'Langue'
@@ -255,7 +255,7 @@ const I18n = {
     it: {
         popup: {
             title: 'Scribd Download', subtitle: 'Downloader di documenti', status: 'Sistema attivo',
-            how_to: 'Come si usa?', step1: 'Apri il documento Scribd che vuoi scaricare.',
+            step1: 'Apri il documento Scribd che vuoi scaricare.',
             step2: 'Clicca il pulsante blu "Download diretto".',
             step3: 'Il file viene preparato e scaricato automaticamente.',
             footer: 'Sviluppato da Tarık Eler', language: 'Lingua'
@@ -296,7 +296,7 @@ const I18n = {
     pt: {
         popup: {
             title: 'Scribd Download', subtitle: 'Baixador de documentos', status: 'Sistema ativo',
-            how_to: 'Como usar?', step1: 'Abra o documento do Scribd que deseja baixar.',
+            step1: 'Abra o documento do Scribd que deseja baixar.',
             step2: 'Clique no botão azul "Download direto".',
             step3: 'O arquivo é preparado e baixado automaticamente.',
             footer: 'Desenvolvido por Tarık Eler', language: 'Idioma'
@@ -337,7 +337,7 @@ const I18n = {
     ru: {
         popup: {
             title: 'Scribd Download', subtitle: 'Загрузчик документов', status: 'Система активна',
-            how_to: 'Как пользоваться?', step1: 'Откройте документ Scribd, который хотите скачать.',
+            step1: 'Откройте документ Scribd, который хотите скачать.',
             step2: 'Нажмите синюю кнопку «Скачать напрямую».',
             step3: 'Файл подготовится и скачается автоматически.',
             footer: 'Разработал Tarık Eler', language: 'Язык'
