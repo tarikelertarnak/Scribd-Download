@@ -54,6 +54,20 @@ const I18n = {
         overlay: {
             title: '⚡ Scribd Download', direct_btn: 'Download', paid_btn: 'Paid Download'
         },
+        update: {
+            auto_update: "Auto-update",
+            auto_desc: "Check GitHub for new versions",
+            check: "Check now",
+            available: "Update available",
+            uptodate: "Up to date",
+            download: "Download update",
+            newver: "New version",
+            current: "Current version",
+            failed: "Check failed",
+            last: "Last check",
+            opening: "Opening release page...",
+            downloaded: "Update downloaded - install it to finish"
+        },
         toast: {
             init: { title: 'Initializing', desc: 'Preparing link...' },
             verify: { title: 'Verifying', desc: 'Waiting for robot check...' },
@@ -85,6 +99,20 @@ const I18n = {
         overlay: {
             title: '⚡ Scribd Download', direct_btn: 'İndir', paid_btn: 'Paralı İndir'
         },
+        update: {
+            auto_update: "Otomatik güncelleme",
+            auto_desc: "GitHub'dan yeni sürümleri kontrol et",
+            check: "Şimdi kontrol et",
+            available: "Güncelleme var",
+            uptodate: "Güncel",
+            download: "Güncellemeyi indir",
+            newver: "Yeni sürüm",
+            current: "Mevcut sürüm",
+            failed: "Kontrol başarısız",
+            last: "Son kontrol",
+            opening: "Yayın sayfası açılıyor...",
+            downloaded: "Güncelleme indirildi - kurulumu tamamla"
+        },
         toast: {
             init: { title: 'Başlatılıyor', desc: 'Bağlantı hazırlanıyor...' },
             verify: { title: 'Doğrulanıyor', desc: 'Robot kontrolü bekleniyor...' },
@@ -111,6 +139,20 @@ const I18n = {
         },
         overlay: {
             title: '⚡ Scribd Download', direct_btn: 'Direkt herunterladen', paid_btn: 'Kostenpflichtiger Download'
+        },
+        update: {
+            auto_update: "Automatische Aktualisierung",
+            auto_desc: "Neue Versionen auf GitHub prüfen",
+            check: "Jetzt prüfen",
+            available: "Update verfügbar",
+            uptodate: "Aktuell",
+            download: "Update herunterladen",
+            newver: "Neue Version",
+            current: "Aktuelle Version",
+            failed: "Prüfung fehlgeschlagen",
+            last: "Letzte Prüfung",
+            opening: "Release-Seite wird geöffnet...",
+            downloaded: "Update heruntergeladen - Installation abschließen"
         },
         toast: {
             init: { title: 'Wird initialisiert', desc: 'Verbindung wird vorbereitet...' },
@@ -139,6 +181,20 @@ const I18n = {
         overlay: {
             title: '⚡ Scribd Download', direct_btn: 'Descarga directa', paid_btn: 'Descarga de pago'
         },
+        update: {
+            auto_update: "Actualización automática",
+            auto_desc: "Buscar nuevas versiones en GitHub",
+            check: "Comprobar ahora",
+            available: "Actualización disponible",
+            uptodate: "Al día",
+            download: "Descargar actualización",
+            newver: "Nueva versión",
+            current: "Versión actual",
+            failed: "Comprobación fallida",
+            last: "Última comprobación",
+            opening: "Abriendo página de lanzamiento...",
+            downloaded: "Actualización descargada - complétala para instalar"
+        },
         toast: {
             init: { title: 'Iniciando', desc: 'Preparando enlace...' },
             verify: { title: 'Verificando', desc: 'Esperando la comprobación...' },
@@ -165,6 +221,20 @@ const I18n = {
         },
         overlay: {
             title: '⚡ Scribd Download', direct_btn: 'Téléchargement direct', paid_btn: 'Téléchargement payant'
+        },
+        update: {
+            auto_update: "Mise à jour automatique",
+            auto_desc: "Vérifier les nouvelles versions sur GitHub",
+            check: "Vérifier maintenant",
+            available: "Mise à jour disponible",
+            uptodate: "À jour",
+            download: "Télécharger la mise à jour",
+            newver: "Nouvelle version",
+            current: "Version actuelle",
+            failed: "Vérification échouée",
+            last: "Dernière vérification",
+            opening: "Ouverture de la page de version...",
+            downloaded: "Mise à jour téléchargée - terminez l’installation"
         },
         toast: {
             init: { title: 'Initialisation', desc: 'Préparation du lien...' },
@@ -193,6 +263,20 @@ const I18n = {
         overlay: {
             title: '⚡ Scribd Download', direct_btn: 'Download diretto', paid_btn: 'Download a pagamento'
         },
+        update: {
+            auto_update: "Aggiornamento automatico",
+            auto_desc: "Controlla nuove versioni su GitHub",
+            check: "Controlla ora",
+            available: "Aggiornamento disponibile",
+            uptodate: "Aggiornato",
+            download: "Scarica aggiornamento",
+            newver: "Nuova versione",
+            current: "Versione attuale",
+            failed: "Controllo fallito",
+            last: "Ultimo controllo",
+            opening: "Apertura pagina release...",
+            downloaded: "Aggiornamento scaricato - completa l’installazione"
+        },
         toast: {
             init: { title: 'Avvio', desc: 'Preparazione del link...' },
             verify: { title: 'Verifica', desc: 'In attesa del controllo...' },
@@ -220,6 +304,20 @@ const I18n = {
         overlay: {
             title: '⚡ Scribd Download', direct_btn: 'Download direto', paid_btn: 'Download pago'
         },
+        update: {
+            auto_update: "Atualização automática",
+            auto_desc: "Verificar novas versões no GitHub",
+            check: "Verificar agora",
+            available: "Atualização disponível",
+            uptodate: "Atualizado",
+            download: "Baixar atualização",
+            newver: "Nova versão",
+            current: "Versão atual",
+            failed: "Verificação falhou",
+            last: "Última verificação",
+            opening: "Abrindo página de lançamento...",
+            downloaded: "Atualização baixada - conclua a instalação"
+        },
         toast: {
             init: { title: 'Inicializando', desc: 'Preparando link...' },
             verify: { title: 'Verificando', desc: 'Aguardando verificação...' },
@@ -246,6 +344,20 @@ const I18n = {
         },
         overlay: {
             title: '⚡ Scribd Download', direct_btn: 'Скачать напрямую', paid_btn: 'Платное скачивание'
+        },
+        update: {
+            auto_update: "Автообновление",
+            auto_desc: "Проверять новые версии на GitHub",
+            check: "Проверить сейчас",
+            available: "Доступно обновление",
+            uptodate: "Актуально",
+            download: "Скачать обновление",
+            newver: "Новая версия",
+            current: "Текущая версия",
+            failed: "Проверка не удалась",
+            last: "Последняя проверка",
+            opening: "Открываем страницу релиза...",
+            downloaded: "Обновление загружено - завершите установку"
         },
         toast: {
             init: { title: 'Инициализация', desc: 'Подготовка ссылки...' },

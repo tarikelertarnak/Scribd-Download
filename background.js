@@ -26,8 +26,115 @@ const StateManager = {
     }
 };
 
+const REPO = 'tarikelertarnak/Scribd-Download';
+const RELEASES_API = `https://api.github.com/repos/${REPO}/releases/latest`;
+const ALARM = 'scribd-update-check';
+
+const UpdateManager = {
+    // ponytail: default ON; user can disable from popup. Stored as {autoUpdate:boolean}.
+    enabled: async () => {
+        const r = await chrome.storage.local.get(['autoUpdate']);
+        return r.autoUpdate !== false;
+    },
+    setEnabled: async (v) => { await chrome.storage.local.set({ autoUpdate: !!v }); },
+    currentVersion: () => chrome.runtime.getManifest().version,
+    isFirefox: async () => {
+        try {
+            if (chrome.runtime.getBrowserInfo) {
+                const info = await chrome.runtime.getBrowserInfo();
+                return /firefox/i.test(info.name || '');
+            }
+        } catch (_) {}
+        return false;
+    },
+    compare: (a, b) => {
+        const pa = String(a).replace(/^v/, '').split(/[.\-]/).map(Number);
+        const pb = String(b).replace(/^v/, '').split(/[.\-]/).map(Number);
+        for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+            const d = (pa[i] || 0) - (pb[i] || 0);
+            if (d) return d > 0 ? 1 : -1;
+        }
+        return 0;
+    },
+    check: async () => {
+        const state = { checking: true, error: null };
+        try {
+            const res = await fetch(RELEASES_API, { headers: { 'Accept': 'application/vnd.github+json' } });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const rel = await res.json();
+            const latest = String(rel.tag_name || '').replace(/^v/, '');
+            const cur = UpdateManager.currentVersion();
+            const hasUpdate = UpdateManager.compare(latest, cur) > 0;
+            const isFF = await UpdateManager.isFirefox();
+            const suffix = isFF ? 'firefox' : 'chrome';
+            const asset = (rel.assets || []).find(a => a.name && a.name.includes('-' + suffix + '.zip')) || (rel.assets || [])[0];
+            const out = {
+                checking: false, error: null, hasUpdate, latest, current: cur,
+                version: latest, tag: rel.tag_name,
+                releaseUrl: rel.html_url || `https://github.com/${REPO}/releases/latest`,
+                assetName: asset ? asset.name : null,
+                assetUrl: asset ? asset.browser_download_url : null,
+                checkedAt: Date.now()
+            };
+            await chrome.storage.local.set({ updateState: out });
+            await UpdateManager.applyBadge(out);
+            if (hasUpdate) UpdateManager.notify(out);
+            return out;
+        } catch (e) {
+            const out = { checking: false, error: e.message, hasUpdate: false, checkedAt: Date.now() };
+            await chrome.storage.local.set({ updateState: out });
+            return out;
+        }
+    },
+    applyBadge: async (s) => {
+        try {
+            if (s.error) await chrome.action.setBadgeText({ text: '!' });
+            else if (s.hasUpdate) await chrome.action.setBadgeText({ text: '↑' });
+            else await chrome.action.setBadgeText({ text: '' });
+            if (s.hasUpdate || s.error) await chrome.action.setBadgeBackgroundColor({ color: s.error ? '#ef4444' : '#3b82f6' });
+        } catch (_) {}
+    },
+    notify: (s) => {
+        try {
+            chrome.notifications.create('scribd-update-' + s.version, {
+                type: 'basic', iconUrl: chrome.runtime.getURL('icons/icon48.png'),
+                title: 'Scribd Download', message: s.version + ' — ' + (typeof self !== 'undefined' && self.I18n ? self.I18n.t('en','update','available') : 'Update available')
+            });
+        } catch (_) {}
+    },
+    download: async () => {
+        const s = await chrome.storage.local.get(['updateState']);
+        const st = s.updateState || {};
+        if (!st.assetUrl) return { success: false, error: 'no asset' };
+        try {
+            const id = await chrome.downloads.download({ url: st.assetUrl, filename: st.assetName || 'scribd-update.zip', saveAs: false, conflictAction: 'overwrite' });
+            return { success: true, id };
+        } catch (e) { return { success: false, error: e.message }; }
+    },
+    schedule: async () => {
+        try {
+            await chrome.alarms.create(ALARM, { periodInMinutes: 720 }); // 12h
+        } catch (_) {}
+    }
+};
+
+// Kick off: schedule alarm + immediate check when enabled.
+UpdateManager.schedule();
+UpdateManager.enabled().then(on => { if (on) UpdateManager.check(); });
+
+chrome.alarms.onAlarm.addListener((a) => {
+    if (a.name === ALARM) UpdateManager.enabled().then(on => { if (on) UpdateManager.check(); });
+});
+
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
-    if (request.action === "capture_tab") {
+    if (request.action === 'update_check') { UpdateManager.check().then(sendResponse); return true; }
+    if (request.action === 'update_status') {
+        chrome.storage.local.get(['updateState'], (r) => sendResponse(r.updateState || null));
+        return true;
+    }
+    if (request.action === 'update_toggle') { UpdateManager.setEnabled(request.value).then(() => sendResponse({ success: true })); return true; }
+    if (request.action === 'update_download') { UpdateManager.download().then(sendResponse); return true; }
+    if (request.action === 'capture_tab') {
         chrome.tabs.captureVisibleTab(null, { format: "png" }, (dataUrl) => {
             if (chrome.runtime.lastError) {
                 sendResponse({ success: false, error: chrome.runtime.lastError.message });

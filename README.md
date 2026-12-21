@@ -11,6 +11,7 @@ Geliştiren: **Tarık Eler** (https://github.com/tarikelertarnak).
 - **Paralı İndir Gizli**: Varsayılan olarak gizlidir; popup'taki *Eklenti ayarları → Paralı İndir butonunu göster* anahtarıyla geri getirilebilir.
 - **Linkten İndirme**: Popup'a Scribd belge bağlantısını yapıştırıp doğrudan **İndir**'e basabilirsiniz (örn. `https://www.scribd.com/document/830424620/The-Official-Pokemon-Handbook-Deluxe-Edition-Maria-S-Barbo`).
 - **Yüzen İndir Butonu**: Scribd sayfasında standart indirme butonu bulunamazsa sağ altta yüzen **İndir** butonu devreye girer.
+- **Otomatik Güncelleme Takibi**: Eklenti GitHub Releases API'sini 12 saatte bir kontrol eder; yeni sürümde ikon rozeti + bildirim gösterir, tarayıcınıza uygun ZIP'i indirir. Popup'tan **Otomatik güncelleme** anahtarıyla kapatılabilir, **Şimdi kontrol et** ile elle tetiklenir. (Not: tarayıcılar eklentiyi kendiliğinden kuramaz; indirilen ZIP'in kurulumu bir kez onaylanır.)
 - **Yüksek Kaliteli PDF**: Belgeleri orijinal görüntüler üzerinden yakalar.
 - **Akıllı İsimlendirme**: Belge başlığını bulup dosyayı düzgün kaydeder.
 - **Modern Tasarım**: Shadow DOM izolasyonlu, sade ve erişilebilir arayüz.

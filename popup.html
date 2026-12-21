@@ -2,71 +2,114 @@
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Scribd Download</title>
     <style>
-        :root { color-scheme: dark; --bg:#0f172a; --card:#16213d; --accent:#3b82f6; --text:#f8fafc; --muted:#94a3b8; }
+        :root {
+            color-scheme: dark;
+            --bg: #0b1220; --card: #141d33; --card-2: #1b2743;
+            --accent: #3b82f6; --accent-2: #60a5fa; --green: #22c55e;
+            --text: #f8fafc; --muted: #94a3b8; --border: rgba(255,255,255,.09);
+            --radius: 12px; --shadow: 0 6px 20px rgba(0,0,0,.35);
+        }
         * { box-sizing: border-box; }
-        body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; width: 340px; margin: 0; background: var(--bg); color: var(--text); }
-        .header { background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); padding: 18px 20px 15px; text-align: center; box-shadow: 0 4px 16px rgba(0,0,0,.35); }
-        .header h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -.02em; }
-        .header p { margin: 5px 0 0; font-size: 12px; opacity: .85; }
-        .content { padding: 16px 20px 18px; }
-        .status { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,.05); padding: 9px 12px; border-radius: 9px; margin-bottom: 16px; border: 1px solid rgba(255,255,255,.08); font-size: 12.5px; }
-        .dot { width: 9px; height: 9px; background: #22c55e; border-radius: 50%; box-shadow: 0 0 9px #22c55e; flex: none; }
-        .section { margin-bottom: 16px; }
-        .section-title { display: block; font-size: 11px; font-weight: 800; color: #60a5fa; text-transform: uppercase; letter-spacing: .07em; margin-bottom: 7px; }
-        .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-        select, input[type=url] { width: 100%; background: var(--card); color: var(--text); border: 1px solid rgba(255,255,255,.14); border-radius: 8px; padding: 8px 10px; font-size: 12px; outline: none; }
-        select:focus, input[type=url]:focus { border-color: var(--accent); }
-        select { min-height: 34px; }
+        body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; width: 360px; margin: 0; background: var(--bg); color: var(--text); font-size: 13px; }
+        .header { position: relative; background: linear-gradient(135deg, #2563eb 0%, #1e40af 60%, #1d4ed8 100%); padding: 20px 20px 16px; overflow: hidden; }
+        .header:after { content: ''; position: absolute; right: -30px; top: -40px; width: 130px; height: 130px; background: radial-gradient(circle, rgba(255,255,255,.18), transparent 70%); border-radius: 50%; }
+        .header h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -.02em; display: flex; align-items: center; gap: 8px; }
+        .header h1 .bolt { font-size: 18px; }
+        .header p { margin: 5px 0 0; font-size: 12px; opacity: .82; }
+        .ver { position: absolute; top: 20px; right: 18px; font-size: 10px; font-weight: 700; background: rgba(255,255,255,.16); padding: 3px 8px; border-radius: 20px; letter-spacing: .03em; }
+        .content { padding: 14px 18px 18px; }
+        .status { display: flex; align-items: center; gap: 9px; background: rgba(34,197,94,.08); padding: 9px 12px; border-radius: 10px; margin-bottom: 14px; border: 1px solid rgba(34,197,94,.22); font-size: 12.5px; }
+        .dot { width: 8px; height: 8px; background: var(--green); border-radius: 50%; box-shadow: 0 0 8px var(--green); flex: none; animation: pulse 2s infinite; }
+        @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .45; } }
+        .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 13px; margin-bottom: 12px; box-shadow: var(--shadow); }
+        .card.update { background: linear-gradient(135deg, rgba(59,130,246,.12), var(--card)); border-color: rgba(59,130,246,.3); }
+        .card.update.has-new { background: linear-gradient(135deg, rgba(34,197,94,.14), var(--card)); border-color: rgba(34,197,94,.35); }
+        .card-head { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; }
+        .card-head .label { font-size: 11px; font-weight: 800; color: var(--accent-2); text-transform: uppercase; letter-spacing: .06em; }
+        .card-head .icon { font-size: 15px; }
+        .section-title { display: block; font-size: 10.5px; font-weight: 800; color: var(--accent-2); text-transform: uppercase; letter-spacing: .07em; margin-bottom: 7px; }
+        input[type=url], select { width: 100%; background: var(--card-2); color: var(--text); border: 1px solid var(--border); border-radius: 9px; padding: 9px 11px; font-size: 12px; outline: none; transition: border-color .15s; }
+        input[type=url]:focus, select:focus { border-color: var(--accent); }
         input::placeholder { color: #64748b; }
-        .btn { width: 100%; margin-top: 7px; background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; border: none; border-radius: 8px; padding: 9px; font-size: 13px; font-weight: 700; cursor: pointer; transition: filter .15s; }
+        select { min-height: 36px; cursor: pointer; }
+        .btn { width: 100%; margin-top: 8px; background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; border: none; border-radius: 9px; padding: 10px; font-size: 13px; font-weight: 700; cursor: pointer; transition: filter .15s, transform .1s; }
         .btn:hover { filter: brightness(1.12); }
+        .btn:active { transform: scale(.98); }
         .btn:disabled { opacity: .6; cursor: wait; }
+        .btn.ghost { background: var(--card-2); border: 1px solid var(--border); color: var(--accent-2); padding: 7px; font-size: 12px; }
+        .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 0; }
+        .row + .row { border-top: 1px solid var(--border); }
+        .toggle-label { font-size: 12.5px; color: #dbe3ef; }
+        .toggle-desc { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
         .switch { position: relative; width: 40px; height: 22px; flex: none; }
         .switch input { opacity: 0; width: 0; height: 0; }
         .slider { position: absolute; inset: 0; background: #475569; border-radius: 22px; cursor: pointer; transition: .2s; }
-        .slider:before { content: ''; position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; background: #fff; border-radius: 50%; transition: .2s; }
+        .slider:before { content: ''; position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; background: #fff; border-radius: 50%; transition: .2s; box-shadow: 0 1px 3px rgba(0,0,0,.4); }
         .switch input:checked + .slider { background: var(--accent); }
         .switch input:checked + .slider:before { transform: translateX(18px); }
-        .toggle-label { font-size: 12.5px; color: #dbe3ef; }
+        .update-status { font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+        .update-status b { color: var(--text); }
+        .pill { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px; background: rgba(34,197,94,.16); color: #4ade80; }
+        .pill.new { background: rgba(34,197,94,.2); color: #86efac; }
         .steps { margin: 0; padding: 0; list-style: none; }
-        .step { margin-bottom: 9px; font-size: 12px; line-height: 1.45; display: flex; gap: 9px; color: #cbd5e1; }
-        .step-num { display: inline-flex; align-items: center; justify-content: center; width: 19px; height: 19px; flex: none; background: rgba(59,130,246,.18); color: #60a5fa; border-radius: 50%; font-size: 10px; font-weight: 800; }
-        .msg { font-size: 11.5px; margin-top: 7px; min-height: 14px; color: #fcd34d; }
-        .footer { padding: 11px; text-align: center; border-top: 1px solid rgba(255,255,255,.08); font-size: 10.5px; color: var(--muted); }
-        .footer a { color: #60a5fa; text-decoration: none; font-weight: 600; }
+        .step { margin-bottom: 8px; font-size: 11.5px; line-height: 1.45; display: flex; gap: 9px; color: #cbd5e1; }
+        .step-num { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; flex: none; background: rgba(59,130,246,.18); color: var(--accent-2); border-radius: 50%; font-size: 10px; font-weight: 800; }
+        .msg { font-size: 11px; margin-top: 7px; min-height: 13px; color: #fcd34d; }
+        .footer { padding: 11px; text-align: center; border-top: 1px solid var(--border); font-size: 10.5px; color: var(--muted); }
+        .footer a { color: var(--accent-2); text-decoration: none; font-weight: 600; }
+        .footer a:hover { text-decoration: underline; }
     </style>
 </head>
 <body>
     <div class="header">
-        <h1 id="title">Scribd Download</h1>
+        <span class="ver" id="ver">v1.2.0</span>
+        <h1><span class="bolt">⚡</span><span id="title">Scribd Download</span></h1>
         <p id="subtitle">Document Downloader</p>
     </div>
     <div class="content">
         <div class="status"><span class="dot"></span><span id="status-text">System Active</span></div>
 
-        <div class="section">
-            <label class="section-title" for="url-input" id="link-title">Download from link</label>
+        <div class="card update" id="update-card">
+            <div class="card-head"><span class="icon">🔄</span><span class="label" id="update-title">Auto-update</span></div>
+            <div class="row">
+                <div>
+                    <div class="toggle-label" id="auto-label">Auto-update</div>
+                    <div class="toggle-desc" id="auto-desc">Check GitHub for new versions</div>
+                </div>
+                <label class="switch"><input type="checkbox" id="auto-update"><span class="slider"></span></label>
+            </div>
+            <div class="row">
+                <div class="update-status" id="update-status"></div>
+            </div>
+            <button class="btn ghost" id="check-btn">Check now</button>
+            <button class="btn" id="dl-btn" style="display:none">Download update</button>
+        </div>
+
+        <div class="card">
+            <div class="card-head"><span class="icon">⬇️</span><span class="label" id="link-title">Download from link</span></div>
             <input type="url" id="url-input" placeholder="https://www.scribd.com/document/..." autocomplete="off" spellcheck="false">
             <button class="btn" id="download-btn">Download</button>
             <div class="msg" id="msg"></div>
         </div>
 
-        <div class="section">
-            <label class="section-title" for="lang-select" id="lang-label">Language</label>
-            <select id="lang-select" aria-label="Language"></select>
-        </div>
-
-        <div class="section">
-            <span class="section-title" id="settings-title">Extension settings</span>
+        <div class="card">
             <div class="row">
-                <span class="toggle-label" id="paid-label">Show Paid Download button</span>
+                <div>
+                    <div class="toggle-label" id="paid-label">Show Paid Download button</div>
+                    <div class="toggle-desc" id="settings-desc">Extension settings</div>
+                </div>
                 <label class="switch"><input type="checkbox" id="show-paid"><span class="slider"></span></label>
+            </div>
+            <div class="row" style="display:block">
+                <label class="section-title" for="lang-select" id="lang-label">Language</label>
+                <select id="lang-select" aria-label="Language"></select>
             </div>
         </div>
 
-        <div class="section">
+        <div class="card">
             <span class="section-title" id="how-to">How to use?</span>
             <ul class="steps">
                 <li class="step"><span class="step-num">1</span><span id="step-1"></span></li>
@@ -83,61 +126,103 @@
     <script>
         (function () {
             var $ = function (id) { return document.getElementById(id); };
-            var tr = function (code, key) { return I18n.t(code, 'popup', key); };
+            var L = (typeof I18n !== 'undefined') ? I18n : null;
+            var t = function (code, sec, key) { return L ? L.t(code, sec, key) : key; };
+            var code = L ? L.resolve(navigator.languages || [navigator.language]) : 'en';
+            var lang = code;
             var sel = $('lang-select'), urlInput = $('url-input'), dlBtn = $('download-btn'), msg = $('msg');
-            var showPaid = $('show-paid');
+            var autoToggle = $('auto-update'), paidToggle = $('show-paid');
+            var checkBtn = $('check-btn'), dlUpdateBtn = $('dl-btn'), updStatus = $('update-status'), card = $('update-card');
 
-            function render(code) {
-                document.documentElement.lang = code;
-                document.title = tr(code, 'title');
-                ['title','subtitle','status','lang-label','link-title','settings-title','paid-label','how-to','step-1','step-2','step-3','footer-text'].forEach(function (id) {
-                    var key = id.replace(/-([a-z])/g, function (_, c) { return c.toUpperCase(); });
-                    $(id).textContent = tr(code, key);
+            function render(c) {
+                code = c;
+                document.documentElement.lang = c;
+                document.title = t(c, 'popup', 'title');
+                ['title','subtitle','status','lang-label','link-title','settings-desc','paid-label','how-to','step-1','step-2','step-3','footer-text'].forEach(function (id) {
+                    var key = id.replace(/-([a-z])/g, function (_, ch) { return ch.toUpperCase(); });
+                    $(id).textContent = t(c, 'popup', key);
                 });
-                dlBtn.textContent = tr(code, 'download_action');
-                urlInput.placeholder = tr(code, 'url_placeholder');
-                sel.value = code;
+                $('update-title').textContent = t(c, 'update', 'auto_update');
+                $('auto-label').textContent = t(c, 'update', 'auto_update');
+                $('auto-desc').textContent = t(c, 'update', 'auto_desc');
+                checkBtn.textContent = t(c, 'update', 'check');
+                dlUpdateBtn.textContent = t(c, 'update', 'download');
+                dlBtn.textContent = t(c, 'popup', 'download_action');
+                urlInput.placeholder = t(c, 'popup', 'url_placeholder');
+                sel.value = c;
+                renderUpdateState(lastUpdateState);
             }
 
-            // Dil listesi her zaman doldurulur; I18n yüklenmezse İngilizce'ye düşer.
-            var lib = (typeof I18n !== 'undefined') ? I18n : { langName: { en: 'English' }, fallback: 'en', resolve: function(){return 'en';}, t: function(_,__,k){return k;} };
-            Object.keys(lib.langName).forEach(function (code) {
-                var opt = document.createElement('option');
-                opt.value = code; opt.textContent = lib.langName[code];
-                sel.appendChild(opt);
+            var langNames = L ? L.langName : { en: 'English' };
+            Object.keys(langNames).forEach(function (c) {
+                var o = document.createElement('option'); o.value = c; o.textContent = langNames[c]; sel.appendChild(o);
             });
 
-            var storedLang = 'en', storedPaid = false;
-            chrome.storage.local.get(['language', 'showPaid'], function (r) {
-                storedLang = r.language;
-                storedPaid = !!r.showPaid;
-                showPaid.checked = storedPaid;
-                var langs = navigator.languages || [navigator.language];
-                render((typeof I18n !== 'undefined') ? I18n.resolve(langs, storedLang) : 'en');
+            var lastUpdateState = null;
+            function renderUpdateState(s) {
+                lastUpdateState = s;
+                if (!s) { updStatus.textContent = t(code, 'update', 'last') + ': —'; card.classList.remove('has-new'); dlUpdateBtn.style.display = 'none'; return; }
+                if (s.checking) { updStatus.textContent = '…'; return; }
+                if (s.error) { updStatus.textContent = t(code, 'update', 'failed') + ': ' + s.error; card.classList.remove('has-new'); dlUpdateBtn.style.display = 'none'; return; }
+                if (s.hasUpdate) {
+                    card.classList.add('has-new');
+                    updStatus.innerHTML = '<span class="pill new">' + t(code, 'update', 'available') + '</span> ' + t(code, 'update', 'newver') + ' <b>' + (s.version || s.latest) + '</b>';
+                    dlUpdateBtn.style.display = '';
+                } else {
+                    card.classList.remove('has-new');
+                    updStatus.innerHTML = '<span class="pill">' + t(code, 'update', 'uptodate') + '</span> · ' + t(code, 'update', 'current') + ' <b>' + (s.current || '') + '</b>';
+                    dlUpdateBtn.style.display = 'none';
+                }
+            }
+
+            // Version badge
+            try {
+                chrome.runtime.getManifest && (function () {
+                    var m = chrome.runtime.getManifest();
+                    if (m.version) $('ver').textContent = 'v' + m.version;
+                })();
+            } catch (e) {}
+
+            chrome.storage.local.get(['language', 'showPaid', 'autoUpdate', 'updateState'], function (r) {
+                paidToggle.checked = !!r.showPaid;
+                autoToggle.checked = r.autoUpdate !== false;
+                lastUpdateState = r.updateState || null;
+                render(L ? L.resolve(navigator.languages || [navigator.language], r.language) : 'en');
             });
 
-            sel.addEventListener('change', function () {
-                render(sel.value);
-                chrome.storage.local.set({ language: sel.value });
-            });
+            sel.addEventListener('change', function () { chrome.storage.local.set({ language: sel.value }); render(sel.value); });
+            paidToggle.addEventListener('change', function () { chrome.storage.local.set({ showPaid: paidToggle.checked }); });
+            autoToggle.addEventListener('change', function () { chrome.storage.local.set({ autoUpdate: autoToggle.checked }); });
 
-            showPaid.addEventListener('change', function () {
-                chrome.storage.local.set({ showPaid: showPaid.checked });
+            function send(action, cb) {
+                if (chrome.runtime && chrome.runtime.sendMessage) chrome.runtime.sendMessage({ action: action }, cb || function () {});
+            }
+            checkBtn.addEventListener('click', function () {
+                updStatus.textContent = '…';
+                send('update_check', function (s) { if (s) renderUpdateState(s); });
+            });
+            dlUpdateBtn.addEventListener('click', function () {
+                updStatus.textContent = t(code, 'update', 'opening');
+                send('update_download', function (r) {
+                    updStatus.textContent = (r && r.success) ? t(code, 'update', 'downloaded') : t(code, 'update', 'failed');
+                });
             });
 
             dlBtn.addEventListener('click', function () {
                 var raw = (urlInput.value || '').trim();
                 var m = raw.match(/(?:doc|document|embeds|read|book|audiobook)\/(\d+)/);
-                if (!m) { msg.textContent = tr(sel.value, 'invalid_url'); return; }
+                if (!m) { msg.textContent = t(code, 'popup', 'invalid_url'); return; }
                 var slug = raw.split('/').filter(Boolean).pop() || ('Scribd_Document_' + m[1]);
                 var docName = decodeURIComponent(slug).replace(/[_\-]+/g, ' ').trim() + '.pdf';
-                msg.textContent = tr(sel.value, 'working');
+                msg.textContent = t(code, 'popup', 'working');
                 dlBtn.disabled = true;
-                chrome.runtime.sendMessage({ action: 'open_external_downloader', docUrl: raw, docName: docName }, function () {
-                    msg.textContent = tr(sel.value, 'started');
-                    dlBtn.disabled = false;
-                    window.close();
-                });
+                if (chrome.runtime && chrome.runtime.sendMessage) {
+                    chrome.runtime.sendMessage({ action: 'open_external_downloader', docUrl: raw, docName: docName }, function () {
+                        msg.textContent = t(code, 'popup', 'started');
+                        dlBtn.disabled = false;
+                        window.close();
+                    });
+                }
             });
         })();
     </script>
