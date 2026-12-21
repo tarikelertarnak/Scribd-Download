@@ -1,108 +1,258 @@
 /**
  * Scribd Download
- * Localization Library
- * Created by Tarık Eler (https://github.com/TARIKTR1099)
+ * Localization Library — auto-detects device language, falls back to English.
+ * Developed by Tarık Eler (https://github.com/tarikelertarnak)
  */
 
 const I18n = {
-    tr: {
-        popup: {
-            title: "Scribd Download",
-            subtitle: "Döküman İndirici",
-            status: "Sistem Aktif",
-            how_to: "NASIL KULLANILIR?",
-            step1: "İndirmek istediğiniz Scribd dökümanını açın.",
-            step2: "Sayfadaki mavi 'İndir' butonu sizi panele aktaracaktır.",
-            step3: "Panelden tarama işlemini başlatıp PDF olarak kaydedin.",
-            footer: "Developed by Tarık Eler"
-        },
-        overlay: {
-            title: "⚡ Scribd Download",
-            id: "ID:",
-            file: "Dosya Adı:",
-            hq_native_btn: "Sunucudan Ayıkla",
-            hq_native_sub: "En iyi orijinal kalite",
-            hq_native_badge: "RECO",
-            hq_fit_btn: "Standart Tarama",
-            hq_fit_sub: "Ekran görüntüsü",
-            hq_fit_badge: "STANDART",
-            vec_btn: "Dışardan İndir",
-            vec_btn_sub: "Sunucu üzerinden",
-            vec_badge: "En İyi Kalite",
-            feedback_pause: "⚠️ Bekleme Modu",
-            feedback_desc: "Lütfen tarama bitene kadar bu sekmeyi aktif tutun.",
-            states: {
-                loading: "Taranıyor...",
-                saving: "Dosya Hazırlanıyor...",
-                success: "İşlem Tamamlandı!",
-                error: "Hata Oluştu: "
-            },
-            credit: "By Tarık Eler"
-        },
-        toast: {
-            init: { title: "Başlatılıyor", desc: "Bağlantı hazırlanıyor..." },
-            verify: { title: "Doğrulanıyor", desc: "Robot kontrolü bekleniyor..." },
-            verify_done: { title: "Doğrulandı", desc: "İşlem devam ediyor..." },
-            verify_manual: { title: "Eylem Gerekli", desc: "Lütfen kutucuğu işaretleyin.", help: "Doğrulama otomatik geçilemedi." },
-            wait: { title: "Bekleniyor", desc: "İndirme sırası bekleniyor..." },
-            redirect: { title: "Yönlendiriliyor", desc: "Dosya sunucusuna gidiliyor..." },
-            analyzing: { title: "Analiz Ediliyor", desc: "Döküman taranıyor..." },
-            validating: { title: "Kontrol Ediliyor", desc: "Dosya doğrulanıyor..." },
-            success: { title: "Başarılı!", desc: "Döküman başarıyla indirildi!" },
-            error_detected: { title: "Sunucu Hatası", desc: "Lütfen Standart Tarama'yı deneyin.", help: "Sunucu bu dosyayı işleyemedi." },
-            error_damaged: { title: "Dosya Hatası", desc: "Dosya bozuk olabilir.", help: "Diğer metodu deneyin." },
-            error_timeout: { title: "Zaman Aşımı", desc: "Sunucu yanıt vermedi.", help: "Sayfayı yenileyip tekrar deneyin." },
-            wait_timeout: { title: "Zaman Aşımı", desc: "Dosya hazırlanmadı.", help: "Tekrar deneyin." }
+    supported: ['en', 'tr', 'de', 'es', 'fr', 'it', 'pt', 'ru'],
+    fallback: 'en',
+
+    /**
+     * Resolve UI language: stored preference > browser language list > English.
+     * @param {string[]} navLangs e.g. navigator.languages
+     * @param {string} [stored] user's saved preference (from chrome.storage)
+     */
+    resolve: function (navLangs, stored) {
+        if (stored && this.supported.includes(stored)) return stored;
+        for (const raw of (navLangs || [])) {
+            const code = String(raw).slice(0, 2).toLowerCase();
+            if (this.supported.includes(code)) return code;
         }
+        return this.fallback;
     },
+
+    /** Safe getter: I18n.t('tr', 'toast', 'success', 'title') */
+    t: function (lang, section, key, subKey) {
+        const dict = this[lang] || this[this.fallback];
+        let node = dict && dict[section] && dict[section][key];
+        if (node === undefined && dict !== this[this.fallback]) {
+            node = this[this.fallback][section] && this[this.fallback][section][key];
+        }
+        if (node === undefined) return key;
+        if (subKey !== undefined) return node[subKey] || node;
+        return node;
+    },
+
+    langName: {
+        en: 'English', tr: 'Türkçe', de: 'Deutsch', es: 'Español',
+        fr: 'Français', it: 'Italiano', pt: 'Português', ru: 'Русский'
+    },
+
     en: {
         popup: {
-            title: "Scribd Download",
-            subtitle: "Document Downloader",
-            status: "System Active",
-            how_to: "HOW TO USE?",
-            step1: "Open the Scribd document you want to download.",
-            step2: "Click the blue 'Download' button to open the panel.",
-            step3: "Start the scan and save it as a PDF.",
-            footer: "Developed by Tarık Eler"
+            title: 'Scribd Download', subtitle: 'Document Downloader', status: 'System Active',
+            how_to: 'How to use?', step1: 'Open the Scribd document you want to download.',
+            step2: 'Click the blue "Direct Download" button next to the title.',
+            step3: 'The file is prepared and downloaded automatically.',
+            footer: 'Developed by Tarık Eler', language: 'Language'
         },
         overlay: {
-            title: "⚡ Scribd Download",
-            id: "ID:",
-            file: "File:",
-            pages: "Pages:",
-            analyzing: "Calculating...",
-            activate: "Download Mode",
-            hq_fit_btn: "Standard Scan",
-            hq_fit_sub: "Screen capture",
-            hq_fit_badge: "STANDARD",
-            vec_btn: "External Download",
-            vec_btn_sub: "Server-side",
-            vec_badge: "Best Quality",
-            feedback_pause: "⚠️ Pause Mode",
-            feedback_desc: "Please keep this tab active until the scan is finished.",
-            states: {
-                loading: "Scanning...",
-                saving: "Preparing File...",
-                success: "Process Completed!",
-                error: "Error Occurred: "
-            },
-            credit: "By Tarık Eler"
+            title: '⚡ Scribd Download', direct_btn: 'Direct Download', paid_btn: 'Paid Download'
         },
         toast: {
-            init: { title: "Initializing", desc: "Preparing link..." },
-            verify: { title: "Verifying", desc: "Waiting for robot check..." },
-            verify_done: { title: "Verified", desc: "Processing..." },
-            verify_manual: { title: "Action Required", desc: "Please check the box.", help: "Manual verification needed." },
-            wait: { title: "Waiting", desc: "Queueing download..." },
-            redirect: { title: "Redirecting", desc: "Moving to file server..." },
-            analyzing: { title: "Analyzing", desc: "Scanning document..." },
-            validating: { title: "Validating", desc: "Checking file..." },
-            success: { title: "Success!", desc: "Document downloaded successfully!" },
-            error_detected: { title: "Server Error", desc: "Please try Standard Scan mode.", help: "Server couldn't process this file." },
-            error_damaged: { title: "File Error", desc: "File might be corrupted.", help: "Try other method." },
-            error_timeout: { title: "Timeout", desc: "Server didn't respond.", help: "Refresh and try again." },
-            wait_timeout: { title: "Timeout", desc: "File not ready.", help: "Try again." }
+            init: { title: 'Initializing', desc: 'Preparing link...' },
+            verify: { title: 'Verifying', desc: 'Waiting for robot check...' },
+            verify_done: { title: 'Verified', desc: 'Processing...' },
+            verify_manual: { title: 'Action Required', desc: 'Please check the box.', help: 'Manual verification needed.' },
+            wait: { title: 'Waiting', desc: 'Queueing download...' },
+            redirect: { title: 'Redirecting', desc: 'Moving to file server...' },
+            analyzing: { title: 'Analyzing', desc: 'Scanning document...' },
+            validating: { title: 'Validating', desc: 'Checking file...' },
+            success: { title: 'Success!', desc: 'Document downloaded successfully!' },
+            error_detected: { title: 'Server Error', desc: 'The server could not process this file.', help: 'Try again later.' },
+            error_damaged: { title: 'File Error', desc: 'File might be corrupted.', help: 'Try again.' },
+            error_timeout: { title: 'Timeout', desc: 'Server did not respond.', help: 'Refresh and try again.' },
+            wait_timeout: { title: 'Timeout', desc: 'File not ready.', help: 'Try again.' }
+        }
+    },
+    tr: {
+        popup: {
+            title: 'Scribd Download', subtitle: 'Döküman İndirici', status: 'Sistem Aktif',
+            how_to: 'Nasıl kullanılır?', step1: 'İndirmek istediğiniz Scribd dökümanını açın.',
+            step2: 'Başlığın yanındaki mavi "Direkt İndir" butonuna tıklayın.',
+            step3: 'Dosya hazırlanır ve otomatik olarak indirilir.',
+            footer: 'Geliştiren: Tarık Eler', language: 'Dil'
+        },
+        overlay: {
+            title: '⚡ Scribd Download', direct_btn: 'Direkt İndir', paid_btn: 'Paralı İndir'
+        },
+        toast: {
+            init: { title: 'Başlatılıyor', desc: 'Bağlantı hazırlanıyor...' },
+            verify: { title: 'Doğrulanıyor', desc: 'Robot kontrolü bekleniyor...' },
+            verify_done: { title: 'Doğrulandı', desc: 'İşlem devam ediyor...' },
+            verify_manual: { title: 'Eylem Gerekli', desc: 'Lütfen kutucuğu işaretleyin.', help: 'Doğrulama otomatik geçilemedi.' },
+            wait: { title: 'Bekleniyor', desc: 'İndirme sırası bekleniyor...' },
+            redirect: { title: 'Yönlendiriliyor', desc: 'Dosya sunucusuna gidiliyor...' },
+            analyzing: { title: 'Analiz Ediliyor', desc: 'Döküman taranıyor...' },
+            validating: { title: 'Kontrol Ediliyor', desc: 'Dosya doğrulanıyor...' },
+            success: { title: 'Başarılı!', desc: 'Döküman başarıyla indirildi!' },
+            error_detected: { title: 'Sunucu Hatası', desc: 'Sunucu bu dosyayı işleyemedi.', help: 'Sonra tekrar deneyin.' },
+            error_damaged: { title: 'Dosya Hatası', desc: 'Dosya bozuk olabilir.', help: 'Tekrar deneyin.' },
+            error_timeout: { title: 'Zaman Aşımı', desc: 'Sunucu yanıt vermedi.', help: 'Sayfayı yenileyip tekrar deneyin.' },
+            wait_timeout: { title: 'Zaman Aşımı', desc: 'Dosya hazırlanmadı.', help: 'Tekrar deneyin.' }
+        }
+    },
+    de: {
+        popup: {
+            title: 'Scribd Download', subtitle: 'Dokument-Downloader', status: 'System aktiv',
+            how_to: 'Anleitung?', step1: 'Öffnen Sie das Scribd-Dokument, das Sie herunterladen möchten.',
+            step2: 'Klicken Sie auf die blaue Schaltfläche „Direkt herunterladen".',
+            step3: 'Die Datei wird vorbereitet und automatisch heruntergeladen.',
+            footer: 'Entwickelt von Tarık Eler', language: 'Sprache'
+        },
+        overlay: {
+            title: '⚡ Scribd Download', direct_btn: 'Direkt herunterladen', paid_btn: 'Kostenpflichtiger Download'
+        },
+        toast: {
+            init: { title: 'Wird initialisiert', desc: 'Verbindung wird vorbereitet...' },
+            verify: { title: 'Überprüfung', desc: 'Warte auf Roboter-Check...' },
+            verify_done: { title: 'Überprüft', desc: 'Verarbeitung...' },
+            verify_manual: { title: 'Aktion erforderlich', desc: 'Bitte Aktivieren Sie die Checkbox.', help: 'Manuelle Bestätigung nötig.' },
+            wait: { title: 'Warten', desc: 'Download wird eingeplant...' },
+            redirect: { title: 'Weiterleitung', desc: 'Zum Dateiserver...' },
+            analyzing: { title: 'Analyse', desc: 'Dokument wird gescannt...' },
+            validating: { title: 'Validierung', desc: 'Datei wird geprüft...' },
+            success: { title: 'Erfolg!', desc: 'Dokument erfolgreich heruntergeladen!' },
+            error_detected: { title: 'Serverfehler', desc: 'Der Server konnte die Datei nicht verarbeiten.', help: 'Später erneut versuchen.' },
+            error_damaged: { title: 'Dateifehler', desc: 'Datei möglicherweise beschädigt.', help: 'Erneut versuchen.' },
+            error_timeout: { title: 'Zeitüberschreitung', desc: 'Server antwortete nicht.', help: 'Seite neu laden und erneut versuchen.' },
+            wait_timeout: { title: 'Zeitüberschreitung', desc: 'Datei nicht bereit.', help: 'Erneut versuchen.' }
+        }
+    },
+    es: {
+        popup: {
+            title: 'Scribd Download', subtitle: 'Descargador de documentos', status: 'Sistema activo',
+            how_to: '¿Cómo usar?', step1: 'Abre el documento de Scribd que quieres descargar.',
+            step2: 'Haz clic en el botón azul "Descarga directa".',
+            step3: 'El archivo se prepara y se descarga automáticamente.',
+            footer: 'Desarrollado por Tarık Eler', language: 'Idioma'
+        },
+        overlay: {
+            title: '⚡ Scribd Download', direct_btn: 'Descarga directa', paid_btn: 'Descarga de pago'
+        },
+        toast: {
+            init: { title: 'Iniciando', desc: 'Preparando enlace...' },
+            verify: { title: 'Verificando', desc: 'Esperando la comprobación...' },
+            verify_done: { title: 'Verificado', desc: 'Procesando...' },
+            verify_manual: { title: 'Acción requerida', desc: 'Marca la casilla.', help: 'Verificación manual necesaria.' },
+            wait: { title: 'Esperando', desc: 'En cola de descarga...' },
+            redirect: { title: 'Redirigiendo', desc: 'Indo al servidor de archivos...' },
+            analyzing: { title: 'Analizando', desc: 'Escaneando documento...' },
+            validating: { title: 'Validando', desc: 'Comprobando archivo...' },
+            success: { title: '¡Éxito!', desc: '¡Documento descargado con éxito!' },
+            error_detected: { title: 'Error del servidor', desc: 'El servidor no pudo procesar el archivo.', help: 'Inténtalo más tarde.' },
+            error_damaged: { title: 'Error de archivo', desc: 'El archivo puede estar dañado.', help: 'Inténtalo de nuevo.' },
+            error_timeout: { title: 'Tiempo agotado', desc: 'El servidor no respondió.', help: 'Actualiza e inténtalo de nuevo.' },
+            wait_timeout: { title: 'Tiempo agotado', desc: 'Archivo no listo.', help: 'Inténtalo de nuevo.' }
+        }
+    },
+    fr: {
+        popup: {
+            title: 'Scribd Download', subtitle: 'Téléchargeur de documents', status: 'Système actif',
+            how_to: 'Mode d\'emploi ?', step1: 'Ouvrez le document Scribd à télécharger.',
+            step2: 'Cliquez sur le bouton bleu « Téléchargement direct ».',
+            step3: 'Le fichier est préparé puis téléchargé automatiquement.',
+            footer: 'Développé par Tarık Eler', language: 'Langue'
+        },
+        overlay: {
+            title: '⚡ Scribd Download', direct_btn: 'Téléchargement direct', paid_btn: 'Téléchargement payant'
+        },
+        toast: {
+            init: { title: 'Initialisation', desc: 'Préparation du lien...' },
+            verify: { title: 'Vérification', desc: 'En attente de la vérification...' },
+            verify_done: { title: 'Vérifié', desc: 'Traitement...' },
+            verify_manual: { title: 'Action requise', desc: 'Cochez la case.', help: 'Vérification manuelle nécessaire.' },
+            wait: { title: 'Attente', desc: 'Mise en file de téléchargement...' },
+            redirect: { title: 'Redirection', desc: 'Vers le serveur de fichiers...' },
+            analyzing: { title: 'Analyse', desc: 'Scan du document...' },
+            validating: { title: 'Validation', desc: 'Vérification du fichier...' },
+            success: { title: 'Succès !', desc: 'Document téléchargé avec succès !' },
+            error_detected: { title: 'Erreur serveur', desc: 'Le serveur n\'a pas pu traiter ce fichier.', help: 'Réessayez plus tard.' },
+            error_damaged: { title: 'Erreur de fichier', desc: 'Fichier possiblement corrompu.', help: 'Réessayez.' },
+            error_timeout: { title: 'Expiration', desc: 'Le serveur n\'a pas répondu.', help: 'Rafraîchissez la page et réessayez.' },
+            wait_timeout: { title: 'Expiration', desc: 'Fichier pas prêt.', help: 'Réessayez.' }
+        }
+    },
+    it: {
+        popup: {
+            title: 'Scribd Download', subtitle: 'Downloader di documenti', status: 'Sistema attivo',
+            how_to: 'Come si usa?', step1: 'Apri il documento Scribd che vuoi scaricare.',
+            step2: 'Clicca il pulsante blu "Download diretto".',
+            step3: 'Il file viene preparato e scaricato automaticamente.',
+            footer: 'Sviluppato da Tarık Eler', language: 'Lingua'
+        },
+        overlay: {
+            title: '⚡ Scribd Download', direct_btn: 'Download diretto', paid_btn: 'Download a pagamento'
+        },
+        toast: {
+            init: { title: 'Avvio', desc: 'Preparazione del link...' },
+            verify: { title: 'Verifica', desc: 'In attesa del controllo...' },
+            verify_done: { title: 'Verificato', desc: 'Elaborazione...' },
+            verify_manual: { title: 'Azione richiesta', desc: 'Spunta la casella.', help: 'Verifica manuale necessaria.' },
+            wait: { title: 'Attesa', desc: 'Accodamento download...' },
+            redirect: { title: 'Reindirizzamento', desc: 'Verso il server file...' },
+            analyzing: { title: 'Analisi', desc: 'Scansione del documento...' },
+            validating: { title: 'Convalida', desc: 'Controllo del file...' },
+            success: { title: 'Successo!', desc: 'Documento scaricato con successo!' },
+            error_detected: { title: 'Errore del server', desc: 'Il server non ha potuto elaborare il file.', help: 'Riprova più tardi.' },
+            error_damaged: { title: 'Errore file', desc: 'File forse corrotto.', help: 'Riprova.' },
+            error_timeout: { title: 'Timeout', desc: 'Il server non ha risposto.', help: 'Aggiorna la pagina e riprova.' },
+            wait_timeout: { title: 'Timeout', desc: 'File non pronto.', help: 'Riprova.' }
+        }
+    },
+    pt: {
+        popup: {
+            title: 'Scribd Download', subtitle: 'Baixador de documentos', status: 'Sistema ativo',
+            how_to: 'Como usar?', step1: 'Abra o documento do Scribd que deseja baixar.',
+            step2: 'Clique no botão azul "Download direto".',
+            step3: 'O arquivo é preparado e baixado automaticamente.',
+            footer: 'Desenvolvido por Tarık Eler', language: 'Idioma'
+        },
+        overlay: {
+            title: '⚡ Scribd Download', direct_btn: 'Download direto', paid_btn: 'Download pago'
+        },
+        toast: {
+            init: { title: 'Inicializando', desc: 'Preparando link...' },
+            verify: { title: 'Verificando', desc: 'Aguardando verificação...' },
+            verify_done: { title: 'Verificado', desc: 'Processando...' },
+            verify_manual: { title: 'Ação necessária', desc: 'Marque a caixa.', help: 'Verificação manual necessária.' },
+            wait: { title: 'Aguardando', desc: 'Na fila de download...' },
+            redirect: { title: 'Redirecionando', desc: 'Indo para o servidor de arquivos...' },
+            analyzing: { title: 'Analisando', desc: 'Escaneando documento...' },
+            validating: { title: 'Validando', desc: 'Verificando arquivo...' },
+            success: { title: 'Sucesso!', desc: 'Documento baixado com sucesso!' },
+            error_detected: { title: 'Erro do servidor', desc: 'O servidor não conseguiu processar o arquivo.', help: 'Tente novamente mais tarde.' },
+            error_damaged: { title: 'Erro de arquivo', desc: 'Arquivo pode estar corrompido.', help: 'Tente novamente.' },
+            error_timeout: { title: 'Tempo esgotado', desc: 'O servidor não respondeu.', help: 'Atualize a página e tente novamente.' },
+            wait_timeout: { title: 'Tempo esgotado', desc: 'Arquivo não pronto.', help: 'Tente novamente.' }
+        }
+    },
+    ru: {
+        popup: {
+            title: 'Scribd Download', subtitle: 'Загрузчик документов', status: 'Система активна',
+            how_to: 'Как пользоваться?', step1: 'Откройте документ Scribd, который хотите скачать.',
+            step2: 'Нажмите синюю кнопку «Скачать напрямую».',
+            step3: 'Файл подготовится и скачается автоматически.',
+            footer: 'Разработал Tarık Eler', language: 'Язык'
+        },
+        overlay: {
+            title: '⚡ Scribd Download', direct_btn: 'Скачать напрямую', paid_btn: 'Платное скачивание'
+        },
+        toast: {
+            init: { title: 'Инициализация', desc: 'Подготовка ссылки...' },
+            verify: { title: 'Проверка', desc: 'Ожидание проверки...' },
+            verify_done: { title: 'Проверено', desc: 'Обработка...' },
+            verify_manual: { title: 'Нужно действие', desc: 'Отметьте галочку.', help: 'Требуется ручная проверка.' },
+            wait: { title: 'Ожидание', desc: 'Файл в очереди загрузки...' },
+            redirect: { title: 'Перенаправление', desc: 'К файловому серверу...' },
+            analyzing: { title: 'Анализ', desc: 'Сканирование документа...' },
+            validating: { title: 'Проверка файла', desc: 'Проверка файла...' },
+            success: { title: 'Готово!', desc: 'Документ успешно скачан!' },
+            error_detected: { title: 'Ошибка сервера', desc: 'Сервер не смог обработать файл.', help: 'Попробуйте позже.' },
+            error_damaged: { title: 'Ошибка файла', desc: 'Файл может быть повреждён.', help: 'Попробуйте снова.' },
+            error_timeout: { title: 'Тайм-аут', desc: 'Сервер не ответил.', help: 'Обновите страницу и попробуйте снова.' },
+            wait_timeout: { title: 'Тайм-аут', desc: 'Файл не готов.', help: 'Попробуйте снова.' }
         }
     }
 };
@@ -110,5 +260,3 @@ const I18n = {
 if (typeof self !== 'undefined') { self.I18n = I18n; }
 if (typeof window !== 'undefined') { window.I18n = I18n; }
 if (typeof module !== 'undefined' && module.exports) { module.exports = I18n; }
-
-// pair-extraordinaire collaboration marker

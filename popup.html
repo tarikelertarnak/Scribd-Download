@@ -1,22 +1,27 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <title>Scribd Download</title>
     <style>
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; width: 300px; padding: 0; margin: 0; background: #0f172a; color: white; }
-        .header { background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); padding: 20px; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
-        .header h1 { margin: 0; font-size: 24px; font-weight: 800; }
-        .header p { margin: 5px 0 0; font-size: 12px; opacity: 0.8; }
-        .content { padding: 20px; }
-        .status { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.05); padding: 10px; border-radius: 8px; margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.1); }
-        .dot { width: 10px; height: 10px; background: #22c55e; border-radius: 50%; box-shadow: 0 0 8px #22c55e; }
-        .section-title { font-size: 14px; font-weight: 700; color: #60a5fa; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 0.5px; }
+        :root { color-scheme: dark; --bg:#0f172a; --card:#16213d; --accent:#3b82f6; --text:#f8fafc; --muted:#94a3b8; }
+        * { box-sizing: border-box; }
+        body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; width: 320px; margin: 0; background: var(--bg); color: var(--text); }
+        .header { background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); padding: 22px 20px 18px; text-align: center; box-shadow: 0 4px 16px rgba(0,0,0,.35); }
+        .header h1 { margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -.02em; }
+        .header p { margin: 6px 0 0; font-size: 12px; opacity: .85; }
+        .content { padding: 18px 20px; }
+        .status { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,.05); padding: 11px 13px; border-radius: 10px; margin-bottom: 18px; border: 1px solid rgba(255,255,255,.08); font-size: 13px; }
+        .dot { width: 9px; height: 9px; background: #22c55e; border-radius: 50%; box-shadow: 0 0 9px #22c55e; flex: none; }
+        .lang-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 18px; }
+        .section-title { font-size: 12px; font-weight: 700; color: #60a5fa; text-transform: uppercase; letter-spacing: .06em; }
+        select { background: var(--card); color: var(--text); border: 1px solid rgba(255,255,255,.12); border-radius: 8px; padding: 6px 9px; font-size: 12px; outline: none; cursor: pointer; }
+        select:focus { border-color: var(--accent); }
         .steps { margin: 0; padding: 0; list-style: none; }
-        .step { margin-bottom: 12px; font-size: 13px; line-height: 1.5; display: flex; gap: 10px; }
-        .step-num { color: #3b82f6; font-weight: 800; }
-        .footer { padding: 15px; text-align: center; border-top: 1px solid rgba(255,255,255,0.1); font-size: 11px; opacity: 0.5; }
-        .footer a { color: white; text-decoration: none; font-weight: 600; }
+        .step { margin-bottom: 12px; font-size: 12.5px; line-height: 1.5; display: flex; gap: 10px; color: #dbe3ef; }
+        .step-num { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; flex: none; background: rgba(59,130,246,.18); color: #60a5fa; border-radius: 50%; font-size: 11px; font-weight: 800; }
+        .footer { padding: 13px; text-align: center; border-top: 1px solid rgba(255,255,255,.08); font-size: 11px; color: var(--muted); }
+        .footer a { color: #60a5fa; text-decoration: none; font-weight: 600; }
         .footer a:hover { text-decoration: underline; }
     </style>
 </head>
@@ -26,38 +31,62 @@
         <p id="subtitle">Document Downloader</p>
     </div>
     <div class="content">
-        <div class="status">
-            <div class="dot"></div>
-            <span id="status-text">System Active</span>
+        <div class="status"><span class="dot"></span><span id="status-text">System Active</span></div>
+        <div class="lang-row">
+            <label class="section-title" for="lang-select" id="lang-label">Language</label>
+            <select id="lang-select" aria-label="Language"></select>
         </div>
         <div class="section-title" id="how-to">How to use?</div>
         <ul class="steps">
-            <li class="step"><span class="step-num">1</span> <span id="step-1">Open any Scribd document.</span></li>
-            <li class="step"><span class="step-num">2</span> <span id="step-2">Click the blue 'Download' button.</span></li>
-            <li class="step"><span class="step-num">3</span> <span id="step-3">Start the scan and save it.</span></li>
+            <li class="step"><span class="step-num">1</span><span id="step-1">Open a Scribd document.</span></li>
+            <li class="step"><span class="step-num">2</span><span id="step-2">Click the blue Direct Download button.</span></li>
+            <li class="step"><span class="step-num">3</span><span id="step-3">The file is downloaded automatically.</span></li>
         </ul>
     </div>
     <div class="footer">
         <span id="footer-text">Developed by Tarık Eler</span><br>
-        <a href="https://github.com/TARIKTR1099" target="_blank">github.com/TARIKTR1099</a>
+        <a href="https://github.com/tarikelertarnak/Scribd-Download" target="_blank" rel="noopener">GitHub · Scribd-Download</a>
     </div>
     <script src="libs/i18n.js"></script>
     <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const browserLang = navigator.language.slice(0, 2);
-            const lang = (browserLang === 'tr') ? 'tr' : 'en';
-            const T = I18n[lang].popup;
-            
-            document.title = T.title;
-            document.getElementById('title').innerText = T.title;
-            document.getElementById('subtitle').innerText = T.subtitle;
-            document.getElementById('status-text').innerText = T.status;
-            document.getElementById('how-to').innerText = T.how_to;
-            document.getElementById('step-1').innerText = T.step1;
-            document.getElementById('step-2').innerText = T.step2;
-            document.getElementById('step-3').innerText = T.step3;
-            document.getElementById('footer-text').innerText = T.footer;
-        });
+        (function () {
+            var sel = document.getElementById('lang-select');
+            var lang = I18n.fallback;
+
+            function render(code) {
+                lang = code;
+                var T = I18n[code] || I18n[I18n.fallback];
+                var P = T.popup;
+                document.documentElement.lang = code;
+                document.title = P.title;
+                document.getElementById('title').textContent = P.title;
+                document.getElementById('subtitle').textContent = P.subtitle;
+                document.getElementById('status-text').textContent = P.status;
+                document.getElementById('lang-label').textContent = P.language;
+                document.getElementById('how-to').textContent = P.how_to;
+                document.getElementById('step-1').textContent = P.step1;
+                document.getElementById('step-2').textContent = P.step2;
+                document.getElementById('step-3').textContent = P.step3;
+                document.getElementById('footer-text').textContent = P.footer;
+                sel.value = code;
+            }
+
+            Object.keys(I18n.langName).forEach(function (code) {
+                var opt = document.createElement('option');
+                opt.value = code;
+                opt.textContent = I18n.langName[code];
+                sel.appendChild(opt);
+            });
+
+            sel.addEventListener('change', function () {
+                render(sel.value);
+                if (chrome && chrome.storage) chrome.storage.local.set({ language: sel.value });
+            });
+
+            chrome.storage.local.get(['language'], function (result) {
+                render(I18n.resolve(navigator.languages || [navigator.language], result.language));
+            });
+        })();
     </script>
 </body>
 </html>
