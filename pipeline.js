@@ -53,7 +53,7 @@
   }
 
   // ---------- Sağ altta yuvarlak geri-dön ikonu ----------
-  // ponytail v2.1.5: KÖK DÖNÜŞ — küçültme/geri-açma yolunda location.reload() YOK.
+  // ponytail v2.1.6: KÖK DÖNÜŞ — pipeline'da location.reload() HİÇ YOK.
   // Yenileme döngüsünün sebebi buydu: "orijinal siteyi göster" ayarı sayfayı yeniler,
   // pipeline baştan başlar, Aşama 3'e takılıp tekrar yeniler. Şimdi sadece DOM gizle/göster.
   function showFloating(onRestore) {
@@ -104,17 +104,8 @@
     const root = document.getElementById('sdl-pipeline-root');
     if (root) root.style.display = 'flex';
   }
-  // ponytail: BOOT sırasında showOriginal açıksa eski davranış (ayarı kapatıp yenile)
-  // korunur — bu, kullanıcı bilinçli "orijinal siteyi göster" seçtiği tek durum.
-  function showFloatingOriginal() {
-    showFloating(() => {
-      try {
-        chrome.storage.local.set({ showOriginal: false, pipelineEnabled: true }, () => {
-          try { location.reload(); } catch (e) {}
-        });
-      } catch (e) { try { location.reload(); } catch (e2) {} }
-    });
-  }
+  // ponytail v2.1.6: "orijinal siteyi göster"AYARI TAMAMEN KALDIRILDI — reload'un
+  // SON kaynağıydı. Küçült/geri-aç zaten aynı sayfada çalışır; hiç yenileme yok.
 
   function install() {
     // ponytail: /vdoc sayacını atla — client-side 5-10 sn timer'ı 60 ms'a indir.
@@ -483,14 +474,13 @@
 
   // Tüm tanımlar hazır olduktan sonra storage oku (TDZ güvenli).
   try {
-    chrome.storage.local.get(['automationState', 'pipelineEnabled', 'showOriginal', 'language', 'downloadFormat', 'autoClose'], (r) => {
+    chrome.storage.local.get(['automationState', 'pipelineEnabled', 'language', 'downloadFormat', 'autoClose'], (r) => {
       if (r.pipelineEnabled === false) return;                 // master kapalı: hiç dokunma
       if (r.language && typeof I18n !== 'undefined' && I18n.supported.indexOf(r.language) > -1) {
         lang = r.language;                                     // kullanıcı popup'tan seçtiği dil
       }
       state.format = r.downloadFormat || 'pdf';
       state.autoClose = r.autoClose !== false;                 // varsayılan açık
-      if (r.showOriginal === true) { showFloatingOriginal(); return; } // orijinal site + geri-dön ikonu
       const s = r.automationState || {};
       state.docUrl = s.docUrl || '';
       state.docName = s.docName || 'Scribd_Document.pdf';

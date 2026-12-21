@@ -46,10 +46,8 @@ const I18n = {
             step2: 'Click the blue "Download" button, or press Download in this popup.',
             step3: 'The file is prepared and downloaded automatically.',
             footer: 'Developed by Tarık Eler', language: 'Language',
-            settings: 'Extension settings', show_paid: 'Show Paid Download button',
+            settings: 'Extension settings',
             enable: 'Enable extension', enable_desc: 'Turn off to stop downloads',
-            paid_desc: 'Show paid download option',
-            show_original: 'Show original sites', original_desc: 'Do not hide intermediate pages',
             auto_close: 'Auto-close tab', auto_close_desc: 'Close tab when download finishes',
             device_lang: "Device language",
             link_download: 'Download from link', url_placeholder: 'https://www.scribd.com/document/...',
@@ -57,7 +55,7 @@ const I18n = {
             working: 'Preparing download...', started: 'Download started!'
         },
         overlay: {
-            title: '⚡ Scribd Download', direct_btn: 'Download', paid_btn: 'Paid Download'
+            title: '⚡ Scribd Download', direct_btn: 'Download'
         },
         pipeline: {
             preparing: 'Preparing PDF · please wait',
@@ -110,10 +108,8 @@ const I18n = {
             step2: 'Mavi "İndir" butonuna tıklayın ya da popup içinden İndir\'e basın.',
             step3: 'Dosya hazırlanır ve otomatik olarak indirilir.',
             footer: 'Geliştiren: Tarık Eler', language: 'Dil',
-            settings: 'Eklenti ayarları', show_paid: 'Paralı İndir butonunu göster',
+            settings: 'Eklenti ayarları',
             enable: 'Eklentiyi aç / kapat', enable_desc: 'Kapalıyken indirme yapılmaz',
-            paid_desc: 'Paralı indirme seçeneğini göster',
-            show_original: 'Orijinal siteyi göster', original_desc: 'Ara sayfaları gizleme',
             auto_close: 'Otomatik sayfa kapatma', auto_close_desc: 'İndirme bitince sekmeyi kapat',
             device_lang: "Cihaz dili",
             link_download: 'Linkten indir', url_placeholder: 'https://www.scribd.com/document/...',
@@ -121,7 +117,7 @@ const I18n = {
             working: 'İndirme hazırlanıyor...', started: 'İndirme başladı!'
         },
         overlay: {
-            title: '⚡ Scribd Download', direct_btn: 'İndir', paid_btn: 'Paralı İndir'
+            title: '⚡ Scribd Download', direct_btn: 'İndir'
         },
         pipeline: {
             preparing: 'PDF hazırlanıyor · lütfen bekleyin',
@@ -174,10 +170,8 @@ const I18n = {
             step2: 'Klicken Sie auf die blaue Schaltfläche „Direkt herunterladen".',
             step3: 'Die Datei wird vorbereitet und automatisch heruntergeladen.',
             footer: 'Entwickelt von Tarık Eler', language: 'Sprache',
-            settings: 'Eklenti ayarları', show_paid: 'Bezahlten Download anzeigen',
+            settings: 'Eklenti ayarları',
             enable: 'Erweiterung aktivieren', enable_desc: 'Aus = keine Downloads',
-            paid_desc: 'Bezahlte Download-Option anzeigen',
-            show_original: 'Originalseiten anzeigen', original_desc: 'Zwischenseiten nicht verbergen',
             auto_close: 'Tab automatisch schließen', auto_close_desc: 'Tab nach Download schließen',
             device_lang: "Gerätesprache",
             link_download: 'Von Link herunterladen', url_placeholder: 'https://www.scribd.com/document/...',
@@ -185,7 +179,7 @@ const I18n = {
             working: 'Download wird vorbereitet...', started: 'Download gestartet!'
         },
         overlay: {
-            title: '⚡ Scribd Download', direct_btn: 'Direkt herunterladen', paid_btn: 'Kostenpflichtiger Download'
+            title: '⚡ Scribd Download', direct_btn: 'Direkt herunterladen'
         },
         pipeline: {
             preparing: 'PDF wird vorbereitet · bitte warten',
@@ -238,10 +232,8 @@ const I18n = {
             step2: 'Haz clic en el botón azul "Descarga directa".',
             step3: 'El archivo se prepara y se descarga automáticamente.',
             footer: 'Desarrollado por Tarık Eler', language: 'Idioma',
-            settings: 'Configuración de la extensión', show_paid: 'Mostrar botón de pago',
+            settings: 'Configuración de la extensión',
             enable: 'Activar extensión', enable_desc: 'Apagada = sin descargas',
-            paid_desc: 'Mostrar opción de descarga de pago',
-            show_original: 'Mostrar sitios originales', original_desc: 'No ocultar páginas intermedias',
             auto_close: 'Cerrar pestaña automáticamente', auto_close_desc: 'Cerrar al terminar la descarga',
             device_lang: "Idioma del dispositivo",
             link_download: 'Descargar desde enlace', url_placeholder: 'https://www.scribd.com/document/...',
@@ -249,7 +241,7 @@ const I18n = {
             working: 'Preparando descarga...', started: '¡Descarga iniciada!'
         },
         overlay: {
-            title: '⚡ Scribd Download', direct_btn: 'Descarga directa', paid_btn: 'Descarga de pago'
+            title: '⚡ Scribd Download', direct_btn: 'Descarga directa'
         },
         pipeline: {
             preparing: 'Preparando PDF · espere por favor',
@@ -302,10 +294,8 @@ const I18n = {
             step2: 'Cliquez sur le bouton bleu « Téléchargement direct ».',
             step3: 'Le fichier est préparé puis téléchargé automatiquement.',
             footer: 'Développé par Tarık Eler', language: 'Langue',
-            settings: 'Paramètres de l\'extension', show_paid: 'Afficher le bouton payant',
+            settings: 'Paramètres de l\'extension',
             enable: 'Activer l\'extension', enable_desc: 'Désactivée = aucun téléchargement',
-            paid_desc: 'Afficher l\'option de téléchargement payant',
-            show_original: 'Afficher les sites d\'origine', original_desc: 'Ne pas masquer les pages intermédiaires',
             auto_close: 'Fermer l’onglet automatiquement', auto_close_desc: 'Fermer après le téléchargement',
             device_lang: "Langue de l'appareil",
             link_download: 'Télécharger depuis le lien', url_placeholder: 'https://www.scribd.com/document/...',
@@ -313,7 +303,7 @@ const I18n = {
             working: 'Préparation du téléchargement...', started: 'Téléchargement démarré !'
         },
         overlay: {
-            title: '⚡ Scribd Download', direct_btn: 'Téléchargement direct', paid_btn: 'Téléchargement payant'
+            title: '⚡ Scribd Download', direct_btn: 'Téléchargement direct'
         },
         pipeline: {
             preparing: 'Préparation du PDF · veuillez patienter',
@@ -366,10 +356,8 @@ const I18n = {
             step2: 'Clicca il pulsante blu "Download diretto".',
             step3: 'Il file viene preparato e scaricato automaticamente.',
             footer: 'Sviluppato da Tarık Eler', language: 'Lingua',
-            settings: 'Impostazioni estensione', show_paid: 'Mostra pulsante a pagamento',
+            settings: 'Impostazioni estensione',
             enable: 'Attiva estensione', enable_desc: 'Disattivata = nessun download',
-            paid_desc: 'Mostra opzione download a pagamento',
-            show_original: 'Mostra siti originali', original_desc: 'Non nascondere pagine intermedie',
             auto_close: 'Chiudi scheda automaticamente', auto_close_desc: 'Chiudi al termine del download',
             device_lang: "Lingua del dispositivo",
             link_download: 'Scarica da link', url_placeholder: 'https://www.scribd.com/document/...',
@@ -377,7 +365,7 @@ const I18n = {
             working: 'Preparazione download...', started: 'Download avviato!'
         },
         overlay: {
-            title: '⚡ Scribd Download', direct_btn: 'Download diretto', paid_btn: 'Download a pagamento'
+            title: '⚡ Scribd Download', direct_btn: 'Download diretto'
         },
         pipeline: {
             preparing: 'Preparazione PDF · attendere',
@@ -430,10 +418,8 @@ const I18n = {
             step2: 'Clique no botão azul "Download direto".',
             step3: 'O arquivo é preparado e baixado automaticamente.',
             footer: 'Desenvolvido por Tarık Eler', language: 'Idioma',
-            settings: 'Configurações da extensão', show_paid: 'Mostrar botão pago',
+            settings: 'Configurações da extensão',
             enable: 'Ativar extensão', enable_desc: 'Desativada = sem downloads',
-            paid_desc: 'Mostrar opção de download pago',
-            show_original: 'Mostrar sites originais', original_desc: 'Não ocultar páginas intermediárias',
             auto_close: 'Fechar guia automaticamente', auto_close_desc: 'Fechar após o download',
             device_lang: "Idioma do dispositivo",
             link_download: 'Baixar do link', url_placeholder: 'https://www.scribd.com/document/...',
@@ -441,7 +427,7 @@ const I18n = {
             working: 'Preparando download...', started: 'Download iniciado!'
         },
         overlay: {
-            title: '⚡ Scribd Download', direct_btn: 'Download direto', paid_btn: 'Download pago'
+            title: '⚡ Scribd Download', direct_btn: 'Download direto'
         },
         pipeline: {
             preparing: 'Preparando PDF · aguarde',
@@ -494,10 +480,8 @@ const I18n = {
             step2: 'Нажмите синюю кнопку «Скачать напрямую».',
             step3: 'Файл подготовится и скачается автоматически.',
             footer: 'Разработал Tarık Eler', language: 'Язык',
-            settings: 'Настройки расширения', show_paid: 'Показывать платный кнопку',
+            settings: 'Настройки расширения',
             enable: 'Включить расширение', enable_desc: 'Выключено = загрузок нет',
-            paid_desc: 'Показывать платную загрузку',
-            show_original: 'Показывать оригинальные сайты', original_desc: 'Не скрывать промежуточные страницы',
             auto_close: 'Закрывать вкладку автоматически', auto_close_desc: 'Закрывать после загрузки',
             device_lang: "Язык устройства",
             link_download: 'Скачать по ссылке', url_placeholder: 'https://www.scribd.com/document/...',
@@ -505,7 +489,7 @@ const I18n = {
             working: 'Подготовка загрузки...', started: 'Загрузка началась!'
         },
         overlay: {
-            title: '⚡ Scribd Download', direct_btn: 'Скачать напрямую', paid_btn: 'Платное скачивание'
+            title: '⚡ Scribd Download', direct_btn: 'Скачать напрямую'
         },
         pipeline: {
             preparing: 'Подготовка PDF · пожалуйста, подождите',

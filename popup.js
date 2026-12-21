@@ -8,7 +8,7 @@
     var L = (typeof I18n !== 'undefined') ? I18n : null;
     var t = function (code, sec, key) { return L ? L.t(code, sec, key) : key; };
     var sel = $('lang-select'), urlInput = $('url-input'), dlBtn = $('download-btn'), msg = $('msg');
-    var enableToggle = $('enable-plugin'), origToggle = $('show-original');
+    var enableToggle = $('enable-plugin');
     var autoToggle = $('auto-update'), checkBtn = $('check-btn'), dlUpdateBtn = $('dl-btn'), updStatus = $('update-status');
     var autoCloseToggle = $('auto-close');
     var code = 'en', lastUpdateState = null;
@@ -18,7 +18,6 @@
         title: ['popup','title'], subtitle: ['popup','subtitle'],
         'link-title': ['popup','link_download'],
         'enable-label': ['popup','enable'], 'enable-desc': ['popup','enable_desc'],
-        'orig-label': ['popup','show_original'], 'orig-desc': ['popup','original_desc'],
         'autoclose-label': ['popup','auto_close'], 'autoclose-desc': ['popup','auto_close_desc'],
         'auto-label': ['update','auto_update'], 'auto-desc': ['update','auto_desc'],
         'lang-label': ['popup','language'], 'settings-title': ['popup','settings'],
@@ -79,8 +78,7 @@
         }
     }
 
-    chrome.storage.local.get(['language', 'showOriginal', 'pipelineEnabled', 'autoUpdate', 'autoClose', 'downloadFormat', 'updateState'], function (r) {
-        origToggle.checked = !!r.showOriginal;
+    chrome.storage.local.get(['language', 'pipelineEnabled', 'autoUpdate', 'autoClose', 'downloadFormat', 'updateState'], function (r) {
         enableToggle.checked = r.pipelineEnabled !== false;
         autoToggle.checked = r.autoUpdate !== false;
         if (autoCloseToggle) autoCloseToggle.checked = r.autoClose !== false;
@@ -105,7 +103,6 @@
         else chrome.storage.local.set({ language: sel.value });
         render(sel.value === 'auto' ? device : sel.value);
     });
-    origToggle.addEventListener('change', function () { chrome.storage.local.set({ showOriginal: origToggle.checked }); });
     enableToggle.addEventListener('change', function () { chrome.storage.local.set({ pipelineEnabled: enableToggle.checked }); });
     autoToggle.addEventListener('change', function () { chrome.storage.local.set({ autoUpdate: autoToggle.checked }); });
     if (autoCloseToggle) autoCloseToggle.addEventListener('change', function () { chrome.storage.local.set({ autoClose: autoCloseToggle.checked }); });
