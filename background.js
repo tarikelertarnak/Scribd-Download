@@ -219,11 +219,11 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
                 sendResponse({ success: false, error: 'invalid file URL' });
                 return true;
             }
-            const allowed = ['pdf', 'docx', 'txt'];
-            const fmt = allowed.indexOf(request.format) > -1 ? request.format : 'pdf';
+            // ponytail v2.1.7: HER ZAMAN PDF — kaynak PDF, dönüşüm yok.
+            const fmt = 'pdf';
             let safeFilename = String(request.filename || 'Scribd_Document')
                 .replace(/[^a-z0-9\s\-_\u00C0-\u00FF\.]/gi, '').trim().replace(/\s+/g, '_');
-            safeFilename = safeFilename.replace(/\.(pdf|docx|txt|htm|html)$/i, '') + '.' + fmt;
+            safeFilename = safeFilename.replace(/\.(pdf|docx|txt|htm|html)$/i, '') + '.pdf';
             chrome.downloads.download({
                 url: url,
                 filename: safeFilename,

@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com/).
 
+## [2.1.7] - 2026-12-22
+
+### Changed
+- Format seçici (PDF/DOCX/TXT) tamamen kaldırıldı — kaynak zaten PDF, diğer seçenekler sadece uzantı değiştiriyordu (gerçek dönüşüm yoktu). Program artık **her zaman PDF** indirir; dosya adı yanında sabit `PDF` etiketi durur.
+- Küçültme tutamacı kartın üst ortasındaki çizgiden **sağ üstteki tanıdık minimize çizgisine** (`—`) taşındı; uygulama pencerelerindeki küçültme ikonu gibi.
+- Küçültünce çıkan yuvarlak yeşil ikon artık **sürüklenebilir** — ekranın herhangi bir yerine taşınabilir; sürükledikten sonra bırakmak geri açmaz, sadece tıklamak geri açar.
+
 ## [2.1.6] - 2026-12-22
 
 ### Fixed

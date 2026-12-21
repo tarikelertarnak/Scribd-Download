@@ -78,7 +78,7 @@
         }
     }
 
-    chrome.storage.local.get(['language', 'pipelineEnabled', 'autoUpdate', 'autoClose', 'downloadFormat', 'updateState'], function (r) {
+    chrome.storage.local.get(['language', 'pipelineEnabled', 'autoUpdate', 'autoClose', 'updateState'], function (r) {
         enableToggle.checked = r.pipelineEnabled !== false;
         autoToggle.checked = r.autoUpdate !== false;
         if (autoCloseToggle) autoCloseToggle.checked = r.autoClose !== false;

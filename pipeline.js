@@ -61,7 +61,11 @@
     if (host) { host.remove(); }
     host = document.createElement('div');
     host.id = 'sdl-floating-root';
-    host.style.cssText = 'position:fixed;right:22px;bottom:22px;z-index:2147483647;';
+    // ponytail v2.1.7: yuvarlak ikon artık SÜRÜKLENEBİLİR — konum right/bottom
+    // değişkenlerini pointer hareketiyle güncelliyoruz; tıklama hâlâ geri açar.
+    let right = 22, bottom = 22;
+    const place = () => { host.style.cssText = 'position:fixed;right:' + right + 'px;bottom:' + bottom + 'px;z-index:2147483647;'; };
+    place();
     const shadow = host.attachShadow({ mode: 'open' });
     const style = document.createElement('style');
     style.textContent = `
@@ -84,7 +88,29 @@
     const tip = document.createElement('div');
     tip.className = 'tip';
     tip.textContent = t('floating');
+    let dragged = false;
+    btn.addEventListener('pointerdown', (ev) => {
+      if (ev.isPrimary === false) return;
+      dragged = false;
+      const sx = ev.clientX, sy = ev.clientY, sr = right, sb = bottom;
+      const move = (e2) => {
+        const dx = e2.clientX - sx, dy = e2.clientY - sy;
+        if (Math.abs(dx) > 6 || Math.abs(dy) > 6) {
+          dragged = true;
+          right = Math.max(4, Math.min(window.innerWidth - 60, sr - dx));
+          bottom = Math.max(4, Math.min(window.innerHeight - 60, sb - dy));
+          place();
+        }
+      };
+      const up = () => {
+        window.removeEventListener('pointermove', move);
+        window.removeEventListener('pointerup', up);
+      };
+      window.addEventListener('pointermove', move);
+      window.addEventListener('pointerup', up);
+    });
     btn.addEventListener('click', () => {
+      if (dragged) { dragged = false; return; }   // sürükleme sonrası tıklama geri açmasın
       btn.disabled = true;
       host.remove();
       if (typeof onRestore === 'function') onRestore();
@@ -149,19 +175,20 @@
       .sdl-step.on .sdl-num,.sdl-step.done .sdl-num{background:${C.green}}
       .sdl-bar{height:5px;background:#334155;border-radius:4px;overflow:hidden;margin-bottom:8px}
       .sdl-bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,${C.green},#34d399);transition:width .4s}
-      /* ponytail v2.1.6: tutamaç = KARTIN ÜSTÜNDE ince yatay çizgi (hr gibi), yazı yok.
-         Tıkla veya sürükle = küçült; ipucu sadece title/aria-label'da. */
-      .sdl-grip{height:3px;width:46px;background:rgba(255,255,255,.22);border-radius:2px;margin:0 auto 20px;cursor:grab;user-select:none;transition:background .15s,width .15s}
-      .sdl-grip:hover{background:rgba(255,255,255,.5);width:58px}
-      .sdl-grip:active{cursor:grabbing}
+      /* ponytail v2.1.7: tutamaç = KARTIN SAĞ ÜSTÜNDE tanıdık minimize çizgisi (—).
+         Uygulama pencerelerindeki "küçült" ikonu gibi; tıkla/sürükle = küçült. */
+      .sdl-grip{position:absolute;top:10px;right:12px;width:22px;height:22px;display:flex;align-items:center;justify-content:center;border-radius:6px;cursor:pointer;user-select:none;transition:background .15s}
+      .sdl-grip::after{content:'';display:block;width:11px;height:1.5px;background:rgba(255,255,255,.55);border-radius:1px;transition:background .15s}
+      .sdl-grip:hover{background:rgba(255,255,255,.1)}
+      .sdl-grip:hover::after{background:#fff}
+      .sdl-card{position:relative}
       .sdl-note{font-size:11px;color:#64748b;text-align:center}
       .sdl-spin{width:26px;height:26px;border:3px solid rgba(255,255,255,.12);border-top-color:${C.green};border-radius:50%;animation:sdl-spin .8s linear infinite;margin:0 auto 16px}
       @keyframes sdl-spin{to{transform:rotate(360deg)}}
       .sdl-name-row{display:flex;gap:8px;margin:10px 0}
       .sdl-fname{flex:1;min-width:0;background:#0b1220;color:#f8fafc;border:1px solid rgba(255,255,255,.12);border-radius:9px;padding:10px 12px;font-size:12.5px;outline:none}
       .sdl-fname:focus{border-color:${C.green}}
-      .sdl-fmt{width:88px;flex:none;background:#0b1220;color:#f8fafc;border:1px solid rgba(255,255,255,.12);border-radius:9px;padding:10px 8px;font-size:12.5px;font-weight:700;outline:none;cursor:pointer}
-      .sdl-fmt:focus{border-color:${C.green}}
+      .sdl-fmt-static{width:52px;flex:none;display:flex;align-items:center;justify-content:center;background:#1b2743;color:#86efac;border:1px solid rgba(9,134,71,.4);border-radius:9px;padding:10px 8px;font-size:12.5px;font-weight:800;letter-spacing:.03em}
       .sdl-progress{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;color:#86efac;font-size:12.5px;font-weight:600}
       .sdl-dot{width:9px;height:9px;border-radius:50%;background:#34d399;animation:sdl-pulse .8s ease-in-out infinite}
       @keyframes sdl-pulse{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
@@ -196,16 +223,13 @@
 
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-  // ponytail: desteklenen formatlar. Kaynak PDF; DOCX/TXT için dönüşüm yok — sadece
-  // dosya uzantısı/filename değişir (tarayıcı tarafında gerçek dönüşüm API'si yok).
-  const FORMATS = ['pdf', 'docx', 'txt'];
-
+  // ponytail v2.1.7: FORMAT KALDIRILDI — kaynak zaten PDF, DOCX/TXT sadece uzantı
+  // değiştiriyordu (gerçek dönüşüm yok). Artık program HER ZAMAN PDF indirir.
   function showDialog(pdfUrl, suggestedName) {
     const root = overlay();
     const card = root.querySelector('.sdl-card');
     const clean = String(suggestedName || state.docName || 'Scribd_Document')
       .replace(/\.(pdf|docx|txt|htm|html)$/i, '').replace(/[_\-]+/g, ' ').trim();
-    const savedFmt = (state.format && FORMATS.indexOf(state.format) > -1) ? state.format : 'pdf';
     card.innerHTML = `
       <div class="sdl-grip" id="sdl-grip" role="button" tabindex="0" aria-label="${esc(t('minimize'))}" title="${esc(t('minimize'))}"></div>
       <div class="sdl-logo">${C.icon} Scribd Download</div>
@@ -213,19 +237,13 @@
       <div class="sdl-sub">${esc(t('dl_sub'))}</div>
       <div class="sdl-name-row">
         <input class="sdl-fname" id="sdl-fname" type="text" value="${esc(clean)}" spellcheck="false" autocomplete="off" aria-label="${esc(t('dl_title'))}">
-        <select class="sdl-fmt" id="sdl-format" aria-label="${esc(t('format_label'))}">
-          ${FORMATS.map(f => `<option value="${f}"${f === savedFmt ? ' selected' : ''}>${f.toUpperCase()}</option>`).join('')}
-        </select>
+        <span class="sdl-fmt-static">PDF</span>
       </div>
       <button class="sdl-act" id="sdl-go">${C.icon} ${esc(t('dl_action'))}</button>
       <button class="sdl-act gray" id="sdl-cancel">${esc(t('cancel'))}</button>
       <div class="sdl-progress" id="sdl-progress" style="display:none"><span class="sdl-dot"></span>${esc(t('downloading'))}</div>
       <div class="sdl-err" id="sdl-err"></div>`;
     const input = card.querySelector('#sdl-fname');
-    const fmt = card.querySelector('#sdl-format');
-    if (fmt) fmt.addEventListener('change', () => {
-      try { chrome.storage.local.set({ downloadFormat: fmt.value }); } catch (e) {}
-    });
     // ponytail: seçim yok — bazı siteler select() sonrası ilk tuşu selection sandığı için
     // yazıyor gibi görünüp değişmiyordu. Imleci sona koy, odağı birkaç kez yeniden kur.
     input.readOnly = false; input.disabled = false;
@@ -260,11 +278,11 @@
       // ponytail: her basışta anında geri bildirim — kullanıcı "bastım mı?" diye beklemesin.
       const prog = card.querySelector('#sdl-progress');
       if (prog) prog.style.display = 'flex';
-      const ext = (fmt && FORMATS.indexOf(fmt.value) > -1) ? fmt.value : 'pdf';
+      const ext = 'pdf';
       const base = (input.value || '').trim().replace(/[\\/:*?"<>|]/g, '')
         .replace(/\.(pdf|docx|txt|htm|html)$/i, '') || 'Scribd_Document';
-      const filename = base + '.' + ext;
-      chrome.runtime.sendMessage({ action: 'download_pdf', url: pdfUrl, filename: filename, format: ext }, (r) => {
+      const filename = base + '.pdf';
+      chrome.runtime.sendMessage({ action: 'download_pdf', url: pdfUrl, filename: filename, format: 'pdf' }, (r) => {
         const err = card.querySelector('#sdl-err');
         if (prog) prog.style.display = 'none';
         if (r && r.success) {
@@ -474,12 +492,11 @@
 
   // Tüm tanımlar hazır olduktan sonra storage oku (TDZ güvenli).
   try {
-    chrome.storage.local.get(['automationState', 'pipelineEnabled', 'language', 'downloadFormat', 'autoClose'], (r) => {
+    chrome.storage.local.get(['automationState', 'pipelineEnabled', 'language', 'autoClose'], (r) => {
       if (r.pipelineEnabled === false) return;                 // master kapalı: hiç dokunma
       if (r.language && typeof I18n !== 'undefined' && I18n.supported.indexOf(r.language) > -1) {
         lang = r.language;                                     // kullanıcı popup'tan seçtiği dil
       }
-      state.format = r.downloadFormat || 'pdf';
       state.autoClose = r.autoClose !== false;                 // varsayılan açık
       const s = r.automationState || {};
       state.docUrl = s.docUrl || '';
