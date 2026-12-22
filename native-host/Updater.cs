@@ -119,7 +119,10 @@ namespace ScribdUpdater
         {
             var zipUrl = Str(req, "zipUrl");
             var version = Str(req, "version");
-            if (!zipUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+            // ponytail: HTTPS (GitHub release) veya yerel test/air-gapped HTTP.
+            if (!zipUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase) &&
+                !zipUrl.StartsWith("http://127.0.0.1:", StringComparison.OrdinalIgnoreCase) &&
+                !zipUrl.StartsWith("http://localhost:", StringComparison.OrdinalIgnoreCase))
                 return new Dictionary<string, object> { { "ok", false }, { "error", "invalid zipUrl" } };
 
             var targets = FindTargets();

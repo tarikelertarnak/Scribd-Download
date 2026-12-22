@@ -29,12 +29,12 @@ jobs:
         run: |
           mkdir -p build/chrome
           cp -r icons libs engines native-host background.js content.js pipeline.js overlay.css popup.html popup.css popup.js manifest.json build/chrome/
-          # Chrome MV3 uses service_worker; background.scripts is MV2-only there.
+          # Chrome MV3: service_worker only; background.scripts rejected in Chrome MV3.
           node -e "
             const fs=require('fs'); const p='build/chrome/manifest.json';
             const m=JSON.parse(fs.readFileSync(p,'utf8'));
             delete m.browser_specific_settings;
-            delete m.background.scripts;
+            if (m.background && m.background.scripts) throw new Error('Chrome MV3 rejects background.scripts');
             fs.writeFileSync(p, JSON.stringify(m,null,2)+'\n');
           "
           cd build/chrome && zip -r "../../Scribd-Download-v${{ steps.ver.outputs.version }}-chrome.zip" .
@@ -43,14 +43,13 @@ jobs:
         run: |
           mkdir -p build/firefox
           cp -r icons libs engines native-host background.js content.js pipeline.js overlay.css popup.html popup.css popup.js manifest.json build/firefox/
-          # Cross-browser MV3 (MDN): both scripts (Firefox event page) and
-          # service_worker (Chrome); Firefox 121+ uses scripts regardless.
+          # Firefox MV3 (MDN): background.scripts event page; service_worker unsupported.
+          # Root manifest stays Chrome-clean; Firefox gets scripts here.
           node -e "
             const fs=require('fs'); const p='build/firefox/manifest.json';
             const m=JSON.parse(fs.readFileSync(p,'utf8'));
-            if (!m.background || !m.background.scripts) {
-              throw new Error('Firefox MV3 requires background.scripts in manifest.json');
-            }
+            delete m.background.service_worker;
+            m.background.scripts = ['libs/i18n.js', 'engines/backup/background.js', 'background.js'];
             fs.writeFileSync(p, JSON.stringify(m,null,2)+'\n');
           "
           cd build/firefox && zip -r "../../Scribd-Download-v${{ steps.ver.outputs.version }}-firefox.zip" .
@@ -65,6 +64,7 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
+          overwrite_files: true
           generate_release_notes: true
           files: "Scribd-Download-v*.zip"
           body: |
@@ -80,14 +80,6 @@ jobs:
             1. Download the ZIP for your browser and extract it.
             2. Chrome: open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, select the folder.
             3. Firefox: open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on**, select `manifest.json`.
-
-            ### Zero-touch self-update
-            One-time native host install: run `native-host\build.ps1` (or `ScribdUpdater.exe --install`). After that the extension checks GitHub releases on startup and every 12 hours, downloads the browser ZIP to `%TEMP%\scribd-updater`, replaces the unpacked directory in place and reloads itself — no manual steps.
-
-            ### PDF download engines (settings)
-            - **Scribd PDF (ergs0204)** — default, ZIP-verified `ergs0204/scribd-pdf-downloader` offscreen builder.
-            - **Scribd Download 2.16 / 2.1.6** — updated vdownloaders + ilide pipeline.
-            - **Studocu / Scribd debugger** — Studocu/Studeersnel CDP engine (Chrome).
 
             ### Languages
             Auto-detects device language: English, Türkçe, Deutsch, Español, Français, Italiano, Português, Русский. Falls back to English; changeable in the popup.
