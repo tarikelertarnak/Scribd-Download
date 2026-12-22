@@ -45,7 +45,6 @@
     "https://objects.githubusercontent.com/*"
   ],
   "background": {
-    "scripts": ["libs/i18n.js", "engines/backup/background.js", "background.js"],
     "service_worker": "background.js"
   },
   "action": {
