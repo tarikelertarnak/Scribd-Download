@@ -8,13 +8,13 @@
     var L = (typeof I18n !== 'undefined') ? I18n : null;
     var t = function (code, sec, key) { return L ? L.t(code, sec, key) : key; };
     var sel = $('lang-select'), urlInput = $('url-input'), dlBtn = $('download-btn'), msg = $('msg');
+    var prog = $('dl-progress'), progBar = $('dl-progress-bar');
     var enableToggle = $('enable-plugin');
     var autoToggle = $('auto-update'), checkBtn = $('check-btn'), dlUpdateBtn = $('dl-btn'), updStatus = $('update-status');
     var autoCloseToggle = $('auto-close');
     var engineSel = $('engine-select');
-    var code = 'en', lastUpdateState = null, engine = 'default';
+    var code = 'en', lastUpdateState = null, engine = 'default', busy = false, progressTimer = null;
 
-    // i18n anahtar eşlemesi: DOM id -> (section, key)
     var map = {
         title: ['popup','title'], subtitle: ['popup','subtitle'],
         'link-title': ['popup','link_download'],
@@ -39,10 +39,10 @@
         if (engineSel) {
             Array.prototype.forEach.call(engineSel.options, function (o) {
                 var lbl = (L && L.engineLabel && L.engineLabel[c] && L.engineLabel[c][o.value]) || null;
-                if (lbl) o.textContent = (o.value === 'default' ? '⚡ ' : o.value === 'legacy' ? '🔄 ' : '📄 ') + lbl;
+                if (lbl) o.textContent = (o.value === 'default' ? '⚡ ' : '🔄 ') + lbl;
             });
             engineSel.value = engine;
-            engineSel.disabled = false;
+            engineSel.disabled = busy;
         }
         if (sel.value !== c && sel.value !== 'auto') sel.value = c;
         renderUpdateState(lastUpdateState);
@@ -78,7 +78,6 @@
                 updStatus.innerHTML = '<span class="pill new">' + t(code,'update','available') + '</span> · <b>' + (s.version || s.latest) + '</b> · ' + t(code,'update','install_failed') + ': ' + s.installError;
                 dlUpdateBtn.style.display = '';
             } else if (s.autoDownloaded) {
-                // ponytail v2.5: native host ZIP'i indirip kurdu; elle kurulum gerekmiyor.
                 updStatus.innerHTML = '<span class="pill new">' + t(code,'update','available') + '</span> · <b>' + (s.version || s.latest) + '</b> · ' + t(code,'update','installing');
                 dlUpdateBtn.style.display = 'none';
             } else {
@@ -95,24 +94,23 @@
         enableToggle.checked = r.pipelineEnabled !== false;
         autoToggle.checked = r.autoUpdate !== false;
         if (autoCloseToggle) autoCloseToggle.checked = r.autoClose !== false;
-        engine = r.engine || 'default';
+        engine = (r.engine === 'legacy') ? 'legacy' : 'default';
         lastUpdateState = r.updateState || null;
-        // ponytail: dil YOKSA veya 'auto' ise cihaz dilini kullan (varsayılan).
         var saved = r.language;
         var effective = (saved && saved !== 'auto' && L && L.supported.indexOf(saved) > -1) ? saved : device;
         sel.value = (!saved || saved === 'auto') ? 'auto' : effective;
         render(effective);
-        // ponytail: popup açılır açılmaz TAZE kontrol — "kontrol et"e basmadan da
-        // güncellemeyi gör. Background storage'a yazdıktan sonra state burada güncellenir.
         if (chrome.runtime && chrome.runtime.sendMessage) {
             chrome.runtime.sendMessage({ action: 'update_check' }, function (s) {
                 if (s && !s.checking) renderUpdateState(s);
+            });
+            chrome.runtime.sendMessage({ action: 'engine_status' }, function (s) {
+                updateEngineProgress(s && s.state);
             });
         }
     });
 
     sel.addEventListener('change', function () {
-        // 'auto' => storage'dan dili sil; her dil çözümleyici cihaz diline düşer.
         if (sel.value === 'auto') chrome.storage.local.remove('language');
         else chrome.storage.local.set({ language: sel.value });
         render(sel.value === 'auto' ? device : sel.value);
@@ -136,26 +134,74 @@
         send('update_download', function (r) { updStatus.textContent = (r && r.success) ? t(code,'update','downloaded') : t(code,'update','failed'); });
     });
 
+    // Script PDF (default) canvases progress via engine_status; legacy shows indeterminate bar.
+    function setProgress(percent, indeterminate) {
+        if (!prog || !progBar) return;
+        prog.classList.add('on');
+        prog.setAttribute('aria-hidden', 'false');
+        progBar.classList.toggle('indeterminate', !!indeterminate);
+        if (!indeterminate) progBar.style.width = Math.max(4, Math.min(100, percent)) + '%';
+    }
+    function clearProgress() {
+        if (prog) { prog.classList.remove('on'); prog.setAttribute('aria-hidden', 'true'); }
+        if (progBar) { progBar.classList.remove('indeterminate'); progBar.style.width = '12%'; }
+        if (progressTimer) { clearInterval(progressTimer); progressTimer = null; }
+    }
+    function updateEngineProgress(st) {
+        if (!busy || !st) return;
+        if (st.running === false && (st.phase === 'idle' || st.phase === 'complete' || st.phase === 'failed')) return;
+        if (st.total > 0 && st.phase !== 'assembling' && st.phase !== 'saving') {
+            setProgress(Math.round(st.completed / st.total * 85), false);
+        } else if (st.phase === 'assembling' || st.phase === 'saving') {
+            setProgress(92, false);
+        }
+        if (st.message) msg.textContent = st.message;
+    }
+
+    // Periodic status while busy (covers same-worker direct startJob).
+    function watchEngine() {
+        progressTimer = setInterval(function () {
+            if (!busy) { clearProgress(); return; }
+            send('engine_status', function (s) { updateEngineProgress(s && s.state); });
+        }, 500);
+    }
+
     dlBtn.addEventListener('click', function () {
         var raw = (urlInput.value || '').trim();
         var m = raw.match(/(?:doc|document|embeds|read|book|audiobook)\/(\d+)/);
-        var isStudocu = /studocu\.(com|vn|id)|studeersnel\.nl/i.test(raw);
-        if (!m && !isStudocu) { msg.textContent = t(code, 'popup', 'invalid_url'); return; }
-        var slug = raw.split('/').filter(Boolean).pop() || ('Scribd_Document_' + (m ? m[1] : 'studocu'));
+        if (!m) {
+            msg.classList.remove('ok');
+            msg.textContent = t(code, 'popup', 'invalid_url');
+            return;
+        }
+        var slug = raw.split('/').filter(Boolean).pop() || ('Scribd_Document_' + m[1]);
         var docName = decodeURIComponent(slug).replace(/[_\-]+/g, ' ').trim() + '.pdf';
-        msg.textContent = t(code, 'popup', 'working');
+        busy = true;
         dlBtn.disabled = true;
+        engineSel.disabled = true;
+        msg.classList.remove('ok');
+        msg.textContent = t(code, 'popup', 'working');
+        setProgress(0, true);
+        watchEngine();
         if (chrome.runtime && chrome.runtime.sendMessage) {
-            var payload = { action: 'download_engine', engine: isStudocu ? 'studocu' : engine, docUrl: raw, docName: docName };
-            chrome.runtime.sendMessage(payload, function (res) {
+            chrome.runtime.sendMessage({ action: 'download_engine', engine: engine, docUrl: raw, docName: docName }, function (res) {
                 if (res && res.success === false) {
-                    msg.textContent = res.error || t(code, 'popup', 'invalid_url');
+                    busy = false;
+                    clearProgress();
                     dlBtn.disabled = false;
+                    engineSel.disabled = false;
+                    msg.textContent = res.error || t(code, 'popup', 'invalid_url');
                     return;
                 }
+                msg.classList.add('ok');
                 msg.textContent = t(code, 'popup', 'started');
-                dlBtn.disabled = false;
-                window.close();
+                if (engine !== 'default') {
+                    // legacy opens the filename dialog in a new tab; popup can close.
+                    busy = false;
+                    clearProgress();
+                    window.close();
+                }
+                // default (Script PDF): keep popup open to show real progress + filename dialog on Scribd page.
             });
         }
     });

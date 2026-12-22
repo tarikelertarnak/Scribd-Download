@@ -296,19 +296,17 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
         const engine = request.engine || 'default';
         const url = request.docUrl || '';
         if (engine === 'studocu') {
-            // ponytail v2.5: ESM Studocu motoru sadece bu seçenek seçildiğinde yüklenir.
-            // Firefox event page'de ESM classic script'te import edilemez.
-            if (typeof importScripts === 'function') {
-                try {
+            // ponytail v2.5: Studocu motoru IIFE bundle (bridge.js); Chrome'da istenince
+            // importScripts ile yüklenir, Firefox event page'de background.scripts ile hazır gelir.
+            try {
+                if (typeof importScripts === 'function' && !self.__studocuBridgeLoaded) {
                     importScripts('engines/studocu/bridge.js');
-                    // bridge.js yüklenince kendi onMessage dinleyicisi 'enqueue' işler.
-                    chrome.runtime.sendMessage({ type: 'enqueue', target: 'studocu', urls: [url], formats: ['pdf'] }, (r) => {
-                        sendResponse({ success: !!(r && !r.error), engine: 'studocu', result: r });
-                    });
-                } catch (e) { sendResponse({ success: false, engine: 'studocu', error: e.message }); }
-            } else {
-                sendResponse({ success: false, engine: 'studocu', error: 'Studocu ESM engine requires a service worker' });
-            }
+                    self.__studocuBridgeLoaded = true;
+                }
+                chrome.runtime.sendMessage({ type: 'enqueue', target: 'studocu', urls: [url], formats: ['pdf'] }, (r) => {
+                    sendResponse({ success: !!(r && !r.error), engine: 'studocu', result: r });
+                });
+            } catch (e) { sendResponse({ success: false, engine: 'studocu', error: e.message }); }
             return true;
         }
         if (engine === 'default' || engine === 'backup') {

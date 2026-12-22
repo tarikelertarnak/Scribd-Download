@@ -49,7 +49,7 @@ jobs:
             const fs=require('fs'); const p='build/firefox/manifest.json';
             const m=JSON.parse(fs.readFileSync(p,'utf8'));
             delete m.background.service_worker;
-            m.background.scripts = ['libs/i18n.js', 'engines/backup/background.js', 'background.js'];
+            m.background.scripts = ['libs/i18n.js', 'engines/backup/background.js', 'engines/studocu/bridge.js', 'background.js'];
             fs.writeFileSync(p, JSON.stringify(m,null,2)+'\n');
           "
           cd build/firefox && zip -r "../../Scribd-Download-v${{ steps.ver.outputs.version }}-firefox.zip" .
