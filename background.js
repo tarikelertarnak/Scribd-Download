@@ -1,10 +1,14 @@
 /**
  * Scribd Download
  * Background Service Worker
- * Developed by Tarık Eler (https://github.com/TARIKTR1099)
+ * Developed by Tarık Eler (https://github.com/tarikelertarnak)
  */
 
-importScripts('libs/i18n.js');
+// ponytail v2.5: Chrome service worker importScripts kullanır; Firefox event page
+// aynı dosyaları background.scripts ile yükler. İki ortamda da güvenli olmak için koruma.
+if (typeof importScripts === 'function') importScripts('libs/i18n.js', 'engines/backup/background.js');
+// ponytail v2.5: Studocu/Scribd debugger motoru ESM — sadece istenince yüklenir.
+// Firefox event page'de dynamic import yok; orada Studocu motoru doğrudan mesajlaşır.
 
 const StateManager = {
     get: async () => {
@@ -29,6 +33,7 @@ const StateManager = {
 const REPO = 'tarikelertarnak/Scribd-Download';
 const RELEASES_API = `https://api.github.com/repos/${REPO}/releases/latest`;
 const ALARM = 'scribd-update-check';
+const NATIVE_HOST = 'com.tarikelertarnak.scribdupdate';
 
 const UpdateManager = {
     // ponytail: default ON; user can disable from popup. Stored as {autoUpdate:boolean}.
@@ -70,6 +75,11 @@ const UpdateManager = {
             const hasUpdate = UpdateManager.compare(latest, cur) > 0;
             const isFF = await UpdateManager.isFirefox();
             const suffix = isFF ? 'firefox' : 'chrome';
+            const assets = {};
+            for (const kind of ['chrome', 'firefox']) {
+                const a = (rel.assets || []).find(x => x.name && x.name.includes('-' + kind + '.zip'));
+                if (a) assets[kind] = a.browser_download_url;
+            }
             const asset = (rel.assets || []).find(a => a.name && a.name.includes('-' + suffix + '.zip')) || (rel.assets || [])[0];
             const out = {
                 checking: false, error: null, hasUpdate, latest, current: cur,
@@ -77,6 +87,7 @@ const UpdateManager = {
                 releaseUrl: rel.html_url || `https://github.com/${REPO}/releases/latest`,
                 assetName: asset ? asset.name : null,
                 assetUrl: asset ? asset.browser_download_url : null,
+                assets,
                 checkedAt: Date.now(),
                 autoDownloaded: previous && previous.version === latest && previous.autoDownloaded ? true : false
             };
@@ -108,14 +119,36 @@ const UpdateManager = {
             });
         } catch (_) {}
     },
+    native: (msg) => new Promise((resolve) => {
+        // ponytail: yerel host yoksa/yanıt vermezse 3 sn içinde çöz, asılı kalma.
+        let done = false;
+        const timer = setTimeout(() => { if (!done) { done = true; resolve({ ok: false, error: 'native host timeout' }); } }, 3000);
+        try {
+            chrome.runtime.sendNativeMessage(NATIVE_HOST, msg, (res) => {
+                if (done) return;
+                done = true; clearTimeout(timer);
+                resolve(res || { ok: false, error: 'no native response' });
+            });
+        } catch (e) {
+            if (!done) { done = true; clearTimeout(timer); resolve({ ok: false, error: e.message }); }
+        }
+    }),
     download: async () => {
         const s = await chrome.storage.local.get(['updateState']);
         const st = s.updateState || {};
         if (!st.assetUrl) return { success: false, error: 'no asset' };
-        try {
-            const id = await chrome.downloads.download({ url: st.assetUrl, filename: st.assetName || 'scribd-update.zip', saveAs: false, conflictAction: 'overwrite' });
-            return { success: true, id };
-        } catch (e) { return { success: false, error: e.message }; }
+        const suffix = (await UpdateManager.isFirefox()) ? 'firefox' : 'chrome';
+        const asset = (st.assets && st.assets[suffix]) || st.assetUrl;
+        const res = await UpdateManager.native({ type: 'update', zipUrl: asset, version: st.version || st.latest });
+        if (res && res.ok) {
+            const cur = await chrome.storage.local.get(['updateState']);
+            await chrome.storage.local.set({ updateState: { ...(cur.updateState || {}), installed: true, autoDownloaded: true } });
+            // ponytail: diskteki dosyalar değişti; tarayıcı yeni manifest'i görmek için
+            // eklentiyi yeniden yükler (kullanıcı dokunmaz).
+            setTimeout(() => { try { chrome.runtime.reload(); } catch (e) {} }, 400);
+            return { success: true, installed: res.installed || [] };
+        }
+        return { success: false, error: (res && res.error) || 'native host unavailable' };
     },
     schedule: async () => {
         try {
@@ -124,18 +157,17 @@ const UpdateManager = {
     }
 };
 
-// ponytail: açılışta + periyodik olarak kendiliğinden kontrol et, "kontrol et"e gerek yok.
-// Varsa güncelleme ZIP'ini sessizce indir (tarayıcı düzeyinde kurulum API'si yok).
+// ponytail v2.5: açılışta + periyodik kontrol; yeni sürüm varsa native host
+// ZIP'i %TEMP%'e indirir, kurulu eklenti dizinini değiştirir ve runtime.reload()
+// ile kullanıcı hiçbir şey yapmadan günceller.
 const autoRun = async () => {
     if (!(await UpdateManager.enabled())) return;
     const s = await UpdateManager.check();
     if (s && s.hasUpdate && s.assetUrl) {
         const d = await UpdateManager.download();
-        // ponytail: indirmeyi işaretle — popup "güncellemeyi indir" yerine
-        // "ZIP indirildi, kurulumu onayla" gösterebilsin (tarayıcı API'si kuramaz).
         const cur = await chrome.storage.local.get(['updateState']);
         if (cur.updateState) {
-            await chrome.storage.local.set({ updateState: { ...cur.updateState, autoDownloaded: !!(d && d.success) } });
+            await chrome.storage.local.set({ updateState: { ...cur.updateState, autoDownloaded: !!(d && d.success), installError: d && d.error ? d.error : null } });
             await UpdateManager.applyBadge({ ...cur.updateState, hasUpdate: true, error: null });
         }
     }
@@ -251,6 +283,68 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
             });
             sendResponse({ success: true });
         });
+        return true;
+    }
+
+    // ponytail v2.5: motor seçimi — varsayılan ergs0204/scribd-pdf-downloader
+    // offscreen PDF builder; 'legacy' = 2.1.6 güncellenmiş vdownloaders pipeline;
+    // 'studocu' = Studocu/Scribd ESM debugger motoru.
+    if (request.action === "download_engine") {
+        if (chrome.storage && chrome.storage.local) {
+            chrome.storage.local.set({ engine: request.engine || 'default' });
+        }
+        const engine = request.engine || 'default';
+        const url = request.docUrl || '';
+        if (engine === 'studocu') {
+            // ponytail v2.5: ESM Studocu motoru sadece bu seçenek seçildiğinde yüklenir.
+            // Firefox event page'de ESM classic script'te import edilemez.
+            if (typeof importScripts === 'function') {
+                try {
+                    importScripts('engines/studocu/bridge.js');
+                    // bridge.js yüklenince kendi onMessage dinleyicisi 'enqueue' işler.
+                    chrome.runtime.sendMessage({ type: 'enqueue', target: 'studocu', urls: [url], formats: ['pdf'] }, (r) => {
+                        sendResponse({ success: !!(r && !r.error), engine: 'studocu', result: r });
+                    });
+                } catch (e) { sendResponse({ success: false, engine: 'studocu', error: e.message }); }
+            } else {
+                sendResponse({ success: false, engine: 'studocu', error: 'Studocu ESM engine requires a service worker' });
+            }
+            return true;
+        }
+        if (engine === 'default' || engine === 'backup') {
+            (async () => {
+                try {
+                    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+                    if (!tab || !tab.id) throw new Error('no active tab');
+                    let frames = [];
+                    if (chrome.webNavigation && chrome.webNavigation.getAllFrames) {
+                        frames = await chrome.webNavigation.getAllFrames({ tabId: tab.id }) || [];
+                    }
+                    const frame = frames.find(f => f.url && /scribd\.com/i.test(f.url)) || { frameId: 0 };
+                    let prepared;
+                    try {
+                        prepared = await chrome.tabs.sendMessage(tab.id, { type: 'prepare-job' }, { frameId: frame.frameId });
+                    } catch (_) {
+                        await chrome.scripting.executeScript({ target: { tabId: tab.id, frameIds: [frame.frameId] }, files: ['engines/backup/content.js'] });
+                        prepared = await chrome.tabs.sendMessage(tab.id, { type: 'prepare-job' }, { frameId: frame.frameId });
+                    }
+                    if (!prepared || !prepared.ok) throw new Error((prepared && prepared.error) || 'page not ready');
+                    const started = await startJob(prepared.job);
+                    sendResponse({ success: !!(started && started.ok), engine: 'default', result: started });
+                } catch (e) { sendResponse({ success: false, engine: 'default', error: e.message }); }
+            })();
+            return true;
+        }
+        // legacy: 2.1.6 güncellenmiş vdownloaders/ilide pipeline
+        chrome.tabs.create({ url: "https://scribd.vdownloaders.com/" }, async (newTab) => {
+            await StateManager.set({ docUrl: url, docName: request.docName || '', active: true, tabId: newTab.id });
+            sendResponse({ success: true, engine: 'legacy' });
+        });
+        return true;
+    }
+
+    if (request.action === "engine_status") {
+        getBackupStatus().then(sendResponse);
         return true;
     }
 });

@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
   "name": "Scribd Download",
-  "version": "2.1.7",
-  "description": "Scribd document downloader - fully automated in-extension overlay, hidden intermediate sites, editable filename before download, 8 languages. By Tarık Eler.",
+  "version": "2.5",
+  "description": "Scribd and Studocu document downloader — zero-touch self-updating, automatic in-extension overlay, hidden intermediate sites, editable filename, 8 languages. By Tarık Eler.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwMh+emJIA3zI/mfc47qR+AVMGXGHO2RxYSqTQ3EYqdR7wHXWqcQ/+gmn69IaWb7m1YYmywuXIrZDzCVn4KCtVtWZMfrASs5VgZpjXm6xJwTpcwF8ncY/9s4flWRdwfbZzew2N47z/KfvosyX7BKjFIzJrd8km70fYGldOC1+N3BceVKNjWoO3Y+DGv4luL+VXuc1zKbFQLLfcl/MUHfHh3NJ04tPI/GXHo7MoJWg/qMjecIMu37jN2WF0vCWqBNyzZ0CIflBCzaYwspEFYMTb6IrBD+zrdAlintn8U48TluMFA9dOU3bpW9nMul+qRSESfWvSxuhW6OA3K55UejvHQIDAQAB",
   "browser_specific_settings": {
     "gecko": {
       "id": "scribd-download@tarikeler.dev",
@@ -22,7 +23,11 @@
     "downloads",
     "storage",
     "alarms",
-    "notifications"
+    "notifications",
+    "nativeMessaging",
+    "offscreen",
+    "webNavigation",
+    "debugger"
   ],
   "host_permissions": [
     "https://*.scribd.com/*",
@@ -31,11 +36,16 @@
     "https://www.google.com/recaptcha/*",
     "https://*.gstatic.com/*",
     "https://*.ilide.info/*",
+    "https://*.studocu.com/*",
+    "https://*.studocu.vn/*",
+    "https://*.studocu.id/*",
+    "https://*.studeersnel.nl/*",
     "https://api.github.com/*",
     "https://github.com/*",
     "https://objects.githubusercontent.com/*"
   ],
   "background": {
+    "scripts": ["libs/i18n.js", "engines/backup/background.js", "background.js"],
     "service_worker": "background.js"
   },
   "action": {
@@ -52,6 +62,8 @@
       "matches": [
         "*://*.scribd.com/*",
         "*://*.studocu.com/*",
+        "*://*.studocu.vn/*",
+        "*://*.studocu.id/*",
         "*://*.studeersnel.nl/*"
       ],
       "all_frames": false,
@@ -81,7 +93,8 @@
     {
       "resources": [
         "icons/*.png",
-        "libs/*.js"
+        "libs/*.js",
+        "engines/backup/*"
       ],
       "matches": [
         "<all_urls>"

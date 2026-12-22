@@ -8,7 +8,7 @@
 </head>
 <body>
     <div class="header">
-        <span class="ver" id="ver">v2.1.7</span>
+        <span class="ver" id="ver">v2.5</span>
         <h1><span>⚡</span><span id="title">Scribd Download</span></h1>
         <p id="subtitle">Document Downloader</p>
     </div>
@@ -49,9 +49,18 @@
                 <div class="row">
                     <div>
                         <div class="toggle-label" id="auto-label">Otomatik güncelleme</div>
-                        <div class="toggle-desc" id="auto-desc">GitHub'ı kontrol et</div>
+                        <div class="toggle-desc" id="auto-desc">Sessiz kurulum + otomatik yeniden yükleme</div>
                     </div>
                     <label class="switch"><input type="checkbox" id="auto-update" checked><span class="slider"></span></label>
+                </div>
+                <div class="row" style="display:block">
+                    <label class="section-title" for="engine-select" id="engine-label">PDF engine</label>
+                    <select id="engine-select" aria-label="PDF download engine">
+                        <option value="default" selected>Scribd PDF (ergs0204)</option>
+                        <option value="legacy">2.1.6 güncellenmiş pipeline</option>
+                        <option value="studocu">Studocu / Scribd debugger</option>
+                    </select>
+                    <div class="toggle-desc" id="engine-desc">Varsayılan: scribd-pdf-downloader</div>
                 </div>
                 <div class="row" style="display:block">
                     <label class="section-title" for="lang-select" id="lang-label">Language</label>

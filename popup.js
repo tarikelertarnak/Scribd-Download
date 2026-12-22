@@ -11,7 +11,8 @@
     var enableToggle = $('enable-plugin');
     var autoToggle = $('auto-update'), checkBtn = $('check-btn'), dlUpdateBtn = $('dl-btn'), updStatus = $('update-status');
     var autoCloseToggle = $('auto-close');
-    var code = 'en', lastUpdateState = null;
+    var engineSel = $('engine-select');
+    var code = 'en', lastUpdateState = null, engine = 'default';
 
     // i18n anahtar eşlemesi: DOM id -> (section, key)
     var map = {
@@ -21,6 +22,7 @@
         'autoclose-label': ['popup','auto_close'], 'autoclose-desc': ['popup','auto_close_desc'],
         'auto-label': ['update','auto_update'], 'auto-desc': ['update','auto_desc'],
         'lang-label': ['popup','language'], 'settings-title': ['popup','settings'],
+        'engine-label': ['popup','engine_label'], 'engine-desc': ['popup','engine_desc'],
         'footer-text': ['popup','footer'], 'download-btn-text': ['popup','download_action'],
         'check-btn': ['update','check'], 'dl-btn': ['update','download']
     };
@@ -34,6 +36,14 @@
             if (el) el.textContent = t(c, pair[0], pair[1]);
         });
         urlInput.placeholder = t(c, 'popup', 'url_placeholder');
+        if (engineSel) {
+            Array.prototype.forEach.call(engineSel.options, function (o) {
+                var lbl = (L && L.engineLabel && L.engineLabel[c] && L.engineLabel[c][o.value]) || null;
+                if (lbl) o.textContent = (o.value === 'default' ? '⚡ ' : o.value === 'legacy' ? '🔄 ' : '📄 ') + lbl;
+            });
+            engineSel.value = engine;
+            engineSel.disabled = false;
+        }
         if (sel.value !== c && sel.value !== 'auto') sel.value = c;
         renderUpdateState(lastUpdateState);
     }
@@ -64,9 +74,12 @@
         if (s.checking) { updStatus.textContent = '…'; return; }
         if (s.error) { updStatus.textContent = t(code,'update','failed') + ': ' + s.error; dlUpdateBtn.style.display = 'none'; return; }
         if (s.hasUpdate) {
-            if (s.autoDownloaded) {
-                // ponytail: ZIP otomatik indirildi; "güncellemeyi indir" yerine indirildi durumu.
-                updStatus.innerHTML = '<span class="pill new">' + t(code,'update','available') + '</span> · <b>' + (s.version || s.latest) + '</b> · ' + t(code,'update','downloaded');
+            if (s.installError) {
+                updStatus.innerHTML = '<span class="pill new">' + t(code,'update','available') + '</span> · <b>' + (s.version || s.latest) + '</b> · ' + t(code,'update','install_failed') + ': ' + s.installError;
+                dlUpdateBtn.style.display = '';
+            } else if (s.autoDownloaded) {
+                // ponytail v2.5: native host ZIP'i indirip kurdu; elle kurulum gerekmiyor.
+                updStatus.innerHTML = '<span class="pill new">' + t(code,'update','available') + '</span> · <b>' + (s.version || s.latest) + '</b> · ' + t(code,'update','installing');
                 dlUpdateBtn.style.display = 'none';
             } else {
                 updStatus.innerHTML = '<span class="pill new">' + t(code,'update','available') + '</span> · ' + t(code,'update','newver') + ' <b>' + (s.version || s.latest) + '</b>';
@@ -78,10 +91,11 @@
         }
     }
 
-    chrome.storage.local.get(['language', 'pipelineEnabled', 'autoUpdate', 'autoClose', 'updateState'], function (r) {
+    chrome.storage.local.get(['language', 'pipelineEnabled', 'autoUpdate', 'autoClose', 'updateState', 'engine'], function (r) {
         enableToggle.checked = r.pipelineEnabled !== false;
         autoToggle.checked = r.autoUpdate !== false;
         if (autoCloseToggle) autoCloseToggle.checked = r.autoClose !== false;
+        engine = r.engine || 'default';
         lastUpdateState = r.updateState || null;
         // ponytail: dil YOKSA veya 'auto' ise cihaz dilini kullan (varsayılan).
         var saved = r.language;
@@ -106,6 +120,10 @@
     enableToggle.addEventListener('change', function () { chrome.storage.local.set({ pipelineEnabled: enableToggle.checked }); });
     autoToggle.addEventListener('change', function () { chrome.storage.local.set({ autoUpdate: autoToggle.checked }); });
     if (autoCloseToggle) autoCloseToggle.addEventListener('change', function () { chrome.storage.local.set({ autoClose: autoCloseToggle.checked }); });
+    if (engineSel) engineSel.addEventListener('change', function () {
+        engine = engineSel.value || 'default';
+        chrome.storage.local.set({ engine: engine });
+    });
 
     function send(action, cb) {
         if (chrome.runtime && chrome.runtime.sendMessage) chrome.runtime.sendMessage({ action: action }, cb || function () {});
@@ -121,13 +139,20 @@
     dlBtn.addEventListener('click', function () {
         var raw = (urlInput.value || '').trim();
         var m = raw.match(/(?:doc|document|embeds|read|book|audiobook)\/(\d+)/);
-        if (!m) { msg.textContent = t(code, 'popup', 'invalid_url'); return; }
-        var slug = raw.split('/').filter(Boolean).pop() || ('Scribd_Document_' + m[1]);
+        var isStudocu = /studocu\.(com|vn|id)|studeersnel\.nl/i.test(raw);
+        if (!m && !isStudocu) { msg.textContent = t(code, 'popup', 'invalid_url'); return; }
+        var slug = raw.split('/').filter(Boolean).pop() || ('Scribd_Document_' + (m ? m[1] : 'studocu'));
         var docName = decodeURIComponent(slug).replace(/[_\-]+/g, ' ').trim() + '.pdf';
         msg.textContent = t(code, 'popup', 'working');
         dlBtn.disabled = true;
         if (chrome.runtime && chrome.runtime.sendMessage) {
-            chrome.runtime.sendMessage({ action: 'open_external_downloader', docUrl: raw, docName: docName }, function () {
+            var payload = { action: 'download_engine', engine: isStudocu ? 'studocu' : engine, docUrl: raw, docName: docName };
+            chrome.runtime.sendMessage(payload, function (res) {
+                if (res && res.success === false) {
+                    msg.textContent = res.error || t(code, 'popup', 'invalid_url');
+                    dlBtn.disabled = false;
+                    return;
+                }
                 msg.textContent = t(code, 'popup', 'started');
                 dlBtn.disabled = false;
                 window.close();

@@ -57,13 +57,19 @@ const Utils = {
 
 const Interface = {
   execute: () => {
+    const href = window.location.href;
+    // ponytail v2.5: Studocu sayfasında kendi debugger motorumuzu kullan.
+    if (/studocu\.(com|vn|id)|studeersnel\.nl/i.test(window.location.hostname)) {
+      chrome.runtime.sendMessage({ action: 'download_engine', engine: 'studocu', docUrl: href, docName: Utils.getCleanFilename() + '.pdf' });
+      return;
+    }
     const docId = Utils.getDocumentId();
     if (!docId) return;
-    const docName = Utils.getCleanFilename();
-    const slug = Utils.sanitize(docName).replace(/_/g, '-').toLowerCase();
-    const targetUrl = `https://www.scribd.com/document/${docId}/${slug}`;
-    chrome.runtime.sendMessage({
-      action: "open_external_downloader", docUrl: targetUrl, docName: docName + ".pdf"
+    // ponytail v2.5: Scribd sayfasındaki buton ayarlardaki motoru kullanır.
+    chrome.storage.local.get(['engine'], (r) => {
+      chrome.runtime.sendMessage({
+        action: 'download_engine', engine: r.engine || 'default', docUrl: href, docName: Utils.getCleanFilename() + '.pdf'
+      });
     });
   }
 };
@@ -140,7 +146,9 @@ function replaceAllDownloadSurfaces() {
 }
 
 function hijackDownloadButton() {
-  if (!Utils.isScribdHost() || Utils.isEmbedView()) return;
+  // ponytail v2.5: Studocu sayfalarında da kendi yeşil indirme butonumuzu göster.
+  const isStudocu = /studocu\.(com|vn|id)|studeersnel\.nl/i.test(window.location.hostname);
+  if (!isStudocu && (!Utils.isScribdHost() || Utils.isEmbedView())) return;
   if (document.getElementById('sdl-shadow-host')) return; // bir kez ekle, tekrar yok
 
   // Önce ana split-dropdown'ın yerine kendi butonumuzu koy, SONRA kaldır.
@@ -178,7 +186,8 @@ const observer = new MutationObserver(() => {
 });
 
 window.addEventListener('load', () => {
-  if (!Utils.isScribdHost() || Utils.isEmbedView()) return;
+  const isStudocu = /studocu\.(com|vn|id)|studeersnel\.nl/i.test(window.location.hostname);
+  if (!isStudocu && (!Utils.isScribdHost() || Utils.isEmbedView())) return;
   hijackDownloadButton();
   observer.observe(document.body, { childList: true, subtree: true });
 });

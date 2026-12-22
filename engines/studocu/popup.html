@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Scribd Downloader</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand">
+        <img src="../icons/icon-48.png" alt="" width="26" height="26" />
+        <h1>Scribd Downloader</h1>
+      </div>
+      <span class="pill" id="version"></span>
+    </header>
+
+    <main>
+      <!-- Primary action: this page, or the pasted links. -->
+      <button class="hero" id="download" type="button">
+        <span class="hero-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" /></svg>
+        </span>
+        <span class="hero-text">
+          <span class="hero-title" id="download-label">Download this document</span>
+          <span class="hero-sub" id="hero-sub">Open a Scribd or Studocu document to save it</span>
+        </span>
+        <span class="hero-arrow" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" /></svg>
+        </span>
+      </button>
+
+      <!-- Switch between "this page" and "paste links". -->
+      <button class="card action" id="toggle-links" type="button">
+        <span class="action-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" id="toggle-icon"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1" /></svg>
+        </span>
+        <span class="action-text">
+          <span class="action-title" id="toggle-title">Paste other links</span>
+          <span class="action-sub" id="toggle-sub">Bulk download many documents at once</span>
+        </span>
+      </button>
+
+      <div class="reveal" id="links-card" aria-hidden="true">
+        <div class="reveal-inner">
+          <div class="links-box">
+            <label for="links" class="sr-only">Scribd or Studocu links</label>
+            <textarea
+              id="links"
+              rows="4"
+              spellcheck="false"
+              placeholder="Paste links, one per line&#10;scribd.com/document/…  ·  scribd.com/presentation/…  ·  studocu.com/…/document/…"
+            ></textarea>
+            <span class="links-count" id="links-count"></span>
+          </div>
+        </div>
+      </div>
+
+      <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
+
+      <section class="panel" aria-labelledby="formats-title">
+        <h2 class="panel-title" id="formats-title">Save as</h2>
+        <label class="row">
+          <span class="row-text">
+            <span class="row-title"><span class="tag tag-pdf">PDF</span> Exact copy</span>
+            <span class="row-sub">Every page exactly as it looks online</span>
+          </span>
+          <input class="switch" type="checkbox" name="format" value="pdf" />
+        </label>
+        <label class="row">
+          <span class="row-text">
+            <span class="row-title"><span class="tag tag-docx">DOCX</span> Editable Word</span>
+            <span class="row-sub">Text, fonts and images you can change</span>
+          </span>
+          <input class="switch" type="checkbox" name="format" value="docx" />
+        </label>
+        <label class="row">
+          <span class="row-text">
+            <span class="row-title"><span class="tag tag-txt">TXT</span> Plain text</span>
+            <span class="row-sub">Just the words, page by page</span>
+          </span>
+          <input class="switch" type="checkbox" name="format" value="txt" />
+        </label>
+      </section>
+
+      <section class="queue" id="queue" hidden>
+        <div class="queue-head">
+          <h2 class="panel-title">Downloads</h2>
+          <button class="text-button" id="clear" type="button" hidden>Clear finished</button>
+        </div>
+        <ul id="jobs"></ul>
+      </section>
+
+      <section class="note">
+        <h2>Works on Scribd and Studocu</h2>
+        <p>
+          Files go to your Downloads folder. While a download runs, Chrome shows a “started debugging this browser”
+          bar: that is its built-in PDF printer at work, and it closes on its own.
+        </p>
+      </section>
+
+      <section class="promo" id="promo" hidden>
+        <button class="promo-close" id="promo-close" type="button" aria-label="Hide">
+          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        </button>
+        <h2>Enjoying Scribd Downloader?</h2>
+        <p>A star on GitHub helps other people find it — it takes ten seconds.</p>
+        <div class="promo-actions">
+          <button class="promo-primary" id="promo-star" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" /></svg>
+            Star it
+          </button>
+          <button class="promo-secondary" id="promo-later" type="button">Maybe later</button>
+        </div>
+        <button class="text-button promo-report" id="promo-report" type="button">Report a problem</button>
+      </section>
+    </main>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>
