@@ -9,8 +9,8 @@ MV3 browser extension for Chrome and Firefox. Two Scribd PDF engines, one shared
 | File | Role |
 |---|---|
 | `manifest.json` | MV3 manifest. Chrome: `background.service_worker`. Firefox: same files via `background.scripts` (generated in `release.yml`). Content script on `*.scribd.com` only |
-| `content.js` | Replaces every download surface on the Scribd page with our green button; `Interface.execute(btn)` shows immediate "preparing/working/rendering %N/failed" state on the button; `watchProgress()` polls `engine_status` every 500 ms |
-| `background.js` | Update manager (12 h alarm, native host), `download_engine` dispatch (`default` = Script PDF, `legacy` = Scribd Download for Web), `safePdfName()`, `engine_status` relay, PDF save (`saveAs: true`) |
+| `content.js` | Replaces every download surface on the Scribd page with our green button; `Interface.execute(btn)` shows immediate localized "preparing/working/rendering %N/done/failed" state; `watchProgress()` polls `engine_status` every 500 ms and restores the button on `complete`/`failed` (10 min failsafe) |
+| `background.js` | Update manager (12 h alarm, native host), `runDownloadEngine()` single entry point (`default` = Script PDF, `legacy` = Scribd Download for Web, honors `pipelineEnabled`), `safePdfName()`, `engine_status` relay, PDF save (`saveAs: true`) |
 | `engines/backup/` | Script PDF engine: `content.js` prepares the job from page data, `builder.js` builds the PDF in an offscreen document, `background.js` handles `save-pdf` via `chrome.downloads` |
 | `pipeline.js` | Scribd Download for Web engine: in-extension overlay over the classic web downloader, filename dialog, minimize/drag handle |
 | `libs/i18n.js` | 8-language dictionary, `I18n.resolve()` device-language detection, `I18n.t()` safe getter with EN fallback |
@@ -31,6 +31,9 @@ MV3 browser extension for Chrome and Firefox. Two Scribd PDF engines, one shared
 
 ### Updates
 - 12 h alarm (or popup "Check now") → GitHub Releases API → badge + notification → native host silent install + reload.
+
+## Verification (v3.1.1)
+- `node tests/self-check.mjs` — 8-language overlay/popup keys, no missing-key fallback, manifest version and native-host origin, PNG icons, JS syntax, content-button restore logic.
 
 ## Design decisions (ponytail)
 

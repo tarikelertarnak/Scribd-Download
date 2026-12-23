@@ -68,16 +68,28 @@
         if (m.version) $('ver').textContent = 'v' + m.version;
     } catch (e) {}
 
+    // ponytail v3.1.1: hata kodları İngilizce gelir; arayüz kendi dilinde kalır.
+    function localizeUpdateError(err) {
+        var e = String(err || '');
+        if (/timeout/i.test(e)) return t(code, 'update', 'err_timeout');
+        if (/native host unavailable|no native response|failed to connect/i.test(e)) return t(code, 'update', 'err_host');
+        if (/http 4|rate limit|403|429/i.test(e)) return t(code, 'update', 'err_network');
+        if (/no asset/i.test(e)) return t(code, 'update', 'err_asset');
+        return t(code, 'update', 'err_generic');
+    }
     function renderUpdateState(s) {
         lastUpdateState = s;
+        updStatus.classList.remove('err', 'busy', 'ok');
         if (!s) { updStatus.textContent = t(code,'update','last') + ': —'; dlUpdateBtn.style.display = 'none'; return; }
-        if (s.checking) { updStatus.textContent = '…'; return; }
-        if (s.error) { updStatus.textContent = t(code,'update','failed') + ': ' + s.error; dlUpdateBtn.style.display = 'none'; return; }
+        if (s.checking) { updStatus.classList.add('busy'); updStatus.textContent = '…'; return; }
+        if (s.error) { updStatus.classList.add('err'); updStatus.textContent = t(code,'update','failed') + ': ' + localizeUpdateError(s.error); dlUpdateBtn.style.display = 'none'; return; }
         if (s.hasUpdate) {
             if (s.installError) {
-                updStatus.innerHTML = '<span class="pill new">' + t(code,'update','available') + '</span> · <b>' + (s.version || s.latest) + '</b> · ' + t(code,'update','install_failed') + ': ' + s.installError;
+                updStatus.classList.add('err');
+                updStatus.innerHTML = '<span class="pill new">' + t(code,'update','available') + '</span> · <b>' + (s.version || s.latest) + '</b> · ' + t(code,'update','install_failed') + ': ' + localizeUpdateError(s.installError);
                 dlUpdateBtn.style.display = '';
             } else if (s.autoDownloaded) {
+                updStatus.classList.add('busy');
                 updStatus.innerHTML = '<span class="pill new">' + t(code,'update','available') + '</span> · <b>' + (s.version || s.latest) + '</b> · ' + t(code,'update','installing');
                 dlUpdateBtn.style.display = 'none';
             } else {
@@ -85,6 +97,7 @@
                 dlUpdateBtn.style.display = '';
             }
         } else {
+            updStatus.classList.add('ok');
             updStatus.innerHTML = '<span class="pill">' + t(code,'update','uptodate') + '</span> · ' + t(code,'update','current') + ' <b>' + (s.current || '') + '</b>';
             dlUpdateBtn.style.display = 'none';
         }
@@ -127,11 +140,21 @@
         if (chrome.runtime && chrome.runtime.sendMessage) chrome.runtime.sendMessage({ action: action }, cb || function () {});
     }
     checkBtn.addEventListener('click', function () {
-        updStatus.textContent = '…';
-        send('update_check', function (s) { if (s) renderUpdateState(s); });
+        checkBtn.disabled = true;
+        renderUpdateState({ checking: true });
+        send('update_check', function (s) {
+            checkBtn.disabled = false;
+            if (s) renderUpdateState(s);
+        });
     });
     dlUpdateBtn.addEventListener('click', function () {
-        send('update_download', function (r) { updStatus.textContent = (r && r.success) ? t(code,'update','downloaded') : t(code,'update','failed'); });
+        dlUpdateBtn.disabled = true;
+        renderUpdateState({ checking: true });
+        send('update_download', function (r) {
+            dlUpdateBtn.disabled = false;
+            if (r && r.success) updStatus.textContent = t(code,'update','downloaded');
+            else renderUpdateState({ error: (r && r.error) || 'generic' });
+        });
     });
 
     // Script PDF (default) canvases progress via engine_status; legacy shows indeterminate bar.
@@ -149,10 +172,19 @@
     }
     function updateEngineProgress(st) {
         if (!busy || !st) return;
-        if (st.total > 0 && st.phase !== 'assembling' && st.phase !== 'saving') {
+        if (st.total > 0 && st.phase === 'rendering') {
             setProgress(Math.round(st.completed / st.total * 85), false);
         } else if (st.phase === 'assembling' || st.phase === 'saving') {
             setProgress(92, false);
+        }
+        // ponytail v3.1.0: motor mesajları İngilizce geliyor; arayüz kendi dilini gösterir.
+        if (st.phase === 'rendering') {
+            var pct = st.total > 0 ? Math.round(st.completed / st.total * 100) : null;
+            msg.textContent = t(code, 'popup', 'engine_rendering') + (pct != null ? ' ' + pct + '%' : '') + '…';
+        } else if (st.phase === 'assembling') {
+            msg.textContent = t(code, 'popup', 'engine_assembling');
+        } else if (st.phase === 'saving' || st.phase === 'preparing') {
+            msg.textContent = t(code, 'popup', 'engine_saving');
         }
         if (st.running === false && (st.phase === 'complete' || st.phase === 'failed')) {
             busy = false;
@@ -160,8 +192,10 @@
             dlBtn.disabled = false;
             engineSel.disabled = false;
             msg.classList.toggle('ok', st.phase === 'complete');
+            msg.textContent = st.phase === 'complete'
+                ? t(code, 'popup', 'engine_done')
+                : t(code, 'popup', 'engine_failed');
         }
-        if (st.message) msg.textContent = st.message;
     }
 
     // Periodic status while busy (covers same-worker direct startJob).
@@ -172,12 +206,21 @@
         }, 500);
     }
 
+    if (urlInput) urlInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); dlBtn.click(); }
+    });
+
     dlBtn.addEventListener('click', function () {
         var raw = (urlInput.value || '').trim();
         var m = raw.match(/(?:doc|document|embeds|read|book|audiobook)\/(\d+)/);
         if (!m) {
             msg.classList.remove('ok');
             msg.textContent = t(code, 'popup', 'invalid_url');
+            return;
+        }
+        if (enableToggle && !enableToggle.checked) {
+            msg.classList.remove('ok');
+            msg.textContent = t(code, 'popup', 'disabled');
             return;
         }
         var slug = raw.split('/').filter(Boolean).pop() || ('Scribd_Document_' + m[1]);
@@ -196,7 +239,11 @@
                     clearProgress();
                     dlBtn.disabled = false;
                     engineSel.disabled = false;
-                    msg.textContent = res.error || t(code, 'popup', 'invalid_url');
+                    msg.textContent = res.error === 'disabled'
+                        ? t(code, 'popup', 'disabled')
+                        : (res.error === 'page not ready' || res.error === 'no active tab'
+                            ? t(code, 'popup', 'engine_failed')
+                            : (res.error || t(code, 'popup', 'invalid_url')));
                     return;
                 }
                 msg.classList.add('ok');

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Scribd Download",
-  "version": "3.1.0",
+  "version": "3.1.1",
   "description": "Scribd document downloader — two PDF engines, editable filename prompt, live download progress, zero-touch self-updating, 8 languages. By Tarık Eler.",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwMh+emJIA3zI/mfc47qR+AVMGXGHO2RxYSqTQ3EYqdR7wHXWqcQ/+gmn69IaWb7m1YYmywuXIrZDzCVn4KCtVtWZMfrASs5VgZpjXm6xJwTpcwF8ncY/9s4flWRdwfbZzew2N47z/KfvosyX7BKjFIzJrd8km70fYGldOC1+N3BceVKNjWoO3Y+DGv4luL+VXuc1zKbFQLLfcl/MUHfHh3NJ04tPI/GXHo7MoJWg/qMjecIMu37jN2WF0vCWqBNyzZ0CIflBCzaYwspEFYMTb6IrBD+zrdAlintn8U48TluMFA9dOU3bpW9nMul+qRSESfWvSxuhW6OA3K55UejvHQIDAQAB",
   "browser_specific_settings": {

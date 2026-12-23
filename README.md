@@ -2,11 +2,11 @@
 
 # ⚡ Scribd Download
 
-**v3.0.0** · Chrome & Firefox extension · 8 languages
+**v3.1.1** · Chrome & Firefox extension · 8 languages
 
 <img src="https://flagcdn.com/w20/gb.png" alt="EN" width="20" /> [English](README.md) · <img src="https://flagcdn.com/w20/tr.png" alt="TR" width="20" /> [Türkçe](README.tr.md) · <img src="https://flagcdn.com/w20/de.png" alt="DE" width="20" /> [Deutsch](README.de.md)
 
-[![Version](https://img.shields.io/badge/version-3.0.0-098647?style=flat-square)](https://github.com/tarikelertarnak/Scribd-Download/releases/latest)
+[![Version](https://img.shields.io/badge/version-3.1.1-098647?style=flat-square)](https://github.com/tarikelertarnak/Scribd-Download/releases/latest)
 [![License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
 [![Developed by](https://img.shields.io/badge/developed%20by-tarikelertarnak-181717?style=flat-square&logo=github)](https://github.com/tarikelertarnak)
 
@@ -54,8 +54,8 @@ Developed by **Tarık Eler** ([@tarikelertarnak](https://github.com/tarikelertar
 
 Get the ZIP for your browser from [Releases](https://github.com/tarikelertarnak/Scribd-Download/releases/latest):
 
-- `Scribd-Download-v3.0.0-chrome.zip` → Chrome / Edge / Brave
-- `Scribd-Download-v3.0.0-firefox.zip` → Firefox
+- `Scribd-Download-v3.1.1-chrome.zip` → Chrome / Edge / Brave
+- `Scribd-Download-v3.1.1-firefox.zip` → Firefox
 
 ## 🛠️ Installation
 

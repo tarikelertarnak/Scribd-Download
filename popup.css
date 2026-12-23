@@ -10,7 +10,7 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; width: 350
 .header { position: relative; background: linear-gradient(135deg, #10b981 0%, #098647 65%, #076c3a 100%); padding: 18px 18px 15px; overflow: hidden; }
 .header:after { content: ''; position: absolute; right: -30px; top: -40px; width: 130px; height: 130px; background: radial-gradient(circle, rgba(255,255,255,.2), transparent 70%); border-radius: 50%; }
 .header h1 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -.02em; display: flex; align-items: center; gap: 9px; }
-.header h1 .brand-icon { flex: none; }
+.header h1 .brand-icon { flex: none; width: 24px; height: 24px; border-radius: 7px; box-shadow: 0 2px 6px rgba(0,0,0,.28); }
 .header p { margin: 4px 0 0; font-size: 11.5px; opacity: .9; }
 .ver { position: absolute; top: 18px; right: 16px; font-size: 10px; font-weight: 700; background: rgba(255,255,255,.18); padding: 3px 8px; border-radius: 20px; }
 .content { padding: 13px 16px 16px; }
@@ -46,7 +46,12 @@ select { min-height: 36px; cursor: pointer; }
 .settings summary::-webkit-details-marker { display: none; }
 .settings summary:before { content: '⚙️ '; }
 .settings-body { padding: 0 13px 13px; border-top: 1px solid var(--border); }
-.update-status { font-size: 11.5px; color: var(--muted); line-height: 1.5; margin: 8px 0; }
+.update-status { font-size: 11.5px; color: var(--muted); line-height: 1.5; margin: 8px 0; padding: 8px 10px; background: var(--card-2); border: 1px solid var(--border); border-radius: 8px; }
+.update-status.err { color: #fca5a5; border-color: rgba(248,113,113,.35); background: rgba(248,113,113,.08); }
+.update-status.busy { color: #fcd34d; }
+.update-status.ok { color: #a7f3d0; }
+.card.main:has(#enable-plugin:not(:checked)) ~ #link-card { opacity: .55; }
+.msg.err { color: #fca5a5; }
 #engine-select, #lang-select { width: 100%; margin-top: 5px; padding: 7px 8px; background: var(--card-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; font-size: 12px; }
 #engine-select:focus-visible, #lang-select:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible { outline: 2px solid #6ee7b7; outline-offset: 2px; }
 .progress { display: none; height: 4px; background: rgba(255,255,255,.08); border-radius: 4px; overflow: hidden; margin-top: 9px; }

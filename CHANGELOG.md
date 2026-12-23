@@ -2,6 +2,23 @@
 
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.1.1] - 2026-12-23
+
+### Fixed
+- İngilizce `"working"` / `"İndiriliyor"` takılması: `libs/i18n.js` içindeki eksik `overlay` ve `popup` durum anahtarları 8 dilde tamamlandı; `I18n.t` artık anahtar adını ham metin olarak göstermiyor.
+- `content.js`: `download_engine` geri çağrısının tamamlanma etiketini ezmesi engellendi; 120 sn polling kesintisi kaldırıldı, `complete`/`failed` kesin durumları butonu geri açıyor; `pipelineEnabled` kapatıldığında indirme başlatılmıyor.
+- `background.js`: `download_engine` tek giriş noktasına indirgendi, `pipelineEnabled` kontrolü eklendi.
+- `popup.js`: motorun İngilizce ilerleme mesajları ve güncelleme hata kodları yerine `phase` tabanlı yerel metinler gösteriliyor; Enter ile indirme, güncelleme bölümünde görsel hata/bekleme durumları.
+- Güncelleme bildirimleri ve popup başlığı Scribd sayfasının gerçek favicon geometrisinden üretilen ikonlarla hizalandı.
+
+### Added
+- `tests/self-check.mjs`: 8 dil anahtarları, manifest/native-host origin uyumu, ikonlar ve JS sözdizimi için tek komutluk regresyon kontrolü.
+
+## [3.1.0] - 2026-12-23
+
+### Changed
+- Native host canlı kalma süresi (stdin açık = host açık), genişletilmiş kurulum dizini keşfi ve 20 sn native timeout.
+
 ## [3.0.0] - 2026-12-23
 
 ### Removed

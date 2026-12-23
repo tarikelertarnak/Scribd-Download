@@ -289,45 +289,11 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
         return true;
     }
 
-    // ponytail v3.0.0: iki Scribd PDF motoru — 'default' = Script PDF offscreen
+    // ponytail v3.1.0: iki Scribd PDF motoru — 'default' = Script PDF offscreen
     // builder; 'legacy' = Scribd Download for Web (vdownloaders/ilide pipeline).
+    // Eklenti ayarlardan kapalıysa indirme başlatılmaz (pipelineEnabled).
     if (request.action === "download_engine") {
-        if (chrome.storage && chrome.storage.local) {
-            chrome.storage.local.set({ engine: request.engine || 'default' });
-        }
-        const engine = request.engine || 'default';
-        const url = request.docUrl || '';
-        if (engine === 'default' || engine === 'backup') {
-            (async () => {
-                try {
-                    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-                    if (!tab || !tab.id) throw new Error('no active tab');
-                    let frames = [];
-                    if (chrome.webNavigation && chrome.webNavigation.getAllFrames) {
-                        frames = await chrome.webNavigation.getAllFrames({ tabId: tab.id }) || [];
-                    }
-                    const frame = frames.find(f => f.url && /scribd\.com/i.test(f.url)) || { frameId: 0 };
-                    let prepared;
-                    try {
-                        prepared = await chrome.tabs.sendMessage(tab.id, { type: 'prepare-job' }, { frameId: frame.frameId });
-                    } catch (_) {
-                        await chrome.scripting.executeScript({ target: { tabId: tab.id, frameIds: [frame.frameId] }, files: ['engines/backup/content.js'] });
-                        prepared = await chrome.tabs.sendMessage(tab.id, { type: 'prepare-job' }, { frameId: frame.frameId });
-                    }
-                    if (!prepared || !prepared.ok) throw new Error((prepared && prepared.error) || 'page not ready');
-                    const job = prepared.job;
-                    if (request.docName) job.filename = safePdfName(String(request.docName));
-                    const started = await startJob(job);
-                    sendResponse({ success: !!(started && started.ok), engine: 'default', result: started });
-                } catch (e) { sendResponse({ success: false, engine: 'default', error: e.message }); }
-            })();
-            return true;
-        }
-        // legacy: Scribd Download for Web (vdownloaders/ilide pipeline)
-        chrome.tabs.create({ url: "https://scribd.vdownloaders.com/" }, async (newTab) => {
-            await StateManager.set({ docUrl: url, docName: request.docName || '', active: true, tabId: newTab.id });
-            sendResponse({ success: true, engine: 'legacy' });
-        });
+        runDownloadEngine(request).then(sendResponse);
         return true;
     }
 
@@ -336,6 +302,45 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
         return true;
     }
 });
+
+// ponytail v3.1.0: tek indirme giriş noktası; popup ve içerik butonu aynı akışı kullanır.
+async function runDownloadEngine(request) {
+    const prefs = await chrome.storage.local.get(['engine', 'pipelineEnabled']);
+    if (prefs.pipelineEnabled === false) return { success: false, engine: 'default', error: 'disabled' };
+    const engine = request.engine || prefs.engine || 'default';
+    await chrome.storage.local.set({ engine });
+    const url = request.docUrl || '';
+    if (engine === 'default' || engine === 'backup') {
+        try {
+            const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+            if (!tab || !tab.id) throw new Error('no active tab');
+            let frames = [];
+            if (chrome.webNavigation && chrome.webNavigation.getAllFrames) {
+                frames = await chrome.webNavigation.getAllFrames({ tabId: tab.id }) || [];
+            }
+            const frame = frames.find(f => f.url && /scribd\.com/i.test(f.url)) || { frameId: 0 };
+            let prepared;
+            try {
+                prepared = await chrome.tabs.sendMessage(tab.id, { type: 'prepare-job' }, { frameId: frame.frameId });
+            } catch (_) {
+                await chrome.scripting.executeScript({ target: { tabId: tab.id, frameIds: [frame.frameId] }, files: ['engines/backup/content.js'] });
+                prepared = await chrome.tabs.sendMessage(tab.id, { type: 'prepare-job' }, { frameId: frame.frameId });
+            }
+            if (!prepared || !prepared.ok) throw new Error((prepared && prepared.error) || 'page not ready');
+            const job = prepared.job;
+            if (request.docName) job.filename = safePdfName(String(request.docName));
+            const started = await startJob(job);
+            return { success: !!(started && started.ok), engine: 'default', result: started };
+        } catch (e) { return { success: false, engine: 'default', error: e.message }; }
+    }
+    // legacy: Scribd Download for Web (vdownloaders/ilide pipeline)
+    return new Promise((resolve) => {
+        chrome.tabs.create({ url: "https://scribd.vdownloaders.com/" }, async (newTab) => {
+            await StateManager.set({ docUrl: url, docName: request.docName || '', active: true, tabId: newTab.id });
+            resolve({ success: true, engine: 'legacy' });
+        });
+    });
+}
 
 // ponytail: v2.1.0 — eski scripting tabanlı otomasyon akışı kaldırıldı.
 // Artık pipeline.js content script'i vdownloaders + ilide host'larında document_start'ta

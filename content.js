@@ -60,7 +60,7 @@ const Interface = {
     const href = window.location.href;
     const docId = Utils.getDocumentId();
     if (!docId) return;
-    // ponytail v3.0.0: Scribd sayfasındaki buton ayarlardaki motoru kullanır;
+    // ponytail v3.1.0: Scribd sayfasındaki buton ayarlardaki motoru kullanır;
     // tıklama anında görünür ilerleme gösterir.
     const labelEl = btn && btn.querySelector('.sdl-our-label');
     const original = labelEl ? labelEl.textContent : null;
@@ -70,51 +70,70 @@ const Interface = {
       btn.style.opacity = '.82';
       if (labelEl) labelEl.textContent = label('preparing');
     }
-    chrome.storage.local.get(['engine'], (r) => {
+    watchProgress(btn, labelEl, original);
+    chrome.storage.local.get(['engine', 'pipelineEnabled'], (r) => {
+      if (r.pipelineEnabled === false) {
+        restoreButton(btn, labelEl, original, label('disabled'));
+        return;
+      }
       chrome.runtime.sendMessage({
         action: 'download_engine', engine: r.engine || 'default', docUrl: href, docName: Utils.getCleanFilename() + '.pdf'
       }, (res) => {
-        if (!btn) return;
+        if (!btn || !timerId) return;
         if (res && res.success === false) {
-          btn.disabled = false;
-          btn.style.cursor = 'pointer';
-          btn.style.opacity = '';
-          if (labelEl) labelEl.textContent = original || label('direct_btn');
+          restoreButton(btn, labelEl, original, label('failed'));
+          return;
+        }
+        if ((r.engine || 'default') === 'legacy') {
+          restoreButton(btn, labelEl, original);
           return;
         }
         if (labelEl) labelEl.textContent = label('working');
       });
     });
-    watchProgress(btn, labelEl, original);
   }
 };
 
-// ponytail v3.0.0: offscreen Script PDF motorunun canlı ilerlemesini buton üstünde göster.
+function restoreButton(btn, labelEl, original, text) {
+  clearInterval(timerId); timerId = null;
+  if (!btn) return;
+  btn.disabled = false;
+  btn.style.cursor = 'pointer';
+  btn.style.opacity = '';
+  const finalText = text || original || label('direct_btn');
+  if (labelEl) labelEl.textContent = finalText;
+  // Durum yazısı (başladı/başarısız) kısa süre görünür, sonra buton eski hâline döner.
+  if (text && labelEl) {
+    setTimeout(() => {
+      if (labelEl.textContent === finalText) labelEl.textContent = original || label('direct_btn');
+    }, 3500);
+  }
+}
+
+// ponytail v3.1.0: offscreen Script PDF motorunun canlı ilerlemesini buton üstünde göster.
+// complete/failed kesin gelir; 10 dk üst sınır yalnızca service worker ölürse devreye girer.
+let timerId = null;
 function watchProgress(btn, labelEl, original) {
+  clearInterval(timerId);
   let ticks = 0;
-  const timer = setInterval(() => {
+  timerId = setInterval(() => {
     ticks++;
     if (!chrome.runtime || !chrome.runtime.sendMessage) return;
     chrome.runtime.sendMessage({ action: 'engine_status' }, (res) => {
       const st = res && res.state;
       if (!st) return;
       const done = st.running === false && (st.phase === 'complete' || st.phase === 'failed');
-      const running = st.running || ['rendering', 'assembling', 'saving'].includes(st.phase);
-      if (running && btn) {
+      const active = st.running || ['preparing', 'rendering', 'assembling', 'saving'].includes(st.phase);
+      if (active && labelEl) {
         const pct = st.total > 0 && st.phase === 'rendering'
           ? Math.round(st.completed / st.total * 100) : null;
-        if (labelEl) labelEl.textContent = pct != null
-          ? label('rendering') + ' ' + pct + '%' : label('working');
+        labelEl.textContent = pct != null
+          ? label('rendering') + ' ' + pct + '%'
+          : label(st.phase === 'saving' ? 'downloading' : (st.phase === 'assembling' ? 'assembling' : 'working'));
       }
-      if (done || ticks > 240) {
-        clearInterval(timer);
-        if (btn) {
-          btn.disabled = false;
-          btn.style.cursor = 'pointer';
-          btn.style.opacity = '';
-          if (labelEl) labelEl.textContent = st.phase === 'failed'
-            ? label('failed') : (original || label('direct_btn'));
-        }
+      if (done || ticks > 1200) {
+        restoreButton(btn, labelEl, original, st.phase === 'failed'
+          ? label('failed') : (st.phase === 'complete' ? label('done') : (original || label('direct_btn'))));
       }
     });
   }, 500);
