@@ -56,23 +56,69 @@ const Utils = {
 };
 
 const Interface = {
-  execute: () => {
+  execute: (btn) => {
     const href = window.location.href;
-    // ponytail v2.5: Studocu sayfasında kendi debugger motorumuzu kullan.
-    if (/studocu\.(com|vn|id)|studeersnel\.nl/i.test(window.location.hostname)) {
-      chrome.runtime.sendMessage({ action: 'download_engine', engine: 'studocu', docUrl: href, docName: Utils.getCleanFilename() + '.pdf' });
-      return;
-    }
     const docId = Utils.getDocumentId();
     if (!docId) return;
-    // ponytail v2.5: Scribd sayfasındaki buton ayarlardaki motoru kullanır.
+    // ponytail v3.0.0: Scribd sayfasındaki buton ayarlardaki motoru kullanır;
+    // tıklama anında görünür ilerleme gösterir.
+    const labelEl = btn && btn.querySelector('.sdl-our-label');
+    const original = labelEl ? labelEl.textContent : null;
+    if (btn) {
+      btn.disabled = true;
+      btn.style.cursor = 'wait';
+      btn.style.opacity = '.82';
+      if (labelEl) labelEl.textContent = label('preparing');
+    }
     chrome.storage.local.get(['engine'], (r) => {
       chrome.runtime.sendMessage({
         action: 'download_engine', engine: r.engine || 'default', docUrl: href, docName: Utils.getCleanFilename() + '.pdf'
+      }, (res) => {
+        if (!btn) return;
+        if (res && res.success === false) {
+          btn.disabled = false;
+          btn.style.cursor = 'pointer';
+          btn.style.opacity = '';
+          if (labelEl) labelEl.textContent = original || label('direct_btn');
+          return;
+        }
+        if (labelEl) labelEl.textContent = label('working');
       });
     });
+    watchProgress(btn, labelEl, original);
   }
 };
+
+// ponytail v3.0.0: offscreen Script PDF motorunun canlı ilerlemesini buton üstünde göster.
+function watchProgress(btn, labelEl, original) {
+  let ticks = 0;
+  const timer = setInterval(() => {
+    ticks++;
+    if (!chrome.runtime || !chrome.runtime.sendMessage) return;
+    chrome.runtime.sendMessage({ action: 'engine_status' }, (res) => {
+      const st = res && res.state;
+      if (!st) return;
+      const done = st.running === false && (st.phase === 'complete' || st.phase === 'failed');
+      const running = st.running || ['rendering', 'assembling', 'saving'].includes(st.phase);
+      if (running && btn) {
+        const pct = st.total > 0 && st.phase === 'rendering'
+          ? Math.round(st.completed / st.total * 100) : null;
+        if (labelEl) labelEl.textContent = pct != null
+          ? label('rendering') + ' ' + pct + '%' : label('working');
+      }
+      if (done || ticks > 240) {
+        clearInterval(timer);
+        if (btn) {
+          btn.disabled = false;
+          btn.style.cursor = 'pointer';
+          btn.style.opacity = '';
+          if (labelEl) labelEl.textContent = st.phase === 'failed'
+            ? label('failed') : (original || label('direct_btn'));
+        }
+      }
+    });
+  }, 500);
+}
 
 const label = (key) => {
   const lang = AppState.language;
@@ -98,7 +144,7 @@ function makeOurButton() {
   btn.style.cssText = `display:inline-flex;align-items:center;justify-content:center;background:#098647;color:#fff;border:none;padding:0 20px;height:40px;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;font-family:system-ui,-apple-system,sans-serif;box-shadow:0 4px 10px rgba(9,134,71,.35);transition:filter .2s;user-select:none;`;
   btn.onmouseenter = () => { btn.style.filter = "brightness(1.12)"; };
   btn.onmouseleave = () => { btn.style.filter = "brightness(1)"; };
-  btn.onclick = (e) => { e.preventDefault(); e.stopPropagation(); Interface.execute(); };
+  btn.onclick = (e) => { e.preventDefault(); e.stopPropagation(); Interface.execute(btn); };
   shadow.appendChild(btn);
   return host;
 }
@@ -146,9 +192,7 @@ function replaceAllDownloadSurfaces() {
 }
 
 function hijackDownloadButton() {
-  // ponytail v2.5: Studocu sayfalarında da kendi yeşil indirme butonumuzu göster.
-  const isStudocu = /studocu\.(com|vn|id)|studeersnel\.nl/i.test(window.location.hostname);
-  if (!isStudocu && (!Utils.isScribdHost() || Utils.isEmbedView())) return;
+  if (!Utils.isScribdHost() || Utils.isEmbedView()) return;
   if (document.getElementById('sdl-shadow-host')) return; // bir kez ekle, tekrar yok
 
   // Önce ana split-dropdown'ın yerine kendi butonumuzu koy, SONRA kaldır.
@@ -186,8 +230,7 @@ const observer = new MutationObserver(() => {
 });
 
 window.addEventListener('load', () => {
-  const isStudocu = /studocu\.(com|vn|id)|studeersnel\.nl/i.test(window.location.hostname);
-  if (!isStudocu && (!Utils.isScribdHost() || Utils.isEmbedView())) return;
+  if (!Utils.isScribdHost() || Utils.isEmbedView()) return;
   hijackDownloadButton();
   observer.observe(document.body, { childList: true, subtree: true });
 });

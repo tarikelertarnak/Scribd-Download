@@ -7,19 +7,20 @@
 }
 * { box-sizing: border-box; }
 body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; width: 350px; margin: 0; background: var(--bg); color: var(--text); font-size: 13px; }
-.header { position: relative; background: linear-gradient(135deg, #2563eb 0%, #1e40af 60%, #1d4ed8 100%); padding: 18px 18px 15px; overflow: hidden; }
-.header:after { content: ''; position: absolute; right: -30px; top: -40px; width: 130px; height: 130px; background: radial-gradient(circle, rgba(255,255,255,.18), transparent 70%); border-radius: 50%; }
-.header h1 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -.02em; display: flex; align-items: center; gap: 8px; }
-.header p { margin: 4px 0 0; font-size: 12px; opacity: .82; }
-.ver { position: absolute; top: 18px; right: 16px; font-size: 10px; font-weight: 700; background: rgba(255,255,255,.16); padding: 3px 8px; border-radius: 20px; }
+.header { position: relative; background: linear-gradient(135deg, #10b981 0%, #098647 65%, #076c3a 100%); padding: 18px 18px 15px; overflow: hidden; }
+.header:after { content: ''; position: absolute; right: -30px; top: -40px; width: 130px; height: 130px; background: radial-gradient(circle, rgba(255,255,255,.2), transparent 70%); border-radius: 50%; }
+.header h1 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -.02em; display: flex; align-items: center; gap: 9px; }
+.header h1 .brand-icon { flex: none; }
+.header p { margin: 4px 0 0; font-size: 11.5px; opacity: .9; }
+.ver { position: absolute; top: 18px; right: 16px; font-size: 10px; font-weight: 700; background: rgba(255,255,255,.18); padding: 3px 8px; border-radius: 20px; }
 .content { padding: 13px 16px 16px; }
 .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 13px; margin-bottom: 11px; box-shadow: var(--shadow); }
 .card-head { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; }
-.card-head .label { font-size: 11px; font-weight: 800; color: var(--accent-2); text-transform: uppercase; letter-spacing: .06em; }
-.card-head .icon { font-size: 15px; }
-.section-title { display: block; font-size: 10.5px; font-weight: 800; color: var(--accent-2); text-transform: uppercase; letter-spacing: .07em; margin-bottom: 6px; }
+.card-head .label { font-size: 11px; font-weight: 800; color: #6ee7b7; text-transform: uppercase; letter-spacing: .06em; }
+.card-head .section-icon { color: #6ee7b7; flex: none; }
+.section-title { display: block; font-size: 10.5px; font-weight: 800; color: #6ee7b7; text-transform: uppercase; letter-spacing: .07em; margin-bottom: 6px; }
 input[type=url], select { width: 100%; background: var(--card-2); color: var(--text); border: 1px solid var(--border); border-radius: 9px; padding: 9px 11px; font-size: 12px; outline: none; transition: border-color .15s; }
-input[type=url]:focus, select:focus { border-color: var(--accent); }
+input[type=url]:focus, select:focus { border-color: var(--green-h); }
 input::placeholder { color: #64748b; }
 select { min-height: 36px; cursor: pointer; }
 .btn { width: 100%; margin-top: 8px; background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; border: none; border-radius: 9px; padding: 10px; font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: filter .15s, transform .1s; }
@@ -41,17 +42,22 @@ select { min-height: 36px; cursor: pointer; }
 .switch input:checked + .slider { background: var(--green); }
 .switch input:checked + .slider:before { transform: translateX(20px); }
 .settings { padding: 0; }
-.settings summary { padding: 12px 13px; cursor: pointer; font-size: 12.5px; font-weight: 700; color: var(--accent-2); list-style: none; }
+.settings summary { padding: 12px 13px; cursor: pointer; font-size: 12.5px; font-weight: 700; color: #6ee7b7; list-style: none; }
 .settings summary::-webkit-details-marker { display: none; }
 .settings summary:before { content: '⚙️ '; }
 .settings-body { padding: 0 13px 13px; border-top: 1px solid var(--border); }
 .update-status { font-size: 11.5px; color: var(--muted); line-height: 1.5; margin: 8px 0; }
-#engine-select { width: 100%; margin-top: 5px; padding: 7px 8px; background: var(--card-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; font-size: 12px; }
-#lang-select { width: 100%; margin-top: 5px; padding: 7px 8px; background: var(--card-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; font-size: 12px; }
-#engine-select:focus-visible, #lang-select:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+#engine-select, #lang-select { width: 100%; margin-top: 5px; padding: 7px 8px; background: var(--card-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; font-size: 12px; }
+#engine-select:focus-visible, #lang-select:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible { outline: 2px solid #6ee7b7; outline-offset: 2px; }
+.progress { display: none; height: 4px; background: rgba(255,255,255,.08); border-radius: 4px; overflow: hidden; margin-top: 9px; }
+.progress.on { display: block; }
+.progress-bar { height: 100%; width: 12%; background: linear-gradient(90deg, #10b981, #34d399); border-radius: 4px; transition: width .35s ease; }
+.progress-bar.indeterminate { width: 35%; animation: sdl-slide 1.1s ease-in-out infinite; }
+@keyframes sdl-slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }
 .msg { font-size: 11px; margin-top: 7px; min-height: 13px; color: #fcd34d; }
+.msg.ok { color: #6ee7b7; }
 .pill { display: inline-block; padding: 1px 7px; border-radius: 20px; background: rgba(148,163,184,.16); font-size: 10px; font-weight: 700; }
 .pill.new { background: rgba(9,134,71,.25); color: #6ee7b7; }
 .footer { padding: 11px; text-align: center; border-top: 1px solid var(--border); font-size: 10.5px; color: var(--muted); }
-.footer a { color: var(--accent-2); text-decoration: none; font-weight: 600; }
+.footer a { color: #6ee7b7; text-decoration: none; font-weight: 600; }
 .footer a:hover { text-decoration: underline; }

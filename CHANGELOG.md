@@ -2,6 +2,21 @@
 
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.0.0] - 2026-12-23
+
+### Removed
+- Studocu motoru tamamen kaldırıldı: motor seçeneği, `engines/studocu/`, host izinleri, content script eşleşmeleri ve `debugger` izni silindi.
+
+### Added
+- İki Scribd PDF motoru, net adlarla: **Script PDF** (varsayılan, offscreen builder) ve **Scribd Download for Web** (eski vdownloaders pipeline).
+- Script PDF motorunda indirmeden önce dosya adı sorma: kaydetme penceresi (`saveAs`) açılıyor, ad sayfadaki temiz belge adından önceden dolduruluyor.
+- Görünür indirme ilerlemesi: sayfa butonu "Sayfalar işleniyor %N" gösteriyor, popup'ta ilerleme çubuğu; tamamlanınca/başarısız olunca butonlar geri açılıyor.
+- Yeni ikonlar: yeşil gradient + "S" + indirme oku (16/28/32/48/128 px); popup başlığında yeni marka ikonu.
+
+### Changed
+- Popup yeniden tasarlandı: yeşil gradient başlık, motor seçici iki net seçenek, canlı ilerleme çubuğu, erişilebilir focus-visible stilleri.
+- i18n: motor etiketleri ve alt başlık 8 dilde güncellendi; buton metni "mavi"→"yeşil"; overlay için `preparing`/`working`/`rendering`/`failed` anahtarları eklendi (EN/TR/DE, kalan diller EN'e düşer).
+
 ## [2.1.7] - 2026-12-22
 
 ### Changed

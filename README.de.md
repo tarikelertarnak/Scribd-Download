@@ -2,11 +2,11 @@
 
 # ⚡ Scribd Download
 
-**v2.1.7** · Chrome & Firefox Erweiterung · 8 Sprachen
+**v3.0.0** · Chrome & Firefox Erweiterung · 8 Sprachen
 
 <img src="https://flagcdn.com/w20/gb.png" alt="EN" width="20" /> [English](README.md) · <img src="https://flagcdn.com/w20/tr.png" alt="TR" width="20" /> [Türkçe](README.tr.md) · <img src="https://flagcdn.com/w20/de.png" alt="DE" width="20" /> [Deutsch](README.de.md)
 
-[![Version](https://img.shields.io/badge/version-2.1.7-098647?style=flat-square)](https://github.com/tarikelertarnak/Scribd-Download/releases/latest)
+[![Version](https://img.shields.io/badge/version-3.0.0-098647?style=flat-square)](https://github.com/tarikelertarnak/Scribd-Download/releases/latest)
 [![Entwickelt von](https://img.shields.io/badge/developed%20by-tarikelertarnak-181717?style=flat-square&logo=github)](https://github.com/tarikelertarnak)
 
 </div>
@@ -15,12 +15,19 @@
 
 ## 🧠 Über
 
-**Scribd Download** ist eine Browser-Erweiterung, die Scribd-Dokumente mit einem Klick in hoher Qualität herunterlädt. Sie ersetzt **jede** "Download"-Fläche auf der Seite durch unseren **markengrünen (#098647)** Button mit Scribd's eigenem Download-Icon — das gruppierte Split-Dropdown-Kombinationsfeld und der "Download free for 30 days"-Werbebutton in der Navigation werden entfernt.
+**Scribd Download** ist eine Browser-Erweiterung, die Scribd-Dokumente mit einem Klick als PDF in hoher Qualität herunterlädt. Sie ersetzt **jede** "Download"-Fläche auf der Seite durch unseren **markengrünen (#098647)** Button mit Scribd's eigenem Download-Icon — das gruppierte Split-Dropdown-Kombinationsfeld und der "Download free for 30 days"-Werbebutton in der Navigation werden entfernt.
+
+Zwei PDF-Motoren, beide fragen vor dem Speichern nach dem Dateinamen:
+
+| Motor | Funktionsweise |
+|---|---|
+| **Script PDF** (Standard) | Offscreen-Renderer erzeugt das PDF direkt aus den Scribd-Seitendaten; live Fortschritt am Button und im Popup; Speicher-Dialog öffnet sich, sobald es fertig ist |
+| **Scribd Download for Web** | Vollautomatische Overlay-Ebene über dem klassischen Web-Downloader; editierbarer Dateinamen-Dialog, keine Zwischenseiten sichtbar |
 
 - 🌐 **8 Sprachen** mit automatischer Gerätespracherkennung (EN / TR / DE zuerst im Auswahlfeld).
 - 🧩 **Chrome + Firefox**-Pakete über GitHub Releases.
-- 🔄 **Auto-Update-Tracking** (12-Stunden-Alarm, Abzeichen + Benachrichtigung).
-- ⚡ **Leichtgewichtig**: keine schweren PDF-Bibliotheken injiziert — keine "verlangsamt Ihren Browser"-Warnung.
+- 🔄 **Berührungsloses Auto-Update** über nativen Host + GitHub Releases API (12-Stunden-Prüfung, Abzeichen + Benachrichtigung, stille Installation + Neuladen).
+- ⚡ **Leichtgewichtig**: keine schweren PDF-Bibliotheken in die Scribd-Seite injiziert.
 
 Entwickelt von **Tarık Eler** ([@tarikelertarnak](https://github.com/tarikelertarnak)).
 
@@ -28,25 +35,26 @@ Entwickelt von **Tarık Eler** ([@tarikelertarnak](https://github.com/tarikelert
 
 | Funktion | Detail |
 |---|---|
+| Zwei Scribd-PDF-Motoren | Wechsel zwischen **Script PDF** und **Scribd Download for Web** im Popup → *Erweiterungseinstellungen* |
+| Dateiname-Abfrage in beiden Motoren | PDF-Name vor dem Speichern festlegen |
+| Live-Download-Fortschritt | Fortschrittsbalken / Prozent am Seiten-Button und im Popup — kein stiller Klick mehr |
 | Vollautomatische Overlay | Originalseiten `vdownloaders.com` / `ilide.info` nie sichtbar — ganzer Ablauf in eigener Ebene |
-| Bearbeitbarer Dateiname | PDF-Namen vor dem Download im Dialog "PDF İndir" festlegen |
-| Haupt-Schalter | Erweiterung oben im Popup ein/aus; separate Option für Originalseiten |
+| Haupt-Schalter | Erweiterung oben im Popup ein/aus |
 | Integrierter Button | Scribd's natives Icon + **#098647** Grün, ersetzt alle Download-Elemente |
 | Saubere Seite | Split-Dropdown-Kombinationsfeld und Nav-Werbebutton entfernt |
 | Download per Link | Scribd-Link im Popup einfügen und **Herunterladen** drücken |
+| Immer PDF | Quelle ist bereits PDF; keine vorgebliche Format-Konvertierung |
 | 8 Sprachen | Englisch, Türkisch, Deutsch, Spanisch, Französisch, Italienisch, Portugiesisch, Russisch |
-| Gerätesprache | Automatisch erkannt; nicht unterstützt → Englisch; jederzeit änderbar |
-| Kostenpflichtiger Button | Standardmäßig ausgeblendet; in *Erweiterungseinstellungen* aktivierbar |
-| Auto-Update | 12 h GitHub-Prüfung, Abzeichen + Benachrichtigung, passendes ZIP |
-| Leicht | Kein html2canvas / jsPDF injiziert |
+| Gerätesprache | Automatisch erkannt; nicht unterstützt → Englisch; jederzeit im Popup änderbar |
+| Auto-Update | 12 h GitHub-Prüfung, Abzeichen + Benachrichtigung, stille Installation + Neuladen |
 | Schwebender Button | Falls kein Button gefunden wird, erscheint unten rechts ein grüner Button |
 
 ## 📥 Download (neueste Version)
 
 ZIP für Ihren Browser von [Releases](https://github.com/tarikelertarnak/Scribd-Download/releases/latest):
 
-- `Scribd-Download-vX-chrome.zip` → Chrome / Edge / Brave
-- `Scribd-Download-vX-firefox.zip` → Firefox
+- `Scribd-Download-v3.0.0-chrome.zip` → Chrome / Edge / Brave
+- `Scribd-Download-v3.0.0-firefox.zip` → Firefox
 
 ## 🛠️ Installation
 
@@ -64,11 +72,9 @@ ZIP für Ihren Browser von [Releases](https://github.com/tarikelertarnak/Scribd-
 
 1. Scribd-Dokument öffnen (z. B. `https://www.scribd.com/document/830424620/The-Official-Pokemon-Handbook-Deluxe-Edition-Maria-S-Barbo`).
 2. Grünen **Herunterladen**-Button neben dem Titel klicken (sonst schwebenden Button unten rechts).
-3. Download-Seite öffnet sich, Datei wird automatisch vorbereitet.
+3. Fortschritt beobachten; PDF-Dateinamen im Speicher-/Overlay-Dialog bestätigen.
 
 **Per Link:** Popup → URL einfügen → **Herunterladen**.
-
-**Kostenpflichtigen Button zurückholen:** Popup → *Erweiterungseinstellungen* → *Kostenpflichtigen Download anzeigen*.
 
 ## 📁 Projektstruktur
 
@@ -77,9 +83,10 @@ Scribd-Download/
 ├── .github/workflows/release.yml   # Tag-getriggerter Chrome + Firefox ZIP-Bau
 ├── icons/                          # 16/32/48/128 px Icons
 ├── libs/i18n.js                    # 8-Sprachen-Wörterbuch + resolve()
-├── background.js                   # Update-Manager, PDF-Downloader
-├── content.js                      # Site-Button-Ersetzung, Download-Flächen
-├── pipeline.js                     # Automatische Overlay-Pipeline & Dateinamen-Dialog
+├── engines/backup/                 # Script PDF Offscreen-Renderer
+├── background.js                   # Update-Manager, Motor-Dispatch, PDF-Downloader
+├── content.js                      # Site-Button-Ersetzung, Fortschritts-Feedback
+├── pipeline.js                     # Scribd Download for Web Overlay & Dateinamen-Dialog
 ├── manifest.json                   # MV3, Chrome + Firefox
 ├── overlay.css · popup.html · popup.css · popup.js
 ├── README.md (EN) · README.tr.md · README.de.md
@@ -89,7 +96,7 @@ Scribd-Download/
 
 ## 🌐 Sprachauswahl
 
-Das Popup öffnet in Ihrer Gerätesprache. Die Auswahl zeigt **English / Türkçe / Deutsch** zuerst, dann Ihre Gerätesprache (vorausgewählt) und die übrigen unterstützten Sprachen. Ihre Wahl wird gespeichert.
+Das Popup öffnet in Ihrer Gerätesprache. Die Auswahl zeigt **Gerätesprache** zuerst (vorausgewählt), dann **English / Türkçe / Deutsch** und die übrigen unterstützten Sprachen. Ihre Wahl wird gespeichert.
 
 ---
 

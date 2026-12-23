@@ -39,25 +39,25 @@ const I18n = {
         fr: 'Français', it: 'Italiano', pt: 'Português', ru: 'Русский'
     },
 
-    // ponytail v2.5: motor etiketleri 8 dilde; eksik çeviri İngilizceye düşer.
+    // ponytail v3.0.0: iki Scribd PDF motoru; eksik çeviri İngilizceye düşer.
     engineLabel: {
-        en: { default: 'Scribd PDF (ergs0204)', legacy: 'Scribd Download 2.16 / 2.1.6', studocu: 'Studocu / Scribd debugger' },
-        tr: { default: 'Scribd PDF (ergs0204)', legacy: 'Scribd Download 2.16 / 2.1.6', studocu: 'Studocu / Scribd debugger' },
-        de: { default: 'Scribd PDF (ergs0204)', legacy: 'Scribd Download 2.16 / 2.1.6', studocu: 'Studocu / Scribd debugger' },
-        es: { default: 'Scribd PDF (ergs0204)', legacy: 'Scribd Download 2.16 / 2.1.6', studocu: 'Studocu / Scribd debugger' },
-        fr: { default: 'Scribd PDF (ergs0204)', legacy: 'Scribd Download 2.16 / 2.1.6', studocu: 'Studocu / Scribd debugger' },
-        it: { default: 'Scribd PDF (ergs0204)', legacy: 'Scribd Download 2.16 / 2.1.6', studocu: 'Studocu / Scribd debugger' },
-        pt: { default: 'Scribd PDF (ergs0204)', legacy: 'Scribd Download 2.16 / 2.1.6', studocu: 'Studocu / Scribd debugger' },
-        ru: { default: 'Scribd PDF (ergs0204)', legacy: 'Scribd Download 2.16 / 2.1.6', studocu: 'Studocu / Scribd debugger' }
+        en: { default: 'Script PDF', legacy: 'Scribd Download for Web' },
+        tr: { default: 'Script PDF', legacy: 'Scribd Download for Web' },
+        de: { default: 'Script PDF', legacy: 'Scribd Download for Web' },
+        es: { default: 'Script PDF', legacy: 'Scribd Download for Web' },
+        fr: { default: 'Script PDF', legacy: 'Scribd Download for Web' },
+        it: { default: 'Script PDF', legacy: 'Scribd Download for Web' },
+        pt: { default: 'Script PDF', legacy: 'Scribd Download for Web' },
+        ru: { default: 'Script PDF', legacy: 'Scribd Download for Web' }
     },
 
     en: {
         popup: {
-            title: 'Scribd Download', subtitle: 'Document Downloader', status: 'System Active',
+            title: 'Scribd Download', subtitle: 'Scribd Download for Web', status: 'System Active',
             step1: 'Open a Scribd document or paste its link below.',
-            step2: 'Click the blue "Download" button, or press Download in this popup.',
+            step2: 'Click the green "Download" button, or press Download in this popup.',
             step3: 'The file is prepared and downloaded automatically.',
-footer: 'Developed by Tarık Eler', language: 'Language', engine_label: 'PDF engine', engine_desc: 'Default: scribd-pdf-downloader (ergs0204)',
+footer: 'Developed by Tarık Eler', language: 'Language', engine_label: 'PDF engine', engine_desc: 'Both engines ask for the PDF filename before saving',
             settings: 'Extension settings',
             enable: 'Enable extension', enable_desc: 'Turn off to stop downloads',
             auto_close: 'Auto-close tab', auto_close_desc: 'Close tab when download finishes',
@@ -75,7 +75,7 @@ footer: 'Developed by Tarık Eler', language: 'Language', engine_label: 'PDF eng
             note: 'Original pages hidden · fully automatic',
             dl_title: 'Download PDF', dl_sub: 'You can change the file name before downloading',
             dl_action: 'Download PDF', cancel: 'Cancel', done: 'Download started', closing: 'This tab will close automatically',
-            downloading: 'Downloading…',
+            downloading: 'Downloading…', preparing: 'Starting…', working: 'Preparing download…', rendering: 'Rendering', failed: 'Failed — retry',
             err_link: 'Could not connect. Please try again.',
             err_pdf: 'Could not get PDF link. Please try again.',
             err_pdf2: 'PDF link not found. Please refresh and try again.',
@@ -117,11 +117,11 @@ footer: 'Developed by Tarık Eler', language: 'Language', engine_label: 'PDF eng
     },
     tr: {
         popup: {
-            title: 'Scribd Download', subtitle: 'Döküman İndirici', status: 'Sistem Aktif',
+            title: 'Scribd Download', subtitle: 'Scribd Download for Web', status: 'Sistem Aktif',
             step1: 'Scribd dökümanını açın veya bağlantısını aşağıya yapıştırın.',
-            step2: 'Mavi "İndir" butonuna tıklayın ya da popup içinden İndir\'e basın.',
+            step2: 'Yeşil "İndir" butonuna tıklayın ya da popup içinden İndir\'e basın.',
             step3: 'Dosya hazırlanır ve otomatik olarak indirilir.',
-footer: 'Geliştiren: Tarık Eler', language: 'Dil', engine_label: 'PDF motoru', engine_desc: 'Varsayılan: scribd-pdf-downloader (ergs0204)',
+footer: 'Geliştiren: Tarık Eler', language: 'Dil', engine_label: 'PDF motoru', engine_desc: 'Her iki motor da kaydetmeden önce PDF dosya adını sorar',
             settings: 'Eklenti ayarları',
             enable: 'Eklentiyi aç / kapat', enable_desc: 'Kapalıyken indirme yapılmaz',
             auto_close: 'Otomatik sayfa kapatma', auto_close_desc: 'İndirme bitince sekmeyi kapat',
@@ -139,7 +139,7 @@ footer: 'Geliştiren: Tarık Eler', language: 'Dil', engine_label: 'PDF motoru',
             note: 'Orijinal sayfalar gösterilmiyor · işlem otomatik',
             dl_title: 'PDF İndir', dl_sub: 'Dosya adını indirmeden önce değiştirebilirsiniz',
             dl_action: 'PDF İndir', cancel: 'İptal', done: 'İndirme başladı', closing: 'Bu sekme otomatik kapanacak',
-            downloading: 'İndiriliyor…',
+            downloading: 'İndiriliyor…', preparing: 'Başlatılıyor…', working: 'İndirme hazırlanıyor…', rendering: 'Sayfalar işleniyor', failed: 'Başarısız — tekrar dene',
             err_link: 'Bağlantı kurulamadı. Lütfen tekrar deneyin.',
             err_pdf: 'PDF bağlantısı alınamadı. Lütfen tekrar deneyin.',
             err_pdf2: 'PDF bağlantısı bulunamadı. Lütfen sayfayı yenileyip tekrar deneyin.',
@@ -181,11 +181,11 @@ footer: 'Geliştiren: Tarık Eler', language: 'Dil', engine_label: 'PDF motoru',
     },
     de: {
         popup: {
-            title: 'Scribd Download', subtitle: 'Dokument-Downloader', status: 'System aktiv',
+            title: 'Scribd Download', subtitle: 'Scribd Download for Web', status: 'System aktiv',
             step1: 'Öffnen Sie das Scribd-Dokument, das Sie herunterladen möchten.',
             step2: 'Klicken Sie auf die blaue Schaltfläche „Direkt herunterladen".',
             step3: 'Die Datei wird vorbereitet und automatisch heruntergeladen.',
-footer: 'Entwickelt von Tarık Eler', language: 'Sprache', engine_label: 'PDF-Engine', engine_desc: 'Standard: scribd-pdf-downloader (ergs0204)',
+footer: 'Entwickelt von Tarık Eler', language: 'Sprache', engine_label: 'PDF-Engine', engine_desc: 'Beide Motore fragen vor dem Speichern nach dem PDF-Dateinamen',
             settings: 'Eklenti ayarları',
             enable: 'Erweiterung aktivieren', enable_desc: 'Aus = keine Downloads',
             auto_close: 'Tab automatisch schließen', auto_close_desc: 'Tab nach Download schließen',
@@ -203,7 +203,7 @@ footer: 'Entwickelt von Tarık Eler', language: 'Sprache', engine_label: 'PDF-En
             note: 'Originalseiten verborgen · vollständig automatisch',
             dl_title: 'PDF herunterladen', dl_sub: 'Sie können den Dateinamen vor dem Download ändern',
             dl_action: 'PDF herunterladen', cancel: 'Abbrechen', done: 'Download gestartet', closing: 'Dieser Tab schließt sich automatisch',
-            downloading: 'Wird heruntergeladen…',
+            downloading: 'Wird heruntergeladen…', preparing: 'Wird gestartet…', working: 'Download wird vorbereitet…', rendering: 'Seiten werden gerendert', failed: 'Fehlgeschlagen — erneut versuchen',
             err_link: 'Verbindung fehlgeschlagen. Bitte erneut versuchen.',
             err_pdf: 'PDF-Link konnte nicht abgerufen werden. Bitte erneut versuchen.',
             err_pdf2: 'PDF-Link nicht gefunden. Bitte Seite aktualisieren und erneut versuchen.',
@@ -243,11 +243,11 @@ footer: 'Entwickelt von Tarık Eler', language: 'Sprache', engine_label: 'PDF-En
     },
     es: {
         popup: {
-            title: 'Scribd Download', subtitle: 'Descargador de documentos', status: 'Sistema activo',
+            title: 'Scribd Download', subtitle: 'Scribd Download for Web', status: 'Sistema activo',
             step1: 'Abre el documento de Scribd que quieres descargar.',
             step2: 'Haz clic en el botón azul "Descarga directa".',
             step3: 'El archivo se prepara y se descarga automáticamente.',
-footer: 'Desarrollado por Tarık Eler', language: 'Idioma', engine_label: 'Motor PDF', engine_desc: 'Predeterminado: scribd-pdf-downloader (ergs0204)',
+footer: 'Desarrollado por Tarık Eler', language: 'Idioma', engine_label: 'Motor PDF', engine_desc: 'Ambos motores preguntan el nombre del PDF antes de guardar',
             settings: 'Configuración de la extensión',
             enable: 'Activar extensión', enable_desc: 'Apagada = sin descargas',
             auto_close: 'Cerrar pestaña automáticamente', auto_close_desc: 'Cerrar al terminar la descarga',
@@ -305,11 +305,11 @@ footer: 'Desarrollado por Tarık Eler', language: 'Idioma', engine_label: 'Motor
     },
     fr: {
         popup: {
-            title: 'Scribd Download', subtitle: 'Téléchargeur de documents', status: 'Système actif',
+            title: 'Scribd Download', subtitle: 'Scribd Download for Web', status: 'Système actif',
             step1: 'Ouvrez le document Scribd à télécharger.',
             step2: 'Cliquez sur le bouton bleu « Téléchargement direct ».',
             step3: 'Le fichier est préparé puis téléchargé automatiquement.',
-footer: 'Développé par Tarık Eler', language: 'Langue', engine_label: 'Moteur PDF', engine_desc: 'Par défaut : scribd-pdf-downloader (ergs0204)',
+footer: 'Développé par Tarık Eler', language: 'Langue', engine_label: 'Moteur PDF', engine_desc: 'Les deux moteurs demandent le nom du PDF avant enregistrement',
             settings: 'Paramètres de l\'extension',
             enable: 'Activer l\'extension', enable_desc: 'Désactivée = aucun téléchargement',
             auto_close: 'Fermer l’onglet automatiquement', auto_close_desc: 'Fermer après le téléchargement',
@@ -367,11 +367,11 @@ footer: 'Développé par Tarık Eler', language: 'Langue', engine_label: 'Moteur
     },
     it: {
         popup: {
-            title: 'Scribd Download', subtitle: 'Downloader di documenti', status: 'Sistema attivo',
+            title: 'Scribd Download', subtitle: 'Scribd Download for Web', status: 'Sistema attivo',
             step1: 'Apri il documento Scribd che vuoi scaricare.',
             step2: 'Clicca il pulsante blu "Download diretto".',
             step3: 'Il file viene preparato e scaricato automaticamente.',
-footer: 'Sviluppato da Tarık Eler', language: 'Lingua', engine_label: 'Motore PDF', engine_desc: 'Predefinito: scribd-pdf-downloader (ergs0204)',
+footer: 'Sviluppato da Tarık Eler', language: 'Lingua', engine_label: 'Motore PDF', engine_desc: 'Entrambi i motori chiedono il nome del PDF prima del salvataggio',
             settings: 'Impostazioni estensione',
             enable: 'Attiva estensione', enable_desc: 'Disattivata = nessun download',
             auto_close: 'Chiudi scheda automaticamente', auto_close_desc: 'Chiudi al termine del download',
@@ -429,11 +429,11 @@ footer: 'Sviluppato da Tarık Eler', language: 'Lingua', engine_label: 'Motore P
     },
     pt: {
         popup: {
-            title: 'Scribd Download', subtitle: 'Baixador de documentos', status: 'Sistema ativo',
+            title: 'Scribd Download', subtitle: 'Scribd Download for Web', status: 'Sistema ativo',
             step1: 'Abra o documento do Scribd que deseja baixar.',
             step2: 'Clique no botão azul "Download direto".',
             step3: 'O arquivo é preparado e baixado automaticamente.',
-footer: 'Desenvolvido por Tarık Eler', language: 'Idioma', engine_label: 'Motor PDF', engine_desc: 'Padrão: scribd-pdf-downloader (ergs0204)',
+footer: 'Desenvolvido por Tarık Eler', language: 'Idioma', engine_label: 'Motor PDF', engine_desc: 'Ambos os motores pedem o nome do PDF antes de salvar',
             settings: 'Configurações da extensão',
             enable: 'Ativar extensão', enable_desc: 'Desativada = sem downloads',
             auto_close: 'Fechar guia automaticamente', auto_close_desc: 'Fechar após o download',
@@ -491,11 +491,11 @@ footer: 'Desenvolvido por Tarık Eler', language: 'Idioma', engine_label: 'Motor
     },
     ru: {
         popup: {
-            title: 'Scribd Download', subtitle: 'Загрузчик документов', status: 'Система активна',
+            title: 'Scribd Download', subtitle: 'Scribd Download for Web', status: 'Система активна',
             step1: 'Откройте документ Scribd, который хотите скачать.',
             step2: 'Нажмите синюю кнопку «Скачать напрямую».',
             step3: 'Файл подготовится и скачается автоматически.',
-footer: 'Разработал Tarık Eler', language: 'Язык', engine_label: 'PDF-движок', engine_desc: 'По умолчанию: scribd-pdf-downloader (ergs0204)',
+footer: 'Разработал Tarık Eler', language: 'Язык', engine_label: 'PDF-движок', engine_desc: 'Оба движка спрашивают имя PDF перед сохранением',
             settings: 'Настройки расширения',
             enable: 'Включить расширение', enable_desc: 'Выключено = загрузок нет',
             auto_close: 'Закрывать вкладку автоматически', auto_close_desc: 'Закрывать после загрузки',

@@ -149,11 +149,17 @@
     }
     function updateEngineProgress(st) {
         if (!busy || !st) return;
-        if (st.running === false && (st.phase === 'idle' || st.phase === 'complete' || st.phase === 'failed')) return;
         if (st.total > 0 && st.phase !== 'assembling' && st.phase !== 'saving') {
             setProgress(Math.round(st.completed / st.total * 85), false);
         } else if (st.phase === 'assembling' || st.phase === 'saving') {
             setProgress(92, false);
+        }
+        if (st.running === false && (st.phase === 'complete' || st.phase === 'failed')) {
+            busy = false;
+            clearProgress();
+            dlBtn.disabled = false;
+            engineSel.disabled = false;
+            msg.classList.toggle('ok', st.phase === 'complete');
         }
         if (st.message) msg.textContent = st.message;
     }
@@ -199,7 +205,7 @@
                     // legacy opens the filename dialog in a new tab; popup can close.
                     busy = false;
                     clearProgress();
-                    window.close();
+                    setTimeout(function () { window.close(); }, 900);
                 }
                 // default (Script PDF): keep popup open to show real progress + filename dialog on Scribd page.
             });

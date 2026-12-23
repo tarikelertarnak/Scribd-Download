@@ -118,10 +118,10 @@ async function runJob(job) {
   const pdf = makePdf(output);
   const blob = new Blob([pdf], { type: "application/pdf" });
   const url = URL.createObjectURL(blob);
-  const filename = `${safeFilename(job.title || `scribd-${job.documentId}`)}.pdf`;
+  const filename = job.filename || `${safeFilename(job.title || `scribd-${job.documentId}`)}.pdf`;
   let downloadStarted = false;
   try {
-    await report({ running: true, phase: "saving", message: "PDF assembled. Opening the Save dialog…", completed, total: job.pages.length, textPages: textPageCount, failures: [], title: job.title });
+    await report({ running: true, phase: "saving", message: "PDF assembled. Saving…", completed, total: job.pages.length, textPages: textPageCount, failures: [], title: job.title });
     const saved = await chrome.runtime.sendMessage({ type: "save-pdf", url, filename });
     if (!saved?.ok) throw new Error(saved?.error || "Chrome could not save the PDF.");
     downloadStarted = true;

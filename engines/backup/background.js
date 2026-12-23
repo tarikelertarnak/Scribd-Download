@@ -26,8 +26,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 
   if (message?.type === "save-pdf") {
-    // ponytail v2.5: blob: URL offscreen belgesine aittir; onun bağlamında indir.
-    chrome.downloads.download({ url: message.url, filename: message.filename, saveAs: false, conflictAction: "uniquify" }).then(
+    // ponytail v3.0.0: blob: URL offscreen belgesine aittir; kullanıcı dosya adını onaylar.
+    chrome.downloads.download({ url: message.url, filename: message.filename, saveAs: true, conflictAction: "uniquify" }).then(
       id => sendResponse({ ok: true, downloadId: id }),
       error => sendResponse({ ok: false, error: error.message })
     );
