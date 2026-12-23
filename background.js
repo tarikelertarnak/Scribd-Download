@@ -123,9 +123,9 @@ const UpdateManager = {
         } catch (_) {}
     },
     native: (msg) => new Promise((resolve) => {
-        // ponytail: yerel host yoksa/yanıt vermezse 3 sn içinde çöz, asılı kalma.
+        // ponytail: ZIP indirmesi 3 sn'yi aşabilir; 20 sn üst sınır, asılı kalmaz.
         let done = false;
-        const timer = setTimeout(() => { if (!done) { done = true; resolve({ ok: false, error: 'native host timeout' }); } }, 3000);
+        const timer = setTimeout(() => { if (!done) { done = true; resolve({ ok: false, error: 'native host timeout' }); } }, 20000);
         try {
             chrome.runtime.sendNativeMessage(NATIVE_HOST, msg, (res) => {
                 if (done) return;

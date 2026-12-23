@@ -19,11 +19,11 @@ namespace ScribdUpdater
     internal static class Program
     {
         const string HOST = "com.tarikelertarnak.scribdupdate";
-        // ponytail: sabit Chrome ID — manifest.json "key" alanıyla birebir eşleşmeli.
-        const string CHROME_ID = "jjlcaoelkfgpkblgdbbglmimcpiicofk";
+        // ponytail: sabit Chrome ID — manifest.json "key" alanından türetilir (SHA256(base64 DER SPKI) ilk 16 bayt, a-p).
+        const string CHROME_ID = "jjmjilkceaeooealhkafcgkpdkgbjlcg";
         const string NATIVE_HOST = "com.tarikelertarnak.scribdupdate";
         const string FF_ID = "scribd-download@tarikeler.dev";
-        const string HOST_VERSION = "2.5";
+        const string HOST_VERSION = "3.0";
         static readonly JavaScriptSerializer Json = new JavaScriptSerializer();
 
         // ponytail: System.IO.Compression.ZipFile yoksa (Framework 4.5 öncesi)
@@ -77,7 +77,8 @@ namespace ScribdUpdater
                         stdout.Write(BitConverter.GetBytes(data.Length), 0, 4);
                         stdout.Write(data, 0, data.Length);
                         stdout.Flush();
-                        if (Str(req, "type") == "update" && res.ContainsKey("ok") && (bool)res["ok"]) return 0;
+                        // ponytail: host cikarsa Chrome sendNativeMessage callback'ini
+                        // teslim etmeden kapatir; stdin kapanana kadar ayakta kal.
                     }
                 }
             }
@@ -238,31 +239,44 @@ namespace ScribdUpdater
             var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
             var roaming = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
             var chromeRoot = Path.Combine(local, "Google", "Chrome", "User Data");
-            if (Directory.Exists(chromeRoot))
+            // ponytail: Chrome/Chromium profillerini hem standart User Data hem de
+            // tester/alias user-data-dir'larinda ara; ID degil unpacked path yeterli.
+            var profileRoots = new List<string> { chromeRoot };
+            foreach (var extra in new[] {
+                Path.Combine(local, "Chromium", "User Data"),
+                Path.Combine(Path.GetTempPath(), "opencode")
+            }) if (Directory.Exists(extra)) profileRoots.Add(extra);
+            foreach (var root in profileRoots)
             {
-                foreach (var prof in Directory.GetDirectories(chromeRoot))
+                var profs = new List<string>(Directory.GetDirectories(root));
+                foreach (var p in profs.ToArray())
+                    if (Directory.Exists(Path.Combine(p, "Default"))) profs.Add(Path.Combine(p, "Default"));
+                foreach (var prof in profs)
+                foreach (var name in new[] { "Preferences", "Secure Preferences" })
                 {
-                    foreach (var name in new[] { "Preferences", "Secure Preferences" })
+                    var pref = Path.Combine(prof, name);
+                    if (!File.Exists(pref)) continue;
+                    try
                     {
-                        var pref = Path.Combine(prof, name);
-                        if (!File.Exists(pref)) continue;
-                        try
+                        var j = Json.Deserialize<Dictionary<string, object>>(File.ReadAllText(pref));
+                        var settings = Dict(Dict(j, "extensions"), "settings");
+                        foreach (var prop in settings)
                         {
-                            var j = Json.Deserialize<Dictionary<string, object>>(File.ReadAllText(pref));
-                            var ext = Dict(j, "extensions");
-                            var settings = Dict(ext, "settings");
-                            foreach (var prop in settings)
-                            {
-                                var ed = prop.Value as Dictionary<string, object>;
-                                if (ed == null) continue;
-                                var man = Dict(ed, "manifest");
-                                if (prop.Key != CHROME_ID && !Str(man, "name").Contains("Scribd Download")) continue;
-                                var p = Str(ed, "path");
-                                if (IsValidExtensionDir(p) && !found.Contains(p, StringComparer.OrdinalIgnoreCase)) found.Add(p);
-                            }
+                            var ed = prop.Value as Dictionary<string, object>;
+                            if (ed == null) continue;
+                            var loc = ed.ContainsKey("location") ? Convert.ToInt32(ed["location"]) : -1;
+                            var p = Str(ed, "path");
+                            // location 4 = LOAD / 8 = UNPACKED (Chrome/Chromium)
+                            if (loc != 4 && loc != 8) continue;
+                            if (!IsValidExtensionDir(p)) continue;
+                            var man = Dict(ed, "manifest");
+                            var nm = Str(man, "name");
+                            if (prop.Key != CHROME_ID && !nm.Contains("Scribd Download") &&
+                                !p.Replace('\\','/').ToLowerInvariant().Contains("scribd")) continue;
+                            if (!found.Contains(p, StringComparer.OrdinalIgnoreCase)) found.Add(Path.GetFullPath(p));
                         }
-                        catch { }
                     }
+                    catch { }
                 }
             }
             var ffRoot = Path.Combine(roaming, "Mozilla", "Firefox", "Profiles");
