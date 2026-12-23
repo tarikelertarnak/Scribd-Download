@@ -30,9 +30,9 @@ MV3 browser extension for Chrome and Firefox. Two Scribd PDF engines, one shared
 3. Filename dialog (editable), then the download starts; the tab closes automatically when finished.
 
 ### Updates
-- 12 h alarm (or popup "Check now") → GitHub Releases API → badge + notification → native host silent install + reload.
+- 12 h alarm (or popup "Check now") → GitHub Releases API → native host silent install + reload (no badge, no notification).
 
-## Verification (v3.1.1)
+## Verification (v3.1.3)
 - `node tests/self-check.mjs` — 8-language overlay/popup keys, no missing-key fallback, manifest version and native-host origin, PNG icons, JS syntax, content-button restore logic.
 
 ## Design decisions (ponytail)

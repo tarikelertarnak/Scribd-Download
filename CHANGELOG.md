@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.1.3] - 2026-12-23
+
+### Changed
+- Sabit marka başlığı: popup üstünde artık **Scribd Download** + yerelleştirilmiş tagline, sürüm rozeti ve canlı durum göstergesi var; eski **Scribd Download for Web** adı yalnızca motor seçicisinde kalıyor.
+- Popup UI/UX yenilendi: tek ana aç/kapa kartı, link indirme kartı, açılır ayarlar, tutarlı boşluk/hiyerarşi, erişilebilir odak halkaları, hareket azaltma desteği ve Lucide SVG ikon seti (emoji ikonlar kaldırıldı).
+- `libs/i18n.js`: 8 dilde tüm bölümlerde birebir anahtar eşitliği sağlandı; eksik çeviriler ( kurulum/güncelleme durumları, `ready`, `step2`) tamamlandı, `"Scribd Download for Web"` alt başlığı kaldırıldı.
+- README (EN/TR/DE), `ARCHITECTURE.md` ve `tests/self-check.mjs` v3.1.3 ile hizalandı; sessiz güncelleme açıklaması rozet/bildirim olmadan düzeltildi.
+
 ## [3.1.2] - 2026-12-23
 
 ### Changed

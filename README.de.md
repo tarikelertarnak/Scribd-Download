@@ -2,11 +2,11 @@
 
 # ⚡ Scribd Download
 
-**v3.1.2** · Chrome & Firefox Erweiterung · 8 Sprachen
+**v3.1.3** · Chrome & Firefox Erweiterung · 8 Sprachen
 
 <img src="https://flagcdn.com/w20/gb.png" alt="EN" width="20" /> [English](README.md) · <img src="https://flagcdn.com/w20/tr.png" alt="TR" width="20" /> [Türkçe](README.tr.md) · <img src="https://flagcdn.com/w20/de.png" alt="DE" width="20" /> [Deutsch](README.de.md)
 
-[![Version](https://img.shields.io/badge/version-3.1.2-098647?style=flat-square)](https://github.com/tarikelertarnak/Scribd-Download/releases/latest)
+[![Version](https://img.shields.io/badge/version-3.1.3-098647?style=flat-square)](https://github.com/tarikelertarnak/Scribd-Download/releases/latest)
 [![Entwickelt von](https://img.shields.io/badge/developed%20by-tarikelertarnak-181717?style=flat-square&logo=github)](https://github.com/tarikelertarnak)
 
 </div>
@@ -26,7 +26,7 @@ Zwei PDF-Motoren, beide fragen vor dem Speichern nach dem Dateinamen:
 
 - 🌐 **8 Sprachen** mit automatischer Gerätespracherkennung (EN / TR / DE zuerst im Auswahlfeld).
 - 🧩 **Chrome + Firefox**-Pakete über GitHub Releases.
-- 🔄 **Berührungsloses Auto-Update** über nativen Host + GitHub Releases API (12-Stunden-Prüfung, Abzeichen + Benachrichtigung, stille Installation + Neuladen).
+- 🔄 **Berührungsloses Auto-Update** über nativen Host + GitHub Releases API (12-Stunden-Prüfung, stille Installation + Neuladen, ohne Benachrichtigung oder Abzeichen).
 - ⚡ **Leichtgewichtig**: keine schweren PDF-Bibliotheken in die Scribd-Seite injiziert.
 
 Entwickelt von **Tarık Eler** ([@tarikelertarnak](https://github.com/tarikelertarnak)).
@@ -46,15 +46,16 @@ Entwickelt von **Tarık Eler** ([@tarikelertarnak](https://github.com/tarikelert
 | Immer PDF | Quelle ist bereits PDF; keine vorgebliche Format-Konvertierung |
 | 8 Sprachen | Englisch, Türkisch, Deutsch, Spanisch, Französisch, Italienisch, Portugiesisch, Russisch |
 | Gerätesprache | Automatisch erkannt; nicht unterstützt → Englisch; jederzeit im Popup änderbar |
-| Auto-Update | 12 h GitHub-Prüfung, Abzeichen + Benachrichtigung, stille Installation + Neuladen |
+| Feste Markenleiste | Scribd Download + lokalisierter Tagline, Versionsabzeichen, Live-Status; Lucide-Icons im gesamten Popup |
+| Auto-Update | 12 h GitHub-Prüfung, stille Installation + Neuladen, ohne Benachrichtigung oder Abzeichen |
 | Schwebender Button | Falls kein Button gefunden wird, erscheint unten rechts ein grüner Button |
 
 ## 📥 Download (neueste Version)
 
 ZIP für Ihren Browser von [Releases](https://github.com/tarikelertarnak/Scribd-Download/releases/latest):
 
-- `Scribd-Download-v3.1.2-chrome.zip` → Chrome / Edge / Brave
-- `Scribd-Download-v3.1.2-firefox.zip` → Firefox
+- `Scribd-Download-v3.1.3-chrome.zip` → Chrome / Edge / Brave
+- `Scribd-Download-v3.1.3-firefox.zip` → Firefox
 
 ## 🛠️ Installation
 
@@ -88,7 +89,8 @@ Scribd-Download/
 ├── content.js                      # Site-Button-Ersetzung, Fortschritts-Feedback
 ├── pipeline.js                     # Scribd Download for Web Overlay & Dateinamen-Dialog
 ├── manifest.json                   # MV3, Chrome + Firefox
-├── overlay.css · popup.html · popup.css · popup.js
+├── overlay.css                     # overlay styles
+├── popup.html · popup.css · popup.js # CSP-safe popup UI, Lucide icons, progress, settings & language selector
 ├── README.md (EN) · README.tr.md · README.de.md
 ├── ARCHITECTURE.md · CHANGELOG.md · CONTRIBUTING.md · FAQ.md
 ├── SECURITY.md · SUPPORT.md · TESTING.md · CODE_OF_CONDUCT.md

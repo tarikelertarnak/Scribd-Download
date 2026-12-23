@@ -2,11 +2,11 @@
 
 # ⚡ Scribd Download
 
-**v3.1.2** · Chrome & Firefox eklentisi · 8 dil
+**v3.1.3** · Chrome & Firefox eklentisi · 8 dil
 
 <img src="https://flagcdn.com/w20/gb.png" alt="EN" width="20" /> [English](README.md) · <img src="https://flagcdn.com/w20/tr.png" alt="TR" width="20" /> [Türkçe](README.tr.md) · <img src="https://flagcdn.com/w20/de.png" alt="DE" width="20" /> [Deutsch](README.de.md)
 
-[![Sürüm](https://img.shields.io/badge/version-3.1.2-098647?style=flat-square)](https://github.com/tarikelertarnak/Scribd-Download/releases/latest)
+[![Sürüm](https://img.shields.io/badge/version-3.1.3-098647?style=flat-square)](https://github.com/tarikelertarnak/Scribd-Download/releases/latest)
 [![Geliştiren](https://img.shields.io/badge/developed%20by-tarikelertarnak-181717?style=flat-square&logo=github)](https://github.com/tarikelertarnak)
 
 </div>
@@ -26,7 +26,7 @@
 
 - 🌐 **8 dil**, cihaz dili otomatik algılanır (seçicide cihaz dili ilk sırada).
 - 🧩 **Chrome + Firefox** paketleri GitHub Releases üzerinden.
-- 🔄 **Sıfır dokunuşlu otomatik güncelleme**: yerel host + GitHub Releases API (12 saatlik kontrol, rozet + bildirim, sessiz kurulum ve yeniden yükleme).
+- 🔄 **Sıfır dokunuşlu otomatik güncelleme**: yerel host + GitHub Releases API (12 saatlik kontrol, sessiz kurulum ve yeniden yükleme; bildirim veya rozet yok).
 - ⚡ **Hafif**: Scribd sayfasına ağır PDF kütüphaneleri enjekte edilmez.
 
 Geliştiren: **Tarık Eler** ([@tarikelertarnak](https://github.com/tarikelertarnak)).
@@ -46,15 +46,16 @@ Geliştiren: **Tarık Eler** ([@tarikelertarnak](https://github.com/tarikelertar
 | Her zaman PDF | Kaynak zaten PDF; sahte format dönüşümü yok |
 | 8 dil | İngilizce, Türkçe, Almanca, İspanyolca, Fransızca, İtalyanca, Portekizce, Rusça |
 | Cihaz dili | Otomatik algılanır; desteklenmeyen → İngilizce; popup'tan değiştirilebilir |
-| Otomatik güncelleme | 12 saatte bir GitHub kontrolü, yerel host ile sessiz kurulum + yeniden yükleme |
+| Sabit marka başlığı | Scribd Download + yerel tagline, sürüm rozeti, canlı durum göstergesi; tüm arayüzde Lucide ikonlar |
+| Otomatik güncelleme | 12 saatte bir GitHub kontrolü, yerel host ile sessiz kurulum + yeniden yükleme; bildirim/rozet yok |
 | Yüzen buton | Buton bulunamazsa sağ altta yeşil yüzen buton çıkar |
 
 ## 📥 İndir (en son sürüm)
 
 [Releases](https://github.com/tarikelertarnak/Scribd-Download/releases/latest) sayfasından tarayıcınıza uygun ZIP'i alın:
 
-- `Scribd-Download-v3.1.2-chrome.zip` → Chrome / Edge / Brave
-- `Scribd-Download-v3.1.2-firefox.zip` → Firefox
+- `Scribd-Download-v3.1.3-chrome.zip` → Chrome / Edge / Brave
+- `Scribd-Download-v3.1.3-firefox.zip` → Firefox
 
 ## 🛠️ Kurulum
 
@@ -88,7 +89,8 @@ Scribd-Download/
 ├── content.js                      # site buton değiştirme, ilerleme geri bildirimi
 ├── pipeline.js                     # Scribd Download for Web katmanı + dosya adı penceresi
 ├── manifest.json                   # MV3, Chrome + Firefox
-├── overlay.css · popup.html · popup.css · popup.js
+├── overlay.css                     # overlay styles
+├── popup.html · popup.css · popup.js # CSP-safe popup UI, Lucide icons, progress, settings & language selector
 ├── README.md (EN) · README.tr.md · README.de.md
 ├── ARCHITECTURE.md · CHANGELOG.md · CONTRIBUTING.md · FAQ.md
 ├── SECURITY.md · SUPPORT.md · TESTING.md · CODE_OF_CONDUCT.md

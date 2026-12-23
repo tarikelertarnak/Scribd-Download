@@ -24,7 +24,12 @@
         'lang-label': ['popup','language'], 'settings-title': ['popup','settings'],
         'engine-label': ['popup','engine_label'], 'engine-desc': ['popup','engine_desc'],
         'footer-text': ['popup','footer'], 'download-btn-text': ['popup','download_action'],
-        'check-btn': ['update','check'], 'dl-btn': ['update','download']
+        'check-btn-text': ['update','check'], 'dl-btn': ['update','download'],
+        'status-text': ['popup','status']
+    };
+    var engineIcons = {
+        'default': '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+        'legacy': '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 6L7 17l-5-5m20-2l-7.5 7.5L13 16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
     };
 
     function render(c) {
@@ -35,14 +40,21 @@
             var el = $(id), pair = map[id];
             if (el) el.textContent = t(c, pair[0], pair[1]);
         });
+        if (enableToggle && $('status-chip')) $('status-chip').classList.toggle('off', !enableToggle.checked);
         urlInput.placeholder = t(c, 'popup', 'url_placeholder');
         if (engineSel) {
             Array.prototype.forEach.call(engineSel.options, function (o) {
                 var lbl = (L && L.engineLabel && L.engineLabel[c] && L.engineLabel[c][o.value]) || null;
-                if (lbl) o.textContent = (o.value === 'default' ? '⚡ ' : '🔄 ') + lbl;
+                if (lbl) {
+                    o.textContent = '';
+                    o.appendChild(document.createTextNode(lbl));
+                    o.dataset.label = lbl;
+                }
             });
             engineSel.value = engine;
             engineSel.disabled = busy;
+            var eIcon = $('engine-icon');
+            if (eIcon) eIcon.innerHTML = engineIcons[engine] || engineIcons['default'];
         }
         if (sel.value !== c && sel.value !== 'auto') sel.value = c;
         renderUpdateState(lastUpdateState);
@@ -130,7 +142,10 @@
         else chrome.storage.local.set({ language: sel.value });
         render(sel.value === 'auto' ? device : sel.value);
     });
-    enableToggle.addEventListener('change', function () { chrome.storage.local.set({ pipelineEnabled: enableToggle.checked }); });
+    enableToggle.addEventListener('change', function () {
+        chrome.storage.local.set({ pipelineEnabled: enableToggle.checked });
+        if ($('status-chip')) $('status-chip').classList.toggle('off', !enableToggle.checked);
+    });
     autoToggle.addEventListener('change', function () {
         chrome.storage.local.set({ autoUpdate: autoToggle.checked });
         renderUpdateState(lastUpdateState);
@@ -139,6 +154,8 @@
     if (engineSel) engineSel.addEventListener('change', function () {
         engine = engineSel.value || 'default';
         chrome.storage.local.set({ engine: engine });
+        var eIcon = $('engine-icon');
+        if (eIcon) eIcon.innerHTML = engineIcons[engine] || engineIcons['default'];
     });
 
     function send(action, cb) {

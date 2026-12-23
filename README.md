@@ -2,11 +2,11 @@
 
 # ⚡ Scribd Download
 
-**v3.1.2** · Chrome & Firefox extension · 8 languages
+**v3.1.3** · Chrome & Firefox extension · 8 languages
 
 <img src="https://flagcdn.com/w20/gb.png" alt="EN" width="20" /> [English](README.md) · <img src="https://flagcdn.com/w20/tr.png" alt="TR" width="20" /> [Türkçe](README.tr.md) · <img src="https://flagcdn.com/w20/de.png" alt="DE" width="20" /> [Deutsch](README.de.md)
 
-[![Version](https://img.shields.io/badge/version-3.1.2-098647?style=flat-square)](https://github.com/tarikelertarnak/Scribd-Download/releases/latest)
+[![Version](https://img.shields.io/badge/version-3.1.3-098647?style=flat-square)](https://github.com/tarikelertarnak/Scribd-Download/releases/latest)
 [![License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
 [![Developed by](https://img.shields.io/badge/developed%20by-tarikelertarnak-181717?style=flat-square&logo=github)](https://github.com/tarikelertarnak)
 
@@ -16,7 +16,7 @@
 
 ## 🧠 About
 
-**Scribd Download** is a browser extension that detects Scribd documents and starts a high-quality PDF download with a single click. It replaces every "Download" surface on the page with our own **brand-green (#098647)** button using Scribd's native download icon — the grouped split-dropdown / combobox and the "Download free for 30 days" navigation promo are removed.
+**Scribd Download** is a browser extension that detects Scribd documents and starts a high-quality PDF download with a single click. It replaces every "Download" surface on the page with our own **brand-green (#098647)** button using Scribd's native download icon — the grouped split-dropdown / combobox and the "Download free for 30 days" navigation promo are removed. The popup header is a fixed **Scribd Download** brand bar with a localized tagline, version badge and live status chip; the legacy engine name appears only in the engine selector.
 
 Two PDF engines, both asking for the filename before saving:
 
@@ -27,7 +27,7 @@ Two PDF engines, both asking for the filename before saving:
 
 - 🌐 **8 languages** with automatic device-language detection (EN / TR / DE first in the selector).
 - 🧩 **Chrome + Firefox** packages from GitHub Releases.
-- 🔄 **Zero-touch auto-update** via native host + GitHub Releases API (12 h check, badge + notification, automatic silent install).
+- 🔄 **Zero-touch auto-update** via native host + GitHub Releases API (12 h check, silent install, no notifications or badge).
 - ⚡ **Lightweight**: no heavy PDF libraries injected into the Scribd page — the page stays fast.
 
 Developed by **Tarık Eler** ([@tarikelertarnak](https://github.com/tarikelertarnak)).
@@ -47,15 +47,16 @@ Developed by **Tarık Eler** ([@tarikelertarnak](https://github.com/tarikelertar
 | Always PDF | Source is already PDF; no fake format conversion |
 | 8 languages | English, Türkçe, Deutsch, Español, Français, Italiano, Português, Русский |
 | Device language | Auto-detected; unsupported → English; change anytime in the popup |
-| Auto-update | 12 h GitHub check, badge + notification, native-host silent install + reload |
+| Fixed brand header | Scribd Download + localized tagline, version badge, live status chip; Lucide icons throughout |
+| Auto-update | 12 h GitHub check, native-host silent install + reload, no notifications or badge |
 | Floating fallback | If no button is found, a green floating button appears bottom-right |
 
 ## 📥 Download (latest)
 
 Get the ZIP for your browser from [Releases](https://github.com/tarikelertarnak/Scribd-Download/releases/latest):
 
-- `Scribd-Download-v3.1.2-chrome.zip` → Chrome / Edge / Brave
-- `Scribd-Download-v3.1.2-firefox.zip` → Firefox
+- `Scribd-Download-v3.1.3-chrome.zip` → Chrome / Edge / Brave
+- `Scribd-Download-v3.1.3-firefox.zip` → Firefox
 
 ## 🛠️ Installation
 
@@ -82,7 +83,7 @@ Get the ZIP for your browser from [Releases](https://github.com/tarikelertarnak/
 ```
 Scribd-Download/
 ├── .github/workflows/release.yml   # tag-triggered Chrome + Firefox ZIP build
-├── icons/                          # 16/32/48/128 px extension icons
+├── icons/                          # 16/28/32/48/128/256 px Scribd rebrand extension icons
 ├── libs/i18n.js                    # 8-language dictionary + resolve()
 ├── engines/backup/                 # Script PDF offscreen renderer
 ├── background.js                   # update manager, engine dispatch, PDF downloader
