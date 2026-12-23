@@ -96,7 +96,7 @@ const UpdateManager = {
             };
             await chrome.storage.local.set({ updateState: out });
             await UpdateManager.applyBadge(out);
-            if (hasUpdate) UpdateManager.notify(out);
+            // ponytail v3.1.2: sessiz otomatik güncelleme — masaüstü bildirimi yok.
             return out;
         } catch (e) {
             const out = previous
@@ -108,18 +108,8 @@ const UpdateManager = {
     },
     applyBadge: async (s) => {
         try {
-            if (s.error) await chrome.action.setBadgeText({ text: '!' });
-            else if (s.hasUpdate) await chrome.action.setBadgeText({ text: '↑' });
-            else await chrome.action.setBadgeText({ text: '' });
-            if (s.hasUpdate || s.error) await chrome.action.setBadgeBackgroundColor({ color: s.error ? '#ef4444' : '#3b82f6' });
-        } catch (_) {}
-    },
-    notify: (s) => {
-        try {
-            chrome.notifications.create('scribd-update-' + s.version, {
-                type: 'basic', iconUrl: chrome.runtime.getURL('icons/icon48.png'),
-                title: 'Scribd Download', message: s.version + ' — ' + (typeof self !== 'undefined' && self.I18n ? self.I18n.t('en','update','available') : 'Update available')
-            });
+            // ponytail v3.1.2: rozet de gösterilmez — güncelleme tamamen sessiz.
+            await chrome.action.setBadgeText({ text: '' });
         } catch (_) {}
     },
     native: (msg) => new Promise((resolve) => {
@@ -171,7 +161,7 @@ const autoRun = async () => {
         const cur = await chrome.storage.local.get(['updateState']);
         if (cur.updateState) {
             await chrome.storage.local.set({ updateState: { ...cur.updateState, autoDownloaded: !!(d && d.success), installError: d && d.error ? d.error : null } });
-            await UpdateManager.applyBadge({ ...cur.updateState, hasUpdate: true, error: null });
+            await UpdateManager.applyBadge(cur.updateState);
         }
     }
 };

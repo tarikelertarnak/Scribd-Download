@@ -77,29 +77,31 @@
         if (/no asset/i.test(e)) return t(code, 'update', 'err_asset');
         return t(code, 'update', 'err_generic');
     }
+    // ponytail v3.1.2: otomatik güncelleme açıkken manuel "Güncelle" butonu gösterilmez;
+    // kapalıyken kullanıcı isterse tek tıkla güncelleyebilir.
+    function showManualUpdate() {
+        return !!(lastUpdateState && lastUpdateState.hasUpdate && autoToggle && !autoToggle.checked);
+    }
     function renderUpdateState(s) {
         lastUpdateState = s;
         updStatus.classList.remove('err', 'busy', 'ok');
-        if (!s) { updStatus.textContent = t(code,'update','last') + ': —'; dlUpdateBtn.style.display = 'none'; return; }
+        dlUpdateBtn.style.display = showManualUpdate() ? '' : 'none';
+        if (!s) { updStatus.textContent = t(code,'update','last') + ': —'; return; }
         if (s.checking) { updStatus.classList.add('busy'); updStatus.textContent = '…'; return; }
-        if (s.error) { updStatus.classList.add('err'); updStatus.textContent = t(code,'update','failed') + ': ' + localizeUpdateError(s.error); dlUpdateBtn.style.display = 'none'; return; }
+        if (s.error) { updStatus.classList.add('err'); updStatus.textContent = t(code,'update','failed') + ': ' + localizeUpdateError(s.error); return; }
         if (s.hasUpdate) {
             if (s.installError) {
                 updStatus.classList.add('err');
                 updStatus.innerHTML = '<span class="pill new">' + t(code,'update','available') + '</span> · <b>' + (s.version || s.latest) + '</b> · ' + t(code,'update','install_failed') + ': ' + localizeUpdateError(s.installError);
-                dlUpdateBtn.style.display = '';
             } else if (s.autoDownloaded) {
                 updStatus.classList.add('busy');
                 updStatus.innerHTML = '<span class="pill new">' + t(code,'update','available') + '</span> · <b>' + (s.version || s.latest) + '</b> · ' + t(code,'update','installing');
-                dlUpdateBtn.style.display = 'none';
             } else {
                 updStatus.innerHTML = '<span class="pill new">' + t(code,'update','available') + '</span> · ' + t(code,'update','newver') + ' <b>' + (s.version || s.latest) + '</b>';
-                dlUpdateBtn.style.display = '';
             }
         } else {
             updStatus.classList.add('ok');
             updStatus.innerHTML = '<span class="pill">' + t(code,'update','uptodate') + '</span> · ' + t(code,'update','current') + ' <b>' + (s.current || '') + '</b>';
-            dlUpdateBtn.style.display = 'none';
         }
     }
 
@@ -129,7 +131,10 @@
         render(sel.value === 'auto' ? device : sel.value);
     });
     enableToggle.addEventListener('change', function () { chrome.storage.local.set({ pipelineEnabled: enableToggle.checked }); });
-    autoToggle.addEventListener('change', function () { chrome.storage.local.set({ autoUpdate: autoToggle.checked }); });
+    autoToggle.addEventListener('change', function () {
+        chrome.storage.local.set({ autoUpdate: autoToggle.checked });
+        renderUpdateState(lastUpdateState);
+    });
     if (autoCloseToggle) autoCloseToggle.addEventListener('change', function () { chrome.storage.local.set({ autoClose: autoCloseToggle.checked }); });
     if (engineSel) engineSel.addEventListener('change', function () {
         engine = engineSel.value || 'default';

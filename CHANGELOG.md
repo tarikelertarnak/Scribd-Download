@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.1.2] - 2026-12-23
+
+### Changed
+- `update.download` 8 dilde kısa "Güncelle / Update / Aktualisieren / Actualizar / Mettre à jour / Aggiorna / Atualizar / Обновить" etiketine indirildi; "Güncellemeyi indir" kaldırıldı.
+- `update.check` tüm dillerde "Şimdi güncellemeleri kontrol et" anlamına getirildi; varsayılan HTML metni de güncellendi.
+- Otomatik güncelleme tamamen sessiz: masaüstü bildirimi (`UpdateManager.notify` + `notifications` izni) ve uzantı rozeti (`↑`/`!`) kaldırıldı. Sürüm kontrolü ve sessiz kurulum/yeniden yükleme aynen devam eder.
+- Ayarlarda otomatik güncelleme kapalıyken yeni sürüm varsa tek tıkla **Güncelle** butonu görünür; açıkken gizli kalır.
+
 ## [3.1.1] - 2026-12-23
 
 ### Fixed

@@ -2,11 +2,11 @@
 
 # ⚡ Scribd Download
 
-**v3.1.1** · Chrome & Firefox eklentisi · 8 dil
+**v3.1.2** · Chrome & Firefox eklentisi · 8 dil
 
 <img src="https://flagcdn.com/w20/gb.png" alt="EN" width="20" /> [English](README.md) · <img src="https://flagcdn.com/w20/tr.png" alt="TR" width="20" /> [Türkçe](README.tr.md) · <img src="https://flagcdn.com/w20/de.png" alt="DE" width="20" /> [Deutsch](README.de.md)
 
-[![Sürüm](https://img.shields.io/badge/version-3.1.1-098647?style=flat-square)](https://github.com/tarikelertarnak/Scribd-Download/releases/latest)
+[![Sürüm](https://img.shields.io/badge/version-3.1.2-098647?style=flat-square)](https://github.com/tarikelertarnak/Scribd-Download/releases/latest)
 [![Geliştiren](https://img.shields.io/badge/developed%20by-tarikelertarnak-181717?style=flat-square&logo=github)](https://github.com/tarikelertarnak)
 
 </div>
@@ -53,8 +53,8 @@ Geliştiren: **Tarık Eler** ([@tarikelertarnak](https://github.com/tarikelertar
 
 [Releases](https://github.com/tarikelertarnak/Scribd-Download/releases/latest) sayfasından tarayıcınıza uygun ZIP'i alın:
 
-- `Scribd-Download-v3.1.1-chrome.zip` → Chrome / Edge / Brave
-- `Scribd-Download-v3.1.1-firefox.zip` → Firefox
+- `Scribd-Download-v3.1.2-chrome.zip` → Chrome / Edge / Brave
+- `Scribd-Download-v3.1.2-firefox.zip` → Firefox
 
 ## 🛠️ Kurulum
 

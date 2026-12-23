@@ -25,13 +25,18 @@ for (const lang of I18n.supported) {
   check('overlay keys ' + lang, dict && overlayKeys.every(k => typeof dict.overlay?.[k] === 'string' && dict.overlay[k].length > 0));
   check('popup keys ' + lang, dict && popupKeys.every(k => typeof dict.popup?.[k] === 'string' && dict.popup[k].length > 0));
   check('no key fallback ' + lang, I18n.t(lang, 'overlay', 'working') !== 'working' && I18n.t(lang, 'popup', 'engine_saving') !== 'engine_saving');
+  check('short update label ' + lang, dict.update?.download?.length <= 15, dict.update?.download);
 }
+const backgroundSrc = readFileSync(join(root, 'background.js'), 'utf8');
+check('no desktop notifications', !/chrome\.notifications/.test(backgroundSrc));
+check('silent badge', !/setBadgeText\(\{\s*text:\s*['"]↑['"]/.test(backgroundSrc));
 
 const manifest = JSON.parse(readFileSync(join(root, 'manifest.json'), 'utf8'));
 check('manifest version 3.1.x', /^3\.1\.\d+$/.test(manifest.version), manifest.version);
 const hostJson = JSON.parse(readFileSync(join(root, 'native-host/chrome-host.json'), 'utf8'));
 const expectedOrigin = 'chrome-extension://jjmjilkceaeooealhkafcgkpdkgbjlcg/';
 check('host origin matches manifest key', hostJson.allowed_origins.includes(expectedOrigin), hostJson.allowed_origins.join(','));
+check('no notifications permission', !manifest.permissions.includes('notifications'), manifest.permissions.join(','));
 for (const size of [16, 32, 48, 128]) {
   check('icon ' + size + 'px', existsSync(join(root, manifest.icons[size])));
 }
